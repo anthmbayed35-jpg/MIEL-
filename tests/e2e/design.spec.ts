@@ -24,7 +24,7 @@ const VIEWPORTS = [
   { w: 1440, h: 900 },
 ];
 
-const ORDER = ["#top", ".ticker", "#moments", "#shop", "#features", "#explorer", "#how-it-works", "#compare", "#usage", "#faq", "#closing"];
+const ORDER = ["#top", ".ticker", "#shop", "#blocks", "#ingredients", "#moments", "#honey", "#compare", "#faq", "#closing"];
 
 let ip = 60;
 const open = async (browser: Browser, w: number, h: number, opts: { reduce?: boolean } = {}) => {
@@ -86,9 +86,9 @@ for (const withMedia of [false, true]) {
         await expect(page.locator("#top video")).toHaveCount(withMedia ? 1 : 0);
         if (withMedia && vp.w < 1024) await expect(page.locator("#top video")).toHaveAttribute("preload", "none"); // phones and tablets never preload it (desktop starts it after load)
         // three moment cards, each linking to its product
-        await expect(page.locator("#moments a[href^='/products/']")).toHaveCount(3);
+        await expect(page.locator("#moments ul > li a")).toHaveCount(4);
         // lineup cards: three cards with prices per pouch and per sachet
-        await expect(page.locator("#shop ul.gap-6 > li")).toHaveCount(3);
+        await expect(page.locator("#shop ul[aria-roledescription='carousel'] > li")).toHaveCount(3);
         await expect(page.locator("#shop").getByText(/per sachet/i).first()).toBeVisible();
         await check(page, `${tag}_${vp.w}_gold`, "/products/gold");
         await ctx.close();
@@ -125,11 +125,7 @@ test("ticker pauses on hover; keyboard: Tab reaches the hero button with a visib
   await btn.focus();
   expect(await btn.evaluate((e) => getComputedStyle(e).outlineStyle)).not.toBe("none");
   // the flavour switcher and the explorer change glow and content
-  await page.locator("#top").getByRole("button", { name: "GOLD" }).click();
-  await expect(page.locator("#top").getByRole("button", { name: "GOLD" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("tab", { name: /CREATINE/ }).click();
-  await expect(page.getByRole("tab", { name: /CREATINE/ })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("tabpanel")).toContainText("CREATINE");
+  await expect(page.locator("#top .tilt")).toHaveCount(3);
   await ctx.close();
 });
 

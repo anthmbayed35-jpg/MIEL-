@@ -18,16 +18,16 @@ export function Faq({ items, whatsapp }: { items: FaqItem[]; whatsapp?: string }
   return (
     <section id="faq" className="relative isolate scroll-mt-14 overflow-x-clip">
       <Blobs spots={[{ x: "-12%", y: "20%" }, { x: "70%", y: "60%", delay: -9 }]} />
-      <div className={`${wrap} py-14 md:py-24`}>
+      <div className={`${wrap} py-10 md:py-24`}>
         <Reveal>
           <p className="eyebrow mb-3">FAQ</p>
-          <h2 className="display h-section mb-8 md:mb-12">Questions.</h2>
+          <h2 className="display h-section mb-6 md:mb-12">Questions.</h2>
         </Reveal>
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-14">
-          <Reveal className="space-y-3 lg:col-span-8">
+          <Reveal className="space-y-2 md:space-y-3 lg:col-span-8">
             {faqs.map((f) => (
               <details key={f.q} className="glass group px-5">
-                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
                   <span className="display text-[18px] md:text-[22px]">{f.q}</span>
                   <span aria-hidden className="display accent text-[32px] leading-none transition-transform duration-150 group-open:rotate-45 motion-reduce:transition-none">
                     +
@@ -39,10 +39,12 @@ export function Faq({ items, whatsapp }: { items: FaqItem[]; whatsapp?: string }
           </Reveal>
           {whatsapp && (
             <Reveal delay={80} className="lg:col-span-4">
-              <div className="glass p-5 md:p-6 lg:sticky lg:top-24">
-                <p className="display text-[22px] leading-tight">Still have a question?</p>
-                <p className="body-lg mt-2">Message us and we answer on WhatsApp.</p>
-                <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn mt-5 w-full">ASK US</a>
+              <div className="glass flex flex-wrap items-center justify-between gap-4 p-4 md:p-6 lg:block lg:sticky lg:top-24">
+                <div>
+                  <p className="display text-[20px] leading-tight md:text-[22px]">Still have a question?</p>
+                  <p className="mt-1 text-[16px] text-body">We answer on WhatsApp.</p>
+                </div>
+                <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn lg:mt-5 lg:w-full">ASK US</a>
               </div>
             </Reveal>
           )}
@@ -78,17 +80,19 @@ export function Footer({ store, policies, products }: { store: StoreSettings; po
   return (
     <footer className="panel relative isolate overflow-x-clip border-t border-white/10">
       <Blobs spots={[{ x: "65%", y: "-40%" }]} />
-      <div className={`${wrap} py-12 md:py-16`}>
-        <div className="grid gap-10 md:grid-cols-12">
-          <div className="md:col-span-4">
+      <div className={`${wrap} py-8 md:py-16`}>
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-12 md:gap-10">
+          <div className="col-span-2 md:col-span-4">
             {/* 220px wide logo is ~48px tall, so 24px padding keeps the half-height clear zone. */}
-            <div className="w-[220px] py-6">
+            <div className="w-[180px] py-5 md:w-[220px] md:py-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/miel-full.png" alt="MIEL+" width={1051} height={228} loading="lazy" className="block h-auto w-full" />
             </div>
-            <p className="display text-[26px] leading-tight">{f.slogan}</p>
-            <p className="mono mt-4 inline-flex min-h-10 items-center rounded-full border border-acid/60 px-4 !text-[13px] !tracking-[0.14em]">{f.halal}</p>
-            <p className="mt-4 text-[16px] text-body">{f.payments}</p>
+            <p className="display text-[24px] leading-tight md:text-[26px]">{f.slogan}</p>
+            <p className="mt-3 flex flex-wrap items-center gap-3">
+              <span className="mono inline-flex min-h-10 items-center rounded-full border border-acid/60 px-4 !text-[13px] !tracking-[0.14em]">{f.halal}</span>
+              <span className="text-[16px] text-body">{f.payments}</span>
+            </p>
           </div>
           <nav aria-label="Shop" className="md:col-span-2">
             <p className={col}>{f.shop}</p>
@@ -96,7 +100,7 @@ export function Footer({ store, policies, products }: { store: StoreSettings; po
               <li><Link href="/#shop" className={item}>The lineup</Link></li>
               <li><Link href="/#moments" className={item}>Shop by moment</Link></li>
               {(products ?? []).filter((p) => p.kind !== "bundle").slice(0, 6).map((p) => (
-                <li key={p.id}><Link href={`/products/${p.slug}`} className={item}>{p.name}</Link></li>
+                <li key={p.id} className="hidden md:block"><Link href={`/products/${p.slug}`} className={item}>{p.name}</Link></li>
               ))}
             </ul>
           </nav>
@@ -104,7 +108,7 @@ export function Footer({ store, policies, products }: { store: StoreSettings; po
             <p className={col}>{f.help}</p>
             <ul className="mt-2">
               <li><Link href="/#faq" className={item}>Questions</Link></li>
-              <li><Link href="/#how-it-works" className={item}>How it works</Link></li>
+              <li><Link href="/#moments" className={item}>When to use</Link></li>
               {links.map((k) => (
                 <li key={k}><Link href={`/policies/${k}`} className={`${item} capitalize`}>{k === "returns" ? "Returns" : k}</Link></li>
               ))}
@@ -136,8 +140,8 @@ export function Footer({ store, policies, products }: { store: StoreSettings; po
             <p className="mt-3 text-[15px] text-body">{f.joinLine}</p>
           </div>
         </div>
-        <p className="mt-10 max-w-3xl border-t border-white/10 pt-6 text-[15px] text-body">{f.disclaimer}</p>
-        <p className="mt-4 text-[16px] !text-body">
+        <p className="mt-8 max-w-3xl border-t border-white/10 pt-5 text-[15px] text-body">{f.disclaimer}</p>
+        <p className="mt-3 text-[16px] !text-body">
           © {new Date().getFullYear()} {SITE.name}. Made for Lebanon.
         </p>
         <p className="mt-2 text-[14px] !text-body">

@@ -204,16 +204,17 @@ test("two admins editing the same product: the second save is refused, nothing i
 });
 
 test("a price edit in the admin shows on the storefront immediately", async ({ browser }) => {
+  const visible = (h: string) => h.replace(/<script[\s\S]*?<\/script>/g, ""); // the page text, not the framework payload (which has strings like "$41")
   const before = await visitorHtml(browser, "/products/red-burn");
-  expect(before.html).not.toContain("$41");
+  expect(visible(before.html)).not.toContain("$41");
   const { page, ctx } = await adminPage(browser);
   const id = one<{ id: string }>("SELECT id FROM products WHERE slug = 'red-burn'")!.id;
   await page.goto(`/admin/products/${id}`);
   await page.locator("input[name=price]").fill("41");
   await page.getByRole("button", { name: "Save product" }).click();
   await expect(page.getByText(/Saved/)).toBeVisible();
-  expect((await visitorHtml(browser, "/products/red-burn")).html).toContain("$41");
-  expect((await visitorHtml(browser, "/products")).html).toContain("$41"); // the all-products lineup (the home page shows no prices)
+  expect(visible((await visitorHtml(browser, "/products/red-burn")).html)).toContain("$41");
+  expect(visible((await visitorHtml(browser, "/products")).html)).toContain("$41"); // the all-products lineup (the home page shows no prices)
   await ctx.close();
 });
 

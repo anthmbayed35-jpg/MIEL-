@@ -71,6 +71,7 @@ export type Product = {
   pageCopy?: {
     descriptor3: string;
     stat: { value: string; unit: string; caption: string };
+    stats: { value: string; unit: string; caption: string }[];
     tagline: string;
     taglineShort: string;
     body: string;

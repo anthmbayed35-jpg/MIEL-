@@ -68,19 +68,23 @@ describe("the agreed wording", () => {
     expect(`${on.hero.headline1} ${on.hero.headline2}`.toLowerCase()).toBe("fuel the grind.");
     expect(on.brandTagline).toBe("HONEY FOR PERFORMANCE");
     expect(on.hero.sub).toBe("Honey fuel that does the work: quick carbs, the exact dose, nothing to mix. Rip. Sip. Go.");
-    expect(on.heroChips).toEqual(["12 SACHETS", "HALAL CERTIFIED", "REAL HONEY"]);
-    expect(on.hero.cta).toBe("SHOP");
+    expect(on.heroPill).toBe("HALAL CERTIFIED · 12 SACHETS PER POUCH");
+    expect(on.hero.cta).toBe("SHOP THE LINEUP");
     expect(on.howTo.steps.map((s) => `${s.title}: ${s.text}`)).toEqual(["Rip: Tear the notch.", "Sip: Squeeze or sip straight.", "Go: Get on with it."]);
     expect(on.finalCta).toMatchObject({ title1: "Pick your moment.", title2: "Rip. Sip. Go." });
     expect(on.ticker).toEqual(["HALAL CERTIFIED", "STIM-FREE (RED BURN)", "RAW HONEY", "NO MIXING", "NO SCOOP", "12 SACHETS PER POUCH"]);
-    expect(on.heroFacts).toEqual(["HALAL CERTIFIED", "12 SACHETS PER POUCH", "NO SCOOP", "NO MIXING"]);
+    expect(on.lineup.title1 + " " + on.lineup.title2).toBe("Three ways to fuel.");
+    expect(on.lineup.badges).toEqual(["12 SACHETS", "NO MIXING", "HALAL CERTIFIED", "POCKET-SIZE"]);
+    expect(on.lineup.inside.title).toBe("WHAT'S IN IT?");
+    expect(on.lineup.use.title).toBe("HOW DO I USE IT?");
+    expect(on.ingredients.title1 + " " + on.ingredients.title2).toBe("What goes in.");
+    expect(on.whenToUse.onTheGo.label).toBe("ON THE GO");
     expect(on.announcement).toBe("FUEL THE GRIND · DELIVERY ACROSS LEBANON · HALAL CERTIFIED");
-    expect(on.hero).toMatchObject({ cta: "SHOP", cta2: "FIND YOUR MOMENT" });
     expect(PRODUCT_COPY_ON.gold.stat).toEqual({ value: "150", unit: "mg", caption: "caffeine + L-theanine" });
     expect(PRODUCT_COPY_ON["red-burn"].stat).toMatchObject({ value: "22", unit: "g" });
     expect(PRODUCT_COPY_ON.creatine.stat).toMatchObject({ value: "5", unit: "g" });
     for (const m of MODES) for (const c of Object.values(m.products)) expect(c.descriptor3.split(/[\s,]+/).filter(Boolean), c.descriptor3).toHaveLength(3); // three-word descriptors
-    expect(on.usage.cards.map((c) => c.label)).toEqual(["BEFORE", "DURING", "EVERY DAY", "ON THE GO"]);
+    for (const m of MODES) for (const c of Object.values(m.products)) expect(c.stats, "four callouts").toHaveLength(4);
     expect(PRODUCT_COPY_ON.gold.moment).toEqual({ label: "BEFORE THE WORK", category: "ENERGY AND FOCUS", line: "150 mg of caffeine with L-theanine in vanilla honey. Rip it open in the car park." });
     expect(PRODUCT_COPY_ON["red-burn"].headline).toBe("Built for the long push.");
     expect(PRODUCT_COPY_ON.creatine.tagline).toBe("HONEY FOR STRENGTH");
@@ -158,25 +162,20 @@ describe("docs/COPY.md", () => {
       row("Hero label", on.brandTagline, off.brandTagline, JOBS.hero),
       row("Hero headline", `${on.hero.headline1} ${on.hero.headline2}`, `${off.hero.headline1} ${off.hero.headline2}`, JOBS.hero),
       row("Hero subline", on.hero.sub, off.hero.sub, JOBS.hero),
-      row("Hero chips", on.heroChips.join(" / "), off.heroChips.join(" / "), JOBS.heroChips),
+      row("Hero fact pill", on.heroPill, off.heroPill, JOBS.heroPill),
       row("Hero button", on.hero.cta, off.hero.cta, JOBS.hero),
-      row("Facts ticker", on.ticker.join(" / "), off.ticker.join(" / "), JOBS.ticker),
-      row("Pick your moment: heading", `${on.moments.kicker}: ${on.moments.title1} ${on.moments.title2}`, `${off.moments.kicker}: ${off.moments.title1} ${off.moments.title2}`, JOBS.moments),
-      ...(["gold", "red-burn", "creatine"] as const).map((s) =>
-        row(`Moment card: ${s.toUpperCase().replace("-", " ")}`, `${PRODUCT_COPY_ON[s].moment.label} / ${PRODUCT_COPY_ON[s].moment.category} / ${PRODUCT_COPY_ON[s].moment.line}`, `${PRODUCT_COPY_OFF[s].moment.label} / ${PRODUCT_COPY_OFF[s].moment.category} / ${PRODUCT_COPY_OFF[s].moment.line}`, JOBS.moments),
-      ),
       row("Announcement strip", on.announcement, off.announcement, JOBS.announcement),
-      row("Header", `${on.nav.shop} / ${on.nav.moments} / ${on.nav.how} / ${on.nav.faq}; panel: ${on.nav.panelTitle}`, "Same", JOBS.nav),
-      row("Hero facts row", on.heroFacts.join(" / "), off.heroFacts.join(" / "), JOBS.hero),
-      row("Lineup cards", `${on.lineup.kicker}: ${on.lineup.title1} ${on.lineup.title2} (${on.lineup.perPouch}, ${on.lineup.perSachet}, ${on.lineup.add})`, "Same", JOBS.lineup),
-      ...(["gold", "red-burn", "creatine"] as const).map((s) => row(`Feature panel: ${s.toUpperCase().replace("-", " ")}`, `${PRODUCT_COPY_ON[s].stat.value} ${PRODUCT_COPY_ON[s].stat.unit} ${PRODUCT_COPY_ON[s].stat.caption} / ${PRODUCT_COPY_ON[s].descriptor3}`, `${PRODUCT_COPY_OFF[s].stat.value} ${PRODUCT_COPY_OFF[s].stat.unit} ${PRODUCT_COPY_OFF[s].stat.caption} / ${PRODUCT_COPY_OFF[s].descriptor3}`, JOBS.features)),
-      row("Flavour explorer", `${on.explorer.kicker}: ${on.explorer.title1} ${on.explorer.title2} (${on.explorer.benefits}, ${on.explorer.usage}, ${on.explorer.facts}; TBC facts are hidden)`, "Same", JOBS.explorer),
-      row("Why honey", on.whyHoney.cards.map((c) => `${c.title} ${c.text}`).join(" / "), off.whyHoney.cards.map((c) => `${c.title} ${c.text}`).join(" / "), JOBS.whyHoney),
+      row("Header menu", `${on.nav.shop} / ${on.nav.moments} / ${on.nav.faq}; panel: ${on.nav.panelTitle}`, "Same", JOBS.nav),
+      row("Facts ticker", on.ticker.join(" / "), off.ticker.join(" / "), JOBS.ticker),
+      row("Lineup", `${on.lineup.kicker}: ${on.lineup.title1} ${on.lineup.title2} (${on.lineup.twelve}, ${on.lineup.perPouch}, ${on.lineup.perSachet}, ${on.lineup.add}); badges: ${on.lineup.badges.join(" / ")}`, "Same", JOBS.lineup),
+      row("Lineup accordions", `${on.lineup.inside.title} ${on.lineup.inside.items.map((i) => `${i.name}: ${i.line}`).join(" | ")}; ${on.lineup.use.title} (Rip. Sip. Go.; water guidance TBC is hidden)`, "Same", JOBS.lineup),
+      row("Build your box (only if a bundle product exists)", `${on.lineup.box.title}: ${on.lineup.box.line} (no discount)`, "Same", JOBS.lineup),
+      ...(["red-burn", "gold", "creatine"] as const).map((s) => row(`Colour block: ${s.toUpperCase().replace("-", " ")}`, `${PRODUCT_COPY_ON[s].descriptor3} / ${PRODUCT_COPY_ON[s].stats.map((x) => `${x.value}${x.unit ? " " + x.unit : ""} ${x.caption}`).join(" | ")}`, `${PRODUCT_COPY_OFF[s].descriptor3} / ${PRODUCT_COPY_OFF[s].stats.map((x) => `${x.value}${x.unit ? " " + x.unit : ""} ${x.caption}`).join(" | ")}`, JOBS.blocks)),
+      row("Ingredients grid", `${on.ingredients.kicker}: ${on.ingredients.cards.map((c) => `${c.name}: ${c.line}${c.tag ? " [" + c.tag + "]" : ""}`).join(" | ")}`, "Same", JOBS.ingredients),
+      row("When to use", `${on.whenToUse.kicker}: ${on.whenToUse.title1} ${on.whenToUse.title2}; ${["gold", "red-burn", "creatine"].map((s) => `${PRODUCT_COPY_ON[s].moment.label}: ${PRODUCT_COPY_ON[s].whyToday}`).join(" | ")} | ${on.whenToUse.onTheGo.label}: ${on.whenToUse.onTheGo.line}`, "Same (CREATINE why-today: " + PRODUCT_COPY_OFF.creatine.whyToday + ")", JOBS.whenToUse),
+      row("Honey statement (NEEDS OWNER APPROVAL of the headline)", `${on.honey.title1} ${on.honey.title2} ${on.honey.lines.join(" ")}`, "Same", JOBS.honey),
       row("Comparison matrix (NEEDS OWNER APPROVAL)", `${on.compare.cols.join(" / ")}: ${on.compare.rows.map((r) => `${r.label} = ${r.cells.join(" | ")}`).join("; ")}`, "Same", JOBS.homeCompare),
-      row("Usage guide", on.usage.cards.map((c) => `${c.label}: ${c.text}`).join(" / ") + " " + on.usage.note, "Same", JOBS.usage),
-      row("Brand story (hidden until a story film exists)", `${on.story.kicker}: ${on.story.title1} ${on.story.title2}`, "Same", JOBS.story),
-      row("Reviews and gallery (hidden until approved entries exist)", `${on.community.reviewsKicker}: ${on.community.reviewsTitle1} ${on.community.reviewsTitle2} / ${on.community.galleryKicker}`, "Same", JOBS.community),
-      row("Ambassador band", `${on.ambassador.kicker}: ${on.ambassador.title1} ${on.ambassador.title2} ${on.ambassador.line} [${on.ambassador.cta}]`, "Same", JOBS.ambassador),
+      row("Social proof (hidden until real: config/social-proof.ts)", `${on.proof.expert} / ${on.proof.reviews.kicker} / ${on.proof.athletes.kicker} / ${on.proof.gallery.kicker} / ${on.proof.trusted.kicker} / ${on.proof.founder.hi} <name>`, "Same", JOBS.proof),
       row("Footer", `${on.footer.slogan} / ${on.footer.halal} / ${on.footer.payments} / ${on.footer.disclaimer}`, "Same", JOBS.footer),
       row("Closing band", `${on.closing.title1} ${on.closing.title2} [${on.closing.cta}]`, `${off.closing.title1} ${off.closing.title2} [${off.closing.cta}]`, JOBS.closing),
       row("Mini add-to-cart bar (phones)", `${on.miniBar.add}; ${on.miniBar.choose}`, "Same", JOBS.miniBar),
@@ -208,7 +207,7 @@ describe("docs/COPY.md", () => {
         row("Rip. Sip. Go.", on.howTo.steps.map((s) => `${s.title}: ${s.text}`).join(" / "), off.howTo.steps.map((s) => `${s.title}: ${s.text}`).join(" / "), JOBS.howTo),
         row("What you get (chips)", `${a.chips.join(" / ")}; price per pouch and per sachet from the price config`, `${b.chips.join(" / ")}`, JOBS.getIt),
         ...(a.warning ? [row("Notice", a.warning, b.warning ?? "", "A caffeine notice next to the buy box (full advice TBC).")] : []),
-        row("Card / search line", a.description, b.description, JOBS.moments),
+        row("Card / search line", a.description, b.description, JOBS.whenToUse),
         row("Sticky add-to-cart bar (phone)", "Product name, quantity, price, ADD TO CART", "Same", JOBS.stickyBar),
         "",
         `FAQ (${JOBS.faq})`,

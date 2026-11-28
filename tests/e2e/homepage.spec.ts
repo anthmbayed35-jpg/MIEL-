@@ -2,20 +2,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { COPY_OFF_URL, ROOT } from "../support/e2e-env";
-import { exec, query, stockOf } from "../support/e2e-db";
+import { exec, stockOf } from "../support/e2e-db";
 import { layoutReport, scrollThrough } from "../support/layout-health";
 
 /**
- * THE HOMEPAGE STRUCTURE: the section order (config/homepage.ts), the sections that hide themselves when they have nothing real to show
- * (story film, reviews, gallery, unconfirmed FAQ answers), the header and its shop-by-moment panel, the announcement strip, the hero,
- * ticker, moment cards, lineup, feature panels, flavour explorer tabs, why honey, comparison matrix, usage steps, FAQ with WhatsApp, closing
- * and ambassador bands, footer, and the phone mini cart bar. Also: nothing scarce, and COPY_CLAIMS=off renders a clean page.
- * Screenshots (full page at 390, 768 and 1440) go to ./qa-screenshots/homepage-after.
+ * THE HOMEPAGE (codenutra / hnyplus / venturi-labs structure): the section order from config/homepage.ts, the floating pill header, the hero
+ * with the fanned pouches, the acid ticker, the lineup carousel, the three colour blocks, ingredients, when to use, the honey band, the
+ * comparison, the hidden-until-real social proof sections, the FAQ, the closing band, the footer and the phone mini cart bar. Also: nothing scarce,
+ * and COPY_CLAIMS=off renders a clean page. Screenshots (full page at 390, 768 and 1440) go to ./qa-screenshots/homepage-after.
  */
 test.describe.configure({ mode: "default" });
 const SHOTS = path.join(ROOT, "qa-screenshots", "homepage-after");
 fs.mkdirSync(SHOTS, { recursive: true });
-const MEDIA_DIR = path.join(ROOT, ".next", "standalone", "public", "media");
 
 let ip = 40;
 const open = async (browser: Browser, w: number, h: number) => {
@@ -23,7 +21,7 @@ const open = async (browser: Browser, w: number, h: number) => {
   return { ctx, page: await ctx.newPage() };
 };
 const sections = (page: Page) => page.locator("main > [data-section]").evaluateAll((els) => els.map((e) => e.getAttribute("data-section")));
-const WAIT_CACHE = 21_000; // lib/media.ts remembers whether a file exists for 20 s
+const ORDER = ["hero", "ticker", "lineup", "blocks", "ingredients", "when-to-use", "honey", "compare", "faq", "closing"];
 
 let stock0 = 0;
 test.beforeAll(() => {
@@ -31,87 +29,63 @@ test.beforeAll(() => {
 });
 test.afterAll(() => {
   exec("UPDATE inventory_items SET on_hand = ? WHERE product_id = (SELECT id FROM products WHERE slug = 'red-burn')", stock0);
-  exec("DELETE FROM pages_content WHERE key IN ('gallery')");
-  fs.rmSync(path.join(MEDIA_DIR, "story"), { recursive: true, force: true });
 });
 
-test("sections render in the agreed order; story, reviews and gallery are NOT on the page; unconfirmed FAQ answers are hidden", async ({ browser }) => {
+test("sections render in the agreed order; the social proof sections are NOT on the page", async ({ browser }) => {
   const { ctx, page } = await open(browser, 1440, 900);
   await page.goto("/");
-  expect(await sections(page)).toEqual(["hero", "ticker", "moments", "lineup", "features", "explorer", "why-honey", "compare", "usage", "faq", "closing", "ambassador"]);
-  for (const id of ["#top", ".ticker", "#moments", "#shop", "#features", "#explorer", "#how-it-works", "#compare", "#usage", "#faq", "#closing", "#ambassadors"]) await expect(page.locator(id), id).toHaveCount(1);
-  // hidden means hidden: no section, no wrapper, no heading, no anchor
-  for (const id of ["#story", "#community"]) await expect(page.locator(id), id).toHaveCount(0);
-  await expect(page.locator("[data-section='story'], [data-section='community']")).toHaveCount(0);
-  await expect(page.getByText(/PEOPLE WHO TRAIN|FUELED BY YOU|OUR STORY/)).toHaveCount(0);
-  // FAQ: 8 confirmed answers, nothing TBC, ASK US on the store's WhatsApp number
-  await expect(page.locator("#faq details")).toHaveCount(8);
-  expect(await page.locator("#faq").innerText()).not.toMatch(/TBC/);
-  await expect(page.locator("#faq").getByRole("link", { name: "ASK US" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\d+/);
+  expect(await sections(page)).toEqual(ORDER);
+  for (const id of ["#top", ".ticker", "#shop", "#blocks", "#ingredients", "#moments", "#honey", "#compare", "#faq", "#closing"]) await expect(page.locator(id), id).toHaveCount(1);
+  // shipped disabled, and hidden until real: nothing of them is on the page
+  for (const id of ["#expert", "#reviews", "#athletes", "#gallery", "#trusted", "#founder"]) await expect(page.locator(id), id).toHaveCount(0);
+  await expect(page.getByText(/BACKED BY|PEOPLE WHO TRAIN|FUELED BY YOU|TRUSTED BY|THE FOUNDER|HI, I'M/)).toHaveCount(0);
+  // no invented proof anywhere
+  const text = await page.evaluate(() => document.body.innerText);
+  expect(text).not.toMatch(/★|\b\d[\d,.]*\s*(\+\s*)?(reviews?|ratings?|customers|athletes|sold|orders)\b|as seen|featured in|press/i);
   await ctx.close();
 });
 
-test("the story film section appears only when a story video exists", async ({ browser }) => {
+test("announcement strip (40px, no offer) and the floating pill header with menu, logo and cart", async ({ browser }) => {
   const { ctx, page } = await open(browser, 390, 844);
-  fs.mkdirSync(path.join(MEDIA_DIR, "story"), { recursive: true });
-  fs.writeFileSync(path.join(MEDIA_DIR, "story", "story.mp4"), Buffer.from("not-a-real-video"));
-  await page.waitForTimeout(WAIT_CACHE);
   await page.goto("/");
-  await expect(page.locator("#story")).toHaveCount(1);
-  expect((await sections(page)).indexOf("story")).toBeGreaterThan((await sections(page)).indexOf("usage"));
-  await expect(page.locator("#story video")).toHaveCount(0); // nothing is requested until play is pressed
-  await expect(page.locator("#story").getByRole("button", { name: "PLAY THE FILM" })).toBeVisible();
-  fs.rmSync(path.join(MEDIA_DIR, "story"), { recursive: true, force: true });
-  await page.waitForTimeout(WAIT_CACHE);
-  await page.goto("/");
-  await expect(page.locator("#story")).toHaveCount(0);
-  await ctx.close();
-});
-
-test("reviews and the gallery appear only with real approved entries (never placeholders)", async ({ browser }) => {
-  const { ctx, page } = await open(browser, 390, 844);
-  const before = query<{ value: string }>("SELECT value FROM pages_content WHERE key = 'testimonials'")[0]?.value;
-  exec("INSERT OR REPLACE INTO pages_content (key, value, version) VALUES ('testimonials', ?, 1)", JSON.stringify([
-    { id: "t1", name: "A real customer", text: "Approved words from a real customer.", rating: 0, approved: true },
-    { id: "t2", name: "Not approved", text: "This one is waiting for approval.", rating: 0, approved: false },
-  ]));
-  exec("INSERT OR REPLACE INTO pages_content (key, value, version) VALUES ('gallery', ?, 1)", JSON.stringify([
-    { id: "g1", src: "/media/lifestyle/gold-1-4x5.webp", alt: "A customer's training photo", credit: "@someone", approved: true },
-    { id: "g2", src: "/media/lifestyle/gold-2-4x5.webp", alt: "Not approved", approved: false },
-  ]));
-  await page.goto("/");
-  await expect(page.locator("#community")).toHaveCount(1);
-  await expect(page.locator("#community")).toContainText("Approved words from a real customer.");
-  await expect(page.locator("#community")).not.toContainText("waiting for approval");
-  await expect(page.locator("#community ul.grid > li")).toHaveCount(1); // only the approved photo
-  expect((await sections(page)).indexOf("community")).toBeGreaterThan((await sections(page)).indexOf("usage"));
-  // back to nothing: gone again
-  if (before) exec("UPDATE pages_content SET value = ? WHERE key = 'testimonials'", before);
-  else exec("DELETE FROM pages_content WHERE key = 'testimonials'");
-  exec("DELETE FROM pages_content WHERE key = 'gallery'");
-  await page.goto("/");
-  await expect(page.locator("#community")).toHaveCount(0);
-  await ctx.close();
-});
-
-test("announcement strip, header and the shop-by-moment panel (desktop)", async ({ browser }) => {
-  const { ctx, page } = await open(browser, 1440, 900);
-  await page.goto("/");
-  await expect(page.locator("[data-announcement-strip]")).toHaveText("FUEL THE GRIND · DELIVERY ACROSS LEBANON · HALAL CERTIFIED");
-  const nav = page.getByRole("navigation", { name: "Primary" });
-  for (const n of ["SHOP", "MOMENTS", "HOW IT WORKS", "FAQ"]) await expect(nav.getByText(n, { exact: true })).toBeVisible();
-  await nav.getByRole("button", { name: "SHOP" }).click();
-  const panel = page.locator("#shop-panel");
+  const strip = page.locator("[data-announcement-strip]");
+  await expect(strip).toHaveText("FUEL THE GRIND · DELIVERY ACROSS LEBANON · HALAL CERTIFIED");
+  expect(Math.round((await strip.boundingBox())!.height)).toBe(40);
+  const header = page.locator(".site-header > header");
+  const hb = (await header.boundingBox())!;
+  expect(Math.round(hb.height)).toBe(56);
+  expect(hb.x, "margin from the screen edge").toBeGreaterThanOrEqual(8);
+  expect(390 - (hb.x + hb.width), "margin from the right edge").toBeGreaterThanOrEqual(8);
+  expect(Number.parseFloat(await header.evaluate((e) => getComputedStyle(e).borderTopLeftRadius)), "pill-shaped").toBeGreaterThanOrEqual(28);
+  expect(await header.evaluate((e) => getComputedStyle(e).backdropFilter)).toContain("blur");
+  // menu left, logo middle, cart right
+  const menu = header.getByRole("button", { name: "MENU" });
+  const logo = header.getByRole("link", { name: "MIEL+ home" });
+  const cart = header.getByRole("button", { name: /Open cart/ });
+  const [mb, lb, cb] = [await menu.boundingBox(), await logo.boundingBox(), await cart.boundingBox()];
+  expect(mb!.x).toBeLessThan(lb!.x);
+  expect(lb!.x).toBeLessThan(cb!.x);
+  for (const b of [mb!, cb!]) expect(b.height).toBeGreaterThanOrEqual(47.5);
+  await menu.click();
+  const panel = page.locator("#site-menu");
   await expect(panel).toBeVisible();
+  for (const n of ["SHOP", "MOMENTS", "FAQ"]) await expect(panel.getByRole("link", { name: n, exact: true })).toBeVisible();
   await expect(panel.getByText("SHOP BY MOMENT")).toBeVisible();
-  for (const [name, cue] of [["GOLD", "BEFORE THE WORK"], ["RED BURN", "THE LONG PUSH"], ["CREATINE", "EVERY DAY"]]) {
-    const card = panel.getByRole("link", { name: new RegExp(`${name}.*${cue}`, "i") });
-    await expect(card, name).toBeVisible();
-    await expect(card).toHaveAttribute("href", /\/products\//);
-  }
+  for (const [name, cue] of [["GOLD", "BEFORE THE WORK"], ["RED BURN", "THE LONG PUSH"], ["CREATINE", "EVERY DAY"]]) await expect(panel.getByRole("link", { name: new RegExp(`${name}.*${cue}`, "i") }), name).toBeVisible();
+  for (const l of await panel.getByRole("link").all()) expect((await l.boundingBox())!.height, "tap target").toBeGreaterThanOrEqual(47.5);
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
-  // cart drawer: line items, subtotal, delivery note, checkout
+  // the pill stays in view while scrolling
+  await page.mouse.wheel(0, 1500);
+  await page.waitForTimeout(300);
+  expect((await header.boundingBox())!.y).toBeGreaterThanOrEqual(0);
+  expect((await header.boundingBox())!.y).toBeLessThan(30);
+  await ctx.close();
+});
+
+test("desktop: the pill, the menu and the slide-out cart drawer with line items, subtotal, delivery note and checkout", async ({ browser }) => {
+  const { ctx, page } = await open(browser, 1440, 900);
+  await page.goto("/");
   await page.locator("#shop").getByRole("button", { name: /Add RED BURN to cart/ }).click();
   const drawer = page.getByRole("dialog");
   await expect(drawer).toBeVisible();
@@ -121,31 +95,40 @@ test("announcement strip, header and the shop-by-moment panel (desktop)", async 
   await ctx.close();
 });
 
-test("phone: menu with the same links and cards; hero facts, buttons and anchors", async ({ browser }) => {
+test("hero: fact pill, FUEL THE GRIND on two lines, one line, one pill button, three pouches fanned; the ticker peeks at the bottom edge", async ({ browser }) => {
   const { ctx, page } = await open(browser, 390, 844);
   await page.goto("/");
-  await page.getByRole("button", { name: "MENU" }).click();
-  const menu = page.locator("#mobile-menu");
-  await expect(menu).toBeVisible();
-  for (const n of ["MOMENTS", "HOW IT WORKS", "FAQ"]) await expect(menu.getByRole("link", { name: n })).toBeVisible();
-  await expect(menu.getByRole("link", { name: /GOLD.*BEFORE THE WORK/i })).toBeVisible();
-  for (const l of await menu.getByRole("link").all()) expect((await l.boundingBox())!.height, "tap target").toBeGreaterThanOrEqual(47.5);
-  await page.keyboard.press("Escape");
-  await expect(menu).toHaveCount(0);
-  // hero
-  const h1 = await page.locator("h1").evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-  expect(h1).toBeGreaterThanOrEqual(28);
-  expect(h1).toBeLessThanOrEqual(38);
-  const facts = page.locator("#top").getByRole("list", { name: "Key facts" });
-  for (const f of ["HALAL CERTIFIED", "12 SACHETS PER POUCH", "NO SCOOP", "NO MIXING"]) await expect(facts).toContainText(f);
-  expect(await page.locator("#top").innerText()).not.toMatch(/athletes?\b|\d+\s*(sold|customers|reviews)|rated|stars?\b/i);
-  await page.locator("#top").getByRole("link", { name: "FIND YOUR MOMENT" }).click();
-  await expect(page).toHaveURL(/#moments$/);
-  await expect(page.locator("#moments")).toBeInViewport();
+  const hero = page.locator("#top");
+  await expect(hero.getByText("HALAL CERTIFIED · 12 SACHETS PER POUCH")).toBeVisible();
+  const h1 = hero.locator("h1");
+  await expect(h1).toContainText(/FUEL THE\s*GRIND/i);
+  const size = await h1.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(size).toBeGreaterThanOrEqual(28);
+  expect(size).toBeLessThanOrEqual(38);
+  const btns = hero.locator("a.btn");
+  await expect(btns).toHaveCount(1);
+  await expect(btns.first()).toHaveText("SHOP THE LINEUP");
+  const bb = (await btns.first().boundingBox())!;
+  expect(bb.height).toBeGreaterThanOrEqual(55.5);
+  expect(Number.parseFloat(await btns.first().evaluate((e) => getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThanOrEqual(28); // pill
+  expect(await btns.first().evaluate((e) => getComputedStyle(e).boxShadow)).toMatch(/0px 5px 0px/); // hard offset shadow
+  // three tilted pouches, the centre one in front
+  const pouches = hero.locator("[role='group'][aria-label='The MIEL+ pouches'] .tilt");
+  await expect(pouches).toHaveCount(3);
+  const tilts = await pouches.evaluateAll((els) => els.map((e) => getComputedStyle(e).transform));
+  for (const t of tilts) expect(t).not.toBe("none");
+  // it fills the first screen and the next section peeks
+  const box = (await hero.boundingBox())!;
+  expect(box.y + box.height, "hero reaches the bottom of the first screen").toBeGreaterThanOrEqual(844 - 90);
+  const tickerTop = (await page.locator(".ticker").boundingBox())!.y;
+  expect(tickerTop, "the ticker peeks in the first screen").toBeLessThan(844 - 12);
+  // the pill button scrolls to the lineup
+  await btns.first().click();
+  await expect(page).toHaveURL(/#shop$/);
   await ctx.close();
 });
 
-test("ticker: acid band, confirmed facts only, pauses on hover and touch", async ({ browser }) => {
+test("ticker: acid band, confirmed facts only, pauses on hover", async ({ browser }) => {
   const { ctx, page } = await open(browser, 1440, 900);
   await page.goto("/");
   const t = page.locator(".ticker");
@@ -156,104 +139,175 @@ test("ticker: acid band, confirmed facts only, pauses on hover and touch", async
   await ctx.close();
 });
 
-test("moment cards: three 4:5 photo cards with descriptor, why-today and SHOP link; hover tints the border with the flavour colour", async ({ browser }) => {
-  for (const [w, h] of [[390, 844], [1440, 900]]) {
+test("lineup on a phone: a snap carousel with the next card peeking, keyboard, price and ADD TO CART reachable within 900px of scrolling", async ({ browser }) => {
+  const { ctx, page } = await open(browser, 390, 844);
+  await page.goto("/");
+  await expect(page.locator("#shop h2")).toContainText(/THREE WAYS\s*TO FUEL/i);
+  const track = page.locator("#shop ul[aria-roledescription='carousel']");
+  await expect(track).toBeVisible();
+  expect(await track.evaluate((e) => getComputedStyle(e).scrollSnapType)).toContain("x");
+  const cards = track.locator("> li");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0)).toContainText("RED BURN");
+  await expect(cards.nth(1)).toContainText("GOLD");
+  await expect(cards.nth(2)).toContainText("CREATINE");
+  // the next card peeks at the right edge
+  const second = (await cards.nth(1).boundingBox())!;
+  expect(second.x).toBeLessThan(390 - 10);
+  expect(second.x).toBeGreaterThan(300);
+  // price, per sachet, 12 SACHETS and a black pill ADD TO CART on the first card
+  const first = cards.nth(0);
+  const txt = await first.innerText();
+  const pouch = Number(txt.match(/\$(\d+(?:\.\d+)?)\s*per pouch/i)![1]);
+  expect(Number(txt.match(/\$(\d+\.\d\d)\s*per sachet/i)![1])).toBeCloseTo(Math.round((pouch / 12) * 100) / 100, 2);
+  expect(txt).toMatch(/12 SACHETS/i);
+  const add = first.getByRole("button", { name: /Add RED BURN to cart/ });
+  await expect(add).toHaveCSS("background-color", "rgb(20, 18, 15)");
+  expect(Number.parseFloat(await add.evaluate((e) => getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThanOrEqual(28);
+  const y = await add.evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
+  expect(y, "ADD TO CART is within the first 900px of phone scrolling (plus the screen height)").toBeLessThanOrEqual(900 + 844);
+  // the arrow keys move the carousel
+  await track.focus();
+  const before = await track.evaluate((e) => e.scrollLeft);
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => track.evaluate((e) => e.scrollLeft)).toBeGreaterThan(before + 50);
+  const mid = await track.evaluate((e) => e.scrollLeft);
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(() => track.evaluate((e) => e.scrollLeft)).toBeLessThan(mid);
+  await add.click();
+  await expect(page.getByRole("button", { name: /Open cart, 1 items/ })).toBeAttached();
+  await ctx.close();
+});
+
+test("lineup on desktop: three equal columns; badges and accordions with approved copy only; no BUILD YOUR BOX without a bundle", async ({ browser }) => {
+  const { ctx, page } = await open(browser, 1440, 900);
+  await page.goto("/");
+  const cards = page.locator("#shop ul[aria-roledescription='carousel'] > li");
+  const boxes = await Promise.all([0, 1, 2].map((i) => cards.nth(i).boundingBox()));
+  expect(Math.abs(boxes[0]!.y - boxes[1]!.y)).toBeLessThan(2);
+  expect(Math.abs(boxes[1]!.y - boxes[2]!.y)).toBeLessThan(2);
+  expect(Math.abs(boxes[0]!.width - boxes[2]!.width)).toBeLessThan(2);
+  expect(boxes[0]!.x).toBeLessThan(boxes[1]!.x);
+  // each card: a panel in the flavour colour behind the tilted pouch
+  const bg = await Promise.all([0, 1, 2].map((i) => cards.nth(i).locator("a").first().evaluate((e) => getComputedStyle(e).backgroundColor)));
+  expect(bg).toEqual(["rgb(184, 20, 62)", "rgb(245, 180, 0)", "rgb(77, 163, 255)"]);
+  // four round badges
+  const badges = page.locator("#shop ul[aria-label='Facts'] > li");
+  await expect(badges).toHaveCount(4);
+  for (const [i, t] of ["12 SACHETS", "NO MIXING", "HALAL CERTIFIED", "POCKET-SIZE"].entries()) {
+    await expect(badges.nth(i)).toHaveText(t);
+    const b = (await badges.nth(i).boundingBox())!;
+    expect(Math.abs(b.width - b.height)).toBeLessThan(2);
+    expect(await badges.nth(i).evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).toMatch(/^(999|46)/);
+  }
+  // accordions
+  const inside = page.locator("#shop details", { hasText: "WHAT'S IN IT?" });
+  const use = page.locator("#shop details", { hasText: "HOW DO I USE IT?" });
+  await inside.locator("summary").click();
+  await use.locator("summary").click();
+  await expect(inside).toContainText("Pomegranate and beet honey");
+  await expect(inside).toContainText("150 mg of caffeine and L-theanine");
+  await expect(use).toContainText("Tear the notch.");
+  expect(await page.locator("#shop").innerText()).not.toMatch(/TBC/);
+  await expect(page.locator("#build-box")).toHaveCount(0);
+  await ctx.close();
+});
+
+test("colour blocks: RED BURN, GOLD, CREATINE in their colours with a huge descriptor, tilted pouch and sachet, four confirmed callouts and a SHOP pill", async ({ browser }) => {
+  const { ctx, page } = await open(browser, 390, 844);
+  await page.goto("/");
+  const blocks = page.locator("#blocks > section");
+  await expect(blocks).toHaveCount(3);
+  const expected = [
+    { slug: "red-burn", bg: "rgb(184, 20, 62)", head: /Honey for endurance/i, stat: /22\s*g/, shop: "SHOP RED BURN" },
+    { slug: "gold", bg: "rgb(245, 180, 0)", head: /Energy and focus/i, stat: /150\s*mg/, shop: "SHOP GOLD" },
+    { slug: "creatine", bg: "rgb(77, 163, 255)", head: /Honey for strength/i, stat: /5\s*g/, shop: "SHOP CREATINE" },
+  ];
+  for (const [i, e] of expected.entries()) {
+    const b = blocks.nth(i);
+    await expect(b).toHaveAttribute("id", `block-${e.slug}`);
+    await expect(b).toHaveCSS("background-color", e.bg);
+    await expect(b.locator("h2")).toHaveText(e.head);
+    expect(await b.locator("h2").evaluate((el) => parseFloat(getComputedStyle(el).fontSize)), "a huge headline").toBeGreaterThanOrEqual(36);
+    await expect(b.locator(".tilt")).toHaveCount(2); // the pouch and the sachet
+    const stats = b.locator("ul.grid > li");
+    await expect(stats).toHaveCount(4);
+    await expect(b).toContainText(e.stat);
+    await expect(b).toContainText(/12\s*sachets per pouch/i);
+    expect(await b.innerText()).not.toMatch(/TBC/);
+    const shop = b.getByRole("link", { name: e.shop });
+    await expect(shop).toHaveAttribute("href", `/products/${e.slug}`);
+    expect(Number.parseFloat(await shop.evaluate((el) => getComputedStyle(el).borderTopLeftRadius))).toBeGreaterThanOrEqual(28);
+    // each block is 560-860px tall on a 390px phone (one idea per section)
+    const h = (await b.boundingBox())!.height;
+    expect(h, `${e.slug} block height`).toBeGreaterThanOrEqual(560);
+    expect(h, `${e.slug} block height`).toBeLessThanOrEqual(900);
+  }
+  // 2x2 grid
+  const s0 = await blocks.nth(0).locator("ul.grid > li").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().x));
+  expect(new Set(s0.map((x) => Math.round(x))).size).toBe(2);
+  await ctx.close();
+});
+
+test("colour blocks: no headline runs into the pouch at 768, 1024 and 1440 px", async ({ browser }) => {
+  for (const [w, h] of [[768, 1024], [1024, 768], [1440, 900]]) {
     const { ctx, page } = await open(browser, w, h);
     await page.goto("/");
-    const cards = page.locator("#moments ul > li a");
-    await expect(cards).toHaveCount(3);
-    for (let i = 0; i < 3; i++) {
-      const b = (await cards.nth(i).boundingBox())!;
-      expect(b.width / b.height, `card ${i} at ${w}px is 4:5`).toBeGreaterThan(0.78);
-      expect(b.width / b.height).toBeLessThan(0.82);
-    }
-    const gold = cards.nth(0);
-    await expect(gold).toContainText("BEFORE THE WORK");
-    await expect(gold).toContainText("Energy and focus");
-    await expect(gold).toContainText("Your next session is the reason.");
-    await expect(gold).toContainText("SHOP GOLD");
-    if (w === 1440) {
-      await gold.hover();
-      await expect(gold).toHaveCSS("border-top-color", "rgb(245, 180, 0)");
+    for (const hd of await page.locator("#blocks h2").all()) {
+      const fit = await hd.evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth }));
+      expect(fit.sw, `headline wider than its column at ${w}px`).toBeLessThanOrEqual(fit.cw + 1);
+      // and it does not touch the tilted pouch next to it
+      const hb = (await hd.boundingBox())!;
+      const pouch = (await hd.locator("xpath=ancestor::section[1]").locator(".tilt").first().boundingBox())!;
+      const sameRow = hb.y < pouch.y + pouch.height && hb.y + hb.height > pouch.y;
+      if (w >= 1024 && sameRow) expect(hb.x + hb.width <= pouch.x + 2 || pouch.x + pouch.width <= hb.x + 2, `headline overlaps the pouch at ${w}px`).toBe(true);
     }
     await ctx.close();
   }
 });
 
-test("lineup: three cards, the image swaps to the sachet, price per pouch and per sachet, add to cart", async ({ browser }) => {
+test("ingredients grid: confirmed cards with photos, two columns on a phone, tags on the single-product ones", async ({ browser }) => {
   const { ctx, page } = await open(browser, 390, 844);
   await page.goto("/");
-  const cards = page.locator("#shop ul.gap-6 > li");
-  await expect(cards).toHaveCount(3);
-  const red = cards.filter({ hasText: "RED BURN" });
-  const txt = await red.innerText();
-  const pouch = Number(txt.match(/\$(\d+(?:\.\d+)?)\s*per pouch/i)![1]); // from the store settings, whatever they are now
-  const sachet = Number(txt.match(/\$(\d+\.\d\d)\s*per sachet/i)![1]);
-  expect(sachet).toBeCloseTo(Math.round((pouch / 12) * 100) / 100, 2);
-  await expect(red).toContainText("22G");
-  const swap = red.getByRole("button", { name: "Show the open sachet" });
-  expect((await swap.boundingBox())!.height).toBeGreaterThanOrEqual(47.5);
-  await swap.click();
-  await expect(swap).toHaveAttribute("aria-pressed", "true");
-  await expect(red.locator("img[src*='sachet-open']").first()).toBeAttached();
-  await red.getByRole("button", { name: /Add RED BURN to cart/ }).click();
-  await expect(page.getByRole("button", { name: /Open cart, 1 items/ })).toBeAttached();
+  await expect(page.locator("#ingredients h2")).toContainText(/WHAT GOES\s*IN/i);
+  const cards = page.locator("#ingredients ul > li");
+  await expect(cards).toHaveCount(5);
+  const xs = await cards.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().x)));
+  expect(new Set(xs).size).toBe(2); // two columns
+  for (const n of ["Honey", "Pomegranate", "Beetroot", "Caffeine + L-theanine", "Creatine"]) await expect(page.locator("#ingredients")).toContainText(n);
+  for (const t of ["RED BURN", "GOLD", "CREATINE"]) await expect(page.locator("#ingredients .mono", { hasText: t }).first()).toBeVisible();
+  expect(await page.locator("#ingredients").innerText()).not.toMatch(/TBC/);
+  expect(await page.locator("#ingredients img").count()).toBeGreaterThanOrEqual(5);
   await ctx.close();
 });
 
-test("feature panels carry only confirmed numbers; no TBC anywhere in them", async ({ browser }) => {
-  const { ctx, page } = await open(browser, 1440, 900);
-  await page.goto("/");
-  const f = page.locator("#features");
-  await expect(f.locator("section")).toHaveCount(3);
-  await expect(f.locator("section").nth(0)).toContainText(/150\s*mg/);
-  await expect(f.locator("section").nth(0)).toContainText("caffeine + L-theanine");
-  await expect(f.locator("section").nth(1)).toContainText(/22\s*g/);
-  await expect(f.locator("section").nth(2)).toContainText(/5\s*g/);
-  expect(await f.innerText()).not.toMatch(/TBC/);
-  await ctx.close();
-});
-
-test("flavour explorer is a tablist: arrow keys switch, the panel swaps, nothing TBC is shown", async ({ browser }) => {
+test("when to use: a full-width photo, four icon cards that link to the right product, a SHOP THE LINEUP pill", async ({ browser }) => {
   const { ctx, page } = await open(browser, 390, 844);
   await page.goto("/");
-  const tabs = page.getByRole("tab");
-  await expect(tabs).toHaveCount(3);
-  await expect(page.getByRole("tablist")).toBeVisible();
-  const first = tabs.nth(0);
-  await first.focus();
-  await expect(first).toHaveAttribute("aria-selected", "true");
-  const before = await page.getByRole("tabpanel").innerText();
-  await page.keyboard.press("ArrowRight");
-  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-  await expect(tabs.nth(1)).toBeFocused();
-  expect(await page.getByRole("tabpanel").innerText()).not.toBe(before);
-  await page.keyboard.press("End");
-  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("Home");
-  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
-  for (let i = 0; i < 3; i++) {
-    await tabs.nth(i).click();
-    const panel = page.getByRole("tabpanel");
-    expect(await panel.innerText(), `tab ${i}`).not.toMatch(/TBC/);
-    await expect(panel).toHaveAttribute("aria-labelledby", /^tab-/);
-  }
-  for (let i = 0; i < 3; i++) expect((await tabs.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(47.5);
-  await ctx.close();
-});
-
-test("why honey: four numbered cards with line illustrations; usage: four numbered steps", async ({ browser }) => {
-  const { ctx, page } = await open(browser, 390, 844);
-  await page.goto("/");
-  const cards = page.locator("#how-it-works ol > li");
+  const s = page.locator("#moments");
+  const img = s.locator("img").first();
+  expect(Math.round((await img.boundingBox())!.width)).toBe(390); // full width
+  const cards = s.locator("ul > li a");
   await expect(cards).toHaveCount(4);
-  for (let i = 0; i < 4; i++) {
-    await expect(cards.nth(i)).toContainText(`0${i + 1}/04`);
+  const want: [string, string, string][] = [["BEFORE THE WORK", "/products/gold", "Your next session is the reason."], ["THE LONG PUSH", "/products/red-burn", "Try it on a training day, not on race day."], ["EVERY DAY", "/products/creatine", "Creatine builds up"], ["ON THE GO", "/#shop", "Fits any pocket or gym bag."]];
+  for (const [i, [label, href, line]] of want.entries()) {
+    await expect(cards.nth(i)).toContainText(label);
+    await expect(cards.nth(i)).toContainText(line);
+    await expect(cards.nth(i)).toHaveAttribute("href", href);
     await expect(cards.nth(i).locator("svg")).toHaveCount(1);
   }
-  await expect(page.locator("#how-it-works")).toContainText("No mixing. No scoop.");
-  await expect(page.locator("#usage ol > li")).toHaveCount(4);
-  for (const l of ["BEFORE", "DURING", "EVERY DAY", "ON THE GO"]) await expect(page.locator("#usage")).toContainText(l);
+  await expect(s.getByRole("link", { name: "SHOP THE LINEUP" })).toHaveAttribute("href", "#shop");
+  await ctx.close();
+});
+
+test("honey band: cream background with approved copy", async ({ browser }) => {
+  const { ctx, page } = await open(browser, 390, 844);
+  await page.goto("/");
+  const band = page.locator("#honey");
+  await expect(band).toHaveCSS("background-color", "rgb(242, 239, 232)");
+  await expect(band.locator("h2")).toContainText(/Honey\s*first/i);
+  await expect(band).toContainText("Raw honey as the base.");
+  await expect(band).toContainText("Real honey is the base of every sachet.");
   await ctx.close();
 });
 
@@ -263,48 +317,54 @@ test("comparison matrix: factual rows, no brand names, scrolls sideways on a pho
   const region = page.locator("#compare [role='region']");
   await expect(region).toBeVisible();
   for (const c of ["MIEL+", "ENERGY GELS", "ENERGY DRINKS", "PRE-WORKOUT", "COFFEE"]) await expect(page.locator("#compare th", { hasText: c })).toBeVisible();
-  for (const r of ["Fits in a pocket", "No scoop or mixing", "Halal certified", "Stim-free option", "Flavours"]) await expect(page.locator("#compare")).toContainText(r);
+  for (const r of ["Fits in a pocket", "No scoop or mixing", "Halal certified", "Stim-free option"]) await expect(page.locator("#compare")).toContainText(r);
   expect(await page.locator("#compare").innerText()).not.toMatch(/\b(better|best|worse|worst|cheap|dangerous|unhealthy)\b/i);
   const scroll = await region.evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth }));
-  expect(scroll.sw).toBeGreaterThan(scroll.cw); // sideways scroll
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1); // but the page itself does not
-  const pos = await page.locator("#compare tbody th").first().evaluate((e) => getComputedStyle(e).position);
-  expect(pos).toBe("sticky");
-  await region.evaluate((e) => (e.scrollLeft = 200));
-  const left = await page.locator("#compare tbody th").first().evaluate((e) => e.getBoundingClientRect().left);
-  const cont = await region.evaluate((e) => e.getBoundingClientRect().left);
-  expect(Math.abs(left - cont)).toBeLessThan(2); // the first column stays put
+  expect(scroll.sw).toBeGreaterThan(scroll.cw);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  expect(await page.locator("#compare tbody th").first().evaluate((e) => getComputedStyle(e).position)).toBe("sticky");
   await ctx.close();
 });
 
-test("closing band, ambassador band and footer", async ({ browser }) => {
+test("FAQ: six to eight confirmed answers, nothing TBC, ASK US on WhatsApp", async ({ browser }) => {
+  const { ctx, page } = await open(browser, 390, 844);
+  await page.goto("/");
+  const n = await page.locator("#faq details").count();
+  expect(n).toBeGreaterThanOrEqual(6);
+  expect(n).toBeLessThanOrEqual(8);
+  expect(await page.locator("#faq").innerText()).not.toMatch(/TBC/);
+  await expect(page.locator("#faq").getByRole("link", { name: "ASK US" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\d+/);
+  await page.locator("#faq details").first().locator("summary").click();
+  await expect(page.locator("#faq details").first()).toHaveAttribute("open", "");
+  await ctx.close();
+});
+
+test("closing band mirrors the hero; footer has four columns, the halal badge, payment note, socials and no newsletter field", async ({ browser }) => {
   const { ctx, page } = await open(browser, 1440, 900);
   await page.goto("/");
-  await expect(page.locator("#closing")).toContainText(/Fuel the\s*grind/i);
-  await expect(page.locator("#closing").getByRole("link", { name: "SHOP NOW" })).toHaveAttribute("href", "/#shop");
-  await expect(page.locator("#ambassadors")).toContainText("Run with");
-  await expect(page.locator("#ambassadors").getByRole("link", { name: "APPLY" })).toHaveAttribute("href", "/ambassadors");
-  expect(await page.locator("#ambassadors").innerText()).not.toMatch(/\$|%|commission|earn|level|perk|reward/i);
+  const c = page.locator("#closing");
+  await expect(c.locator("h2")).toContainText(/Fuel the\s*grind/i);
+  await expect(c.locator(".tilt")).toHaveCount(3);
+  await expect(c.getByRole("link", { name: "SHOP THE LINEUP" })).toHaveAttribute("href", "/#shop");
   const foot = page.locator("footer");
-  for (const col of ["Shop", "Help", "Company", "Contact"]) await expect(foot.getByRole("navigation", { name: col }).or(foot.getByText(col, { exact: true })).first()).toBeVisible();
+  for (const col of ["Shop", "Help", "Company", "Contact"]) await expect(foot.getByText(col, { exact: true })).toBeVisible();
   await expect(foot).toContainText("HALAL CERTIFIED");
   await expect(foot).toContainText("cash on delivery");
   await expect(foot.getByRole("link", { name: /Instagram/ })).toBeVisible();
-  await expect(foot.locator("input")).toHaveCount(0); // no newsletter field (mail is optional): a WhatsApp link instead
+  await expect(foot.locator("input")).toHaveCount(0);
   await expect(foot.getByRole("link", { name: "Join on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
   await expect(foot).toContainText(/check with your doctor first/);
   await ctx.close();
 });
 
-test("phone: the mini add-to-cart bar appears after the lineup scrolls past, is under 56px, and adds to the cart; none on desktop", async ({ browser }) => {
+test("phone: the mini add-to-cart bar appears after the lineup scrolls out of view, is under 56px, and adds to the cart; none on desktop", async ({ browser }) => {
   const { ctx, page } = await open(browser, 390, 844);
   await page.goto("/");
   const bar = page.locator("div.fixed:has(select[aria-label='Choose a flavour'])");
-  await expect(bar).toHaveAttribute("aria-hidden", "true"); // at the top it is out of the way
-  await page.evaluate(() => window.scrollTo(0, document.getElementById("features")!.getBoundingClientRect().top + window.scrollY));
+  await expect(bar).toHaveAttribute("aria-hidden", "true");
+  await page.evaluate(() => window.scrollTo(0, document.getElementById("blocks")!.getBoundingClientRect().top + window.scrollY + 80));
   await expect(bar).toHaveAttribute("aria-hidden", "false");
-  const box = (await bar.boundingBox())!;
-  expect(box.height).toBeLessThan(56);
+  expect((await bar.boundingBox())!.height).toBeLessThan(56);
   await bar.getByRole("button", { name: "ADD TO CART" }).click();
   await expect(page.getByRole("button", { name: /Open cart, 1 items/ })).toBeAttached();
   await ctx.close();
@@ -314,18 +374,29 @@ test("phone: the mini add-to-cart bar appears after the lineup scrolls past, is 
   await d.ctx.close();
 });
 
+test("page length on a phone: 7,000 to 9,000px", async ({ browser }) => {
+  const { ctx, page } = await open(browser, 390, 844);
+  await page.goto("/");
+  await scrollThrough(page);
+  const h = await page.evaluate(() => document.documentElement.scrollHeight);
+  const parts = await page.evaluate(() => [...document.querySelectorAll("main > [data-section] > *, footer")].map((e) => `${e.id || e.tagName.toLowerCase()}:${Math.round(e.getBoundingClientRect().height)}`).join(" "));
+  expect(h, `page height ${h}: ${parts}`).toBeGreaterThanOrEqual(7000);
+  expect(h, `page height ${h}: ${parts}`).toBeLessThanOrEqual(9000);
+  await ctx.close();
+});
+
 test("COPY_CLAIMS=off renders a clean homepage with the same structure and no blank gaps", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, extraHTTPHeaders: { "x-forwarded-for": "198.18.3.250" } });
   const page = await ctx.newPage();
   await page.goto(COPY_OFF_URL + "/");
-  expect(await sections(page)).toEqual(["hero", "ticker", "moments", "lineup", "features", "explorer", "why-honey", "compare", "usage", "faq", "closing", "ambassador"]);
+  expect(await sections(page)).toEqual(ORDER);
   await scrollThrough(page);
   const report = await layoutReport(page);
   expect(report, report.join("\n")).toEqual([]);
   const text = await page.evaluate(() => document.body.innerText);
-  expect(text).toMatch(/HONEY FOR TRAINING/i);
+  expect(text).toMatch(/dose already set/i);
   expect(text).toMatch(/Honey for work|Honey for distance|Creatine, no scoop/i);
-  expect(text).not.toMatch(/alert and focused|quick carbs|builds up in your muscles|fast-digesting/i); // the claims wording is gone
+  expect(text).not.toMatch(/alert and focused|quick carbs|builds up in your muscles|fast-digesting/i);
   await ctx.close();
 });
 

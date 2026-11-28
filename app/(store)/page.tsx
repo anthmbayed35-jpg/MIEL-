@@ -1,57 +1,58 @@
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { Ticker } from "@/components/Ticker";
-import { Moments } from "@/components/Moments";
 import { Lineup } from "@/components/Lineup";
 import { MiniCartBar } from "@/components/MiniCartBar";
-import { AmbassadorBand, ClosingCta, Community, CompareMatrix, FeaturePanels, FlavorExplorer, StorySection, UsageGuide, WhyHoney } from "@/components/HomeSections";
+import { ClosingCta, ColourBlocks, CompareMatrix, HoneyBand, Ingredients, WhenToUse } from "@/components/HomeSections";
+import { AthletesSection, ExpertSection, FounderSection, GallerySection, ReviewsSection, TrustedSection } from "@/components/SocialProof";
 import { HOME_LINEUP_LIMIT } from "@/lib/lineup";
 import { Faq, Footer } from "@/components/Sections";
 import { getCatalog } from "@/lib/catalog";
-import { closingMedia, heroMedia, storyMedia } from "@/lib/media";
+import { closingMedia, heroMedia } from "@/lib/media";
 import { enabledSections, HOME_SECTIONS } from "@/config/homepage";
+import { approvedProof } from "@/config/social-proof";
 import { SITE, CURRENCY } from "@/config/site";
 
 export default async function Home() {
   const cat = await getCatalog();
   const { products } = cat;
-  const story = storyMedia();
-  const faqs = cat.faq.filter((f) => !/\bTBC\b/.test(f.a));
+  const faqs = cat.faq.filter((f) => !/\bTBC\b/.test(f.a)).slice(0, 6);
   const shown = products.slice(0, HOME_LINEUP_LIMIT);
+  const proof = approvedProof();
 
   /**
    * Each section by id (config/homepage.ts decides the order and the enabled flags). A section with nothing real to show is null here,
-   * whatever its flag says: no story film, no approved reviews or photos, no confirmed answers -> not on the page at all.
+   * whatever its flag says: no approved reviews, photos, quote, athlete videos, "trusted by" entries or founder -> not on the page at all.
+   * Never add fake ratings, sales counts, press logos, testimonials, athlete names or customer photos.
    */
   const sections: Record<string, React.ReactNode> = {
-    // 2. Hero: what it is in 3 seconds (video or poster behind, pouch first, eyebrow, H1, line, two buttons, confirmed facts)
+    // 2. Hero: fact pill, FUEL THE GRIND, one line, one pill button, the three pouches fanned
     hero: <Hero products={products} hero={cat.hero} media={heroMedia(products)} />,
-    // 3. Facts ticker: confirmed facts, always moving
+    // 3. Ticker: confirmed facts, always moving
     ticker: <Ticker />,
-    // 4. Pick your moment: three tall photo cards
-    moments: <Moments products={shown} total={products.length} />,
-    // 5. The lineup: three equal product cards
+    // 4. The lineup (#shop): three ways to fuel, badges, accordions (and BUILD YOUR BOX only if a bundle exists)
     lineup: <Lineup products={shown} total={products.length} />,
-    // 6. Product feature panels: one confirmed number each
-    features: <FeaturePanels products={shown} />,
-    // 7. Flavour explorer: tabs
-    explorer: <FlavorExplorer products={shown} />,
-    // 8. Why honey: four numbered pillars
-    "why-honey": <WhyHoney />,
-    // 9. Comparison matrix (every row needs owner approval before launch: docs/COPY.md)
+    // 5. Colour blocks: one per product, in the lineup order
+    blocks: <ColourBlocks products={shown} />,
+    // 6. Ingredients grid: confirmed ingredients only
+    ingredients: <Ingredients products={shown} />,
+    // 7. When to use (#moments)
+    "when-to-use": <WhenToUse products={shown} />,
+    // 8. Honey statement band (approved copy only)
+    honey: <HoneyBand />,
+    // 9. Comparison (every row needs owner approval: docs/COPY.md)
     compare: <CompareMatrix />,
-    // 10. How to use
-    usage: <UsageGuide />,
-    // 11. Brand story film: hidden until a story video exists
-    story: story ? <StorySection story={story} /> : null,
-    // 12. Athletes / reviews / "Fueled by you": hidden until real approved entries exist
-    community: cat.testimonials.length || cat.gallery.length ? <Community reviews={cat.testimonials} gallery={cat.gallery} /> : null,
-    // 13. FAQ (unconfirmed answers are hidden) with the WhatsApp ASK US button
+    // 10. Social proof: disabled by default AND hidden until real approved entries exist
+    expert: <ExpertSection expert={proof.expert} />,
+    reviews: <ReviewsSection reviews={cat.testimonials} />,
+    athletes: <AthletesSection athletes={proof.athletes} />,
+    gallery: <GallerySection gallery={cat.gallery} />,
+    trusted: <TrustedSection items={proof.trustedBy} />,
+    founder: <FounderSection founder={proof.founder} />,
+    // 11. FAQ (#faq): unconfirmed answers hidden, WhatsApp ASK US
     faq: faqs.length ? <Faq items={faqs} whatsapp={cat.store.whatsapp} /> : null,
-    // 14. Closing band over the closing image
-    closing: <ClosingCta home media={closingMedia(products)} />,
-    // 15. Ambassador band
-    ambassador: <AmbassadorBand />,
+    // 12. Closing band: mirrors the hero
+    closing: <ClosingCta home products={products} media={closingMedia(products)} />,
   };
 
   const jsonLd = {

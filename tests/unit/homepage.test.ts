@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { enabledSections, HOME_SECTIONS, type HomeSection } from "../../config/homepage";
 
 describe("config/homepage.ts", () => {
-  it("lists the sections in the agreed order, each once, all enabled by default", () => {
-    expect(HOME_SECTIONS.map((s) => s.id)).toEqual(["hero", "ticker", "moments", "lineup", "features", "explorer", "why-honey", "compare", "usage", "story", "community", "faq", "closing", "ambassador"]);
+  it("lists the sections in the agreed order, each once, social proof disabled by default", () => {
+    expect(HOME_SECTIONS.map((s) => s.id)).toEqual(["hero", "ticker", "lineup", "blocks", "ingredients", "when-to-use", "honey", "compare", "expert", "reviews", "athletes", "gallery", "trusted", "founder", "faq", "closing"]);
     expect(new Set(HOME_SECTIONS.map((s) => s.id)).size).toBe(HOME_SECTIONS.length);
-    expect(HOME_SECTIONS.every((s) => s.enabled)).toBe(true);
+    const proof = ["expert", "reviews", "athletes", "gallery", "trusted", "founder"];
+    expect(HOME_SECTIONS.filter((s) => proof.includes(s.id)).every((s) => !s.enabled), "social proof ships disabled").toBe(true);
+    expect(HOME_SECTIONS.filter((s) => !proof.includes(s.id)).every((s) => s.enabled)).toBe(true);
   });
 
   it("reordering or disabling a section needs no component change", () => {

@@ -42,6 +42,8 @@ export type ProductCopy = {
   descriptor3: string;
   /** The one confirmed number a product leads with (feature panel numerals). Only facts printed on the pack. */
   stat: { value: string; unit: string; caption: string };
+  /** Four confirmed callouts for the colour block (2x2 grid, big numerals). Only facts printed on the pack or confirmed by the team. */
+  stats: { value: string; unit: string; caption: string }[];
   /** One line for cards, share text and search snippets. */
   description: string;
   /** JOB: let the visitor spot themselves on the home page and route them to this flavour. */
@@ -75,33 +77,59 @@ const SHARED = {
   /** JOB (hero chips): the three facts that matter before scrolling. */
   heroChips: ["12 SACHETS", "HALAL CERTIFIED", "REAL HONEY"],
   /** JOB (hero): say what it is and who it is for in 3 seconds, then one button. */
-  hero: { headline1: "Fuel the", headline2: "grind.", cta: "SHOP", cta2: "FIND YOUR MOMENT" },
+  hero: { headline1: "Fuel the", headline2: "grind.", cta: "SHOP THE LINEUP" },
   /** JOB (pick your moment): let the visitor spot themselves and route them to the right flavour. */
   moments: { kicker: "PICK YOUR MOMENT", title1: "What are you", title2: "training for?", cta: "SHOP" },
   /** JOB (announcement strip): the three confirmed facts, always the same. No offer, no countdown, not dismissible. */
   announcement: "FUEL THE GRIND · DELIVERY ACROSS LEBANON · HALAL CERTIFIED",
-  /** JOB (header): the four places a visitor goes, and the "shop by moment" panel behind SHOP. */
-  nav: { shop: "SHOP", moments: "MOMENTS", how: "HOW IT WORKS", faq: "FAQ", menu: "MENU", panelTitle: "SHOP BY MOMENT", panelAll: "SEE ALL PRODUCTS" },
-  /** JOB (hero facts row): confirmed facts under the buttons. No numbers about sales, ratings or athletes. */
-  heroFacts: ["HALAL CERTIFIED", "12 SACHETS PER POUCH", "NO SCOOP", "NO MIXING"],
-  /** JOB (lineup): compare the three flavours and add one to the cart without leaving the page. The image swaps to the open sachet on hover or tap. */
-  lineup: { kicker: "THE LINEUP", title1: "Pick your", title2: "flavour.", perPouch: "per pouch", perSachet: "per sachet", add: "ADD TO CART", swap: "Show the open sachet" },
-  /** JOB (feature panels): one confirmed number per product, big, with when to use it. */
-  features: { shop: "SHOP", whenLabel: "WHEN TO USE" },
-  /** JOB (flavour explorer): see what is in each flavour. Anything TBC is hidden, not shown as a gap. */
-  explorer: { kicker: "FLAVOUR EXPLORER", title1: "Tap a flavour", title2: "to see what's in it.", benefits: "WHY THIS ONE", usage: "WHEN TO USE", facts: "THE FACTS", cta: "SEE" },
-  /** JOB (why honey): four numbered pillars that attack the old routine. Plain facts: the same in both modes. */
-  whyHoney: {
-    kicker: "WHY HONEY",
-    title1: "Why",
-    title2: "honey.",
-    cards: [
-      { title: "No mixing. No scoop.", text: "No powder, no shaker, no waiting: tear, sip, go." },
-      { title: "Pocket-size, tear open and go.", text: "One sachet fits any pocket or gym bag." },
-      { title: "The dose is decided for you.", text: "150 mg of caffeine in GOLD, 5 g of creatine in CREATINE, every sachet." },
-      { title: "Raw honey as the base.", text: "Real honey is the base of every sachet." },
-    ] as Step[],
+  /** JOB (header): the floating pill: menu, logo, cart. The menu holds the places a visitor goes and the "shop by moment" panel. */
+  nav: { shop: "SHOP", moments: "MOMENTS", faq: "FAQ", menu: "MENU", close: "CLOSE MENU", panelTitle: "SHOP BY MOMENT", panelAll: "SEE ALL PRODUCTS" },
+  /** JOB (hero fact pill): where other sites show ratings, we show two confirmed facts. Never a rating, a count of sales or of athletes. */
+  heroPill: "HALAL CERTIFIED · 12 SACHETS PER POUCH",
+  /** JOB (lineup): three ways to fuel, side by side, with the price and ADD TO CART in reach. */
+  lineup: {
+    kicker: "THE LINEUP",
+    title1: "Three ways",
+    title2: "to fuel.",
+    twelve: "12 SACHETS",
+    perPouch: "per pouch",
+    perSachet: "per sachet",
+    add: "ADD TO CART",
+    carousel: "Flavours",
+    badges: ["12 SACHETS", "NO MIXING", "HALAL CERTIFIED", "POCKET-SIZE"],
+    inside: { title: "WHAT'S IN IT?", items: [
+      { name: "RED BURN", line: "Pomegranate and beet honey. Stim-free." },
+      { name: "GOLD", line: "Vanilla honey with 150 mg of caffeine and L-theanine." },
+      { name: "CREATINE", line: "5 g of creatine in every honey sachet." },
+    ] },
+    use: { title: "HOW DO I USE IT?" },
+    box: { title: "BUILD YOUR BOX", line: "Pick how many pouches of each flavour.", total: "Total", add: "ADD BOX TO CART", pouches: "pouches" },
   },
+  /** JOB (colour blocks): one full-bleed block per product in its flavour colour: a huge three-word headline and four confirmed callouts. */
+  blocks: { shop: "SHOP", statsLabel: "THE FACTS" },
+  /** JOB (ingredients): what goes in, as photos. Only confirmed ingredients; a card whose copy is TBC is hidden. */
+  ingredients: {
+    kicker: "WHAT GOES IN",
+    title1: "What goes",
+    title2: "in.",
+    cards: [
+      { key: "honey", name: "Honey", line: "Real honey is the base of every sachet.", tag: "" },
+      { key: "pomegranate", name: "Pomegranate", line: "Pomegranate and beet: the flavour of RED BURN.", tag: "RED BURN" },
+      { key: "beetroot", name: "Beetroot", line: "Beet with pomegranate in real honey. Stim-free.", tag: "RED BURN" },
+      { key: "caffeine", name: "Caffeine + L-theanine", line: "150 mg of caffeine with L-theanine in every GOLD sachet.", tag: "GOLD" },
+      { key: "creatine", name: "Creatine", line: "5 g of creatine in every CREATINE sachet.", tag: "CREATINE" },
+    ],
+  },
+  /** JOB (when to use): let the visitor spot their moment and go to the right product. Anchor: #moments. */
+  whenToUse: {
+    kicker: "WHEN TO USE",
+    title1: "Pick your",
+    title2: "moment.",
+    onTheGo: { label: "ON THE GO", line: "Fits any pocket or gym bag." },
+    cta: "SHOP THE LINEUP",
+  },
+  /** JOB (honey statement): a calm pause that says honey is the base. NEEDS OWNER APPROVAL of the headline; the lines are approved copy. */
+  honey: { kicker: "THE BASE", title1: "Honey", title2: "first.", lines: ["Raw honey as the base.", "Real honey is the base of every sachet."] },
   /** JOB (comparison): factual, non-disparaging attributes of product TYPES (no brand names). EVERY ROW NEEDS OWNER APPROVAL before launch (docs/COPY.md). */
   compare: {
     kicker: "HOW IT COMPARES",
@@ -113,29 +141,18 @@ const SHARED = {
       { label: "No scoop or mixing", cells: ["Yes", "Yes", "Yes", "Varies", "No"] },
       { label: "Halal certified", cells: ["Yes", "Varies", "Varies", "Varies", "Varies"] },
       { label: "Stim-free option", cells: ["Yes (RED BURN)", "Varies", "Varies", "Varies", "Varies"] },
-      { label: "Flavours", cells: ["3 honey flavours", "Varies", "Varies", "Varies", "Varies"] },
     ],
     note: "A general comparison of product types. It names no brand. Details vary by product.",
   },
-  /** JOB (how to use): numbered steps per moment. Serving timing is not confirmed, so none is given. */
-  usage: {
-    kicker: "HOW TO USE IT",
-    title1: "Make it",
-    title2: "routine.",
-    cards: [
-      { label: "BEFORE", text: "Rip one before you head out." },
-      { label: "DURING", text: "Carry a sachet for the long push." },
-      { label: "EVERY DAY", text: "Same sachet, same time. Make it a habit." },
-      { label: "ON THE GO", text: "Fits any pocket or gym bag." },
-    ],
-    note: `Serving timing: ${TBC}.`,
+  /** JOB (social proof): real words, faces and names, only when they exist (config/social-proof.ts, approved reviews, approved photos). Never placeholders. */
+  proof: {
+    expert: "BACKED BY",
+    reviews: { kicker: "PEOPLE WHO TRAIN", title1: "In their", title2: "words." },
+    athletes: { kicker: "ATHLETES", title1: "Fueled by", title2: "athletes.", play: "PLAY" },
+    gallery: { kicker: "FUELED BY YOU", title1: "Fueled", title2: "by you." },
+    trusted: { kicker: "TRUSTED BY", title1: "Trusted", title2: "by." },
+    founder: { kicker: "THE FOUNDER", hi: "HI, I'M", play: "PLAY" },
   },
-  /** JOB (brand story): why we built MIEL+. Shown only when a story video exists (config/media.ts). */
-  story: { kicker: "OUR STORY", title1: "Why we built", title2: "MIEL+.", play: "PLAY THE FILM" },
-  /** JOB (community): real words and real photos from real people. Rendered only when approved entries exist. */
-  community: { reviewsKicker: "PEOPLE WHO TRAIN", reviewsTitle1: "In their", reviewsTitle2: "words.", galleryKicker: "FUELED BY YOU", galleryTitle1: "Fueled", galleryTitle2: "by you." },
-  /** JOB (ambassador band): one line and one button to the application. No money, levels or perks. */
-  ambassador: { kicker: "AMBASSADORS", title1: "Run with", title2: "MIEL+.", line: "Train with MIEL+. Become an ambassador.", cta: "APPLY" },
   /** JOB (footer): the slogan, the ways to reach us, and where to follow. Mail is not required: a WhatsApp link replaces a newsletter field. */
   footer: {
     slogan: "Fuel the grind.",
@@ -152,8 +169,8 @@ const SHARED = {
   },
   /** JOB (mini add-to-cart bar, phones): buying stays one tap after the lineup scrolls away. */
   miniBar: { add: "ADD TO CART", choose: "Choose a flavour" },
-  /** JOB (closing band): mirrors the hero. One last clear action. */
-  closing: { title1: "Fuel the", title2: "grind.", cta: "SHOP NOW" },
+  /** JOB (closing band): mirrors the hero: the three pouches, FUEL THE GRIND and one pill button. */
+  closing: { title1: "Fuel the", title2: "grind.", cta: "SHOP THE LINEUP" },
   /** JOB (closing section): one last clear action. */
   finalCta: { title1: "Pick your moment.", title2: "Rip. Sip. Go.", cta: "SHOP THE LINEUP" },
   /** JOB (rip sip go): make it feel effortless: three verbs, one line each. Water guidance is TBC. */
@@ -240,6 +257,12 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
   gold: {
     descriptor3: "Energy and focus",
     stat: { value: "150", unit: "mg", caption: "caffeine + L-theanine" },
+    stats: [
+      { value: "150", unit: "mg", caption: "caffeine + L-theanine" },
+      { value: "~21", unit: "g", caption: "per sachet" },
+      { value: "12", unit: "", caption: "sachets per pouch" },
+      { value: "0", unit: "", caption: "mixing" },
+    ],
     tagline: "HONEY FOR ENERGY AND FOCUS",
     taglineShort: "ENERGY AND FOCUS",
     headline: "Take it before the work.",
@@ -262,6 +285,12 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
   "red-burn": {
     descriptor3: "Honey for endurance",
     stat: { value: "22", unit: "g", caption: "per sachet" },
+    stats: [
+      { value: "22", unit: "g", caption: "per sachet" },
+      { value: "12", unit: "", caption: "sachets per pouch" },
+      { value: "0", unit: "", caption: "caffeine: stim-free" },
+      { value: "0", unit: "", caption: "mixing" },
+    ],
     tagline: "HONEY FOR ENDURANCE",
     taglineShort: "ENDURANCE",
     headline: "Built for the long push.",
@@ -284,6 +313,12 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
   creatine: {
     descriptor3: "Honey for strength",
     stat: { value: "5", unit: "g", caption: "creatine per sachet" },
+    stats: [
+      { value: "5", unit: "g", caption: "creatine per sachet" },
+      { value: "20", unit: "g", caption: "per sachet" },
+      { value: "12", unit: "", caption: "sachets per pouch" },
+      { value: "0", unit: "", caption: "scoops" },
+    ],
     tagline: "HONEY FOR STRENGTH",
     taglineShort: "STRENGTH",
     headline: "One sachet. Every day.",
@@ -376,22 +411,12 @@ export const isLegacyFaq = (items: Qa[] | undefined): boolean =>
 /** The ONE JOB of each block (the Purpose column of docs/COPY.md). Keep the intent when editing the words. */
 export const JOBS = {
   hero: "Say what it is and who it is for in 3 seconds, then one button.",
-  heroChips: "The three facts that matter before scrolling.",
-  moments: "Let the visitor spot themselves and route them to the right flavour.",
   ticker: "The true facts that make it feel safe to tap, always moving.",
   announcement: "The three confirmed facts, always the same. No offer, no countdown.",
   nav: "The four places a visitor goes, and the shop-by-moment panel.",
-  features: "One confirmed number per product, big, with when to use it.",
-  whyHoney: "Four numbered pillars that attack the old routine.",
   homeCompare: "Factual, non-disparaging attributes of product types. Every row needs owner approval.",
-  story: "Why we built MIEL+ (only with a story video).",
-  community: "Real words and real photos (not rendered when there are none).",
-  ambassador: "One line and one button to the application.",
   miniBar: "Keep buying one tap after the lineup scrolls away (phones).",
   closing: "Mirror the hero: one last clear action.",
-  lineup: "Compare the three flavours and add one to the cart.",
-  explorer: "See what is in each flavour (details TBC until supplied).",
-  usage: "Four moments, four short lines.",
   footer: "The slogan, the ways to reach us, where to follow.",
   finalCta: "One last clear action.",
   homeFaq: "Remove the last doubts about delivery and the basics.",
@@ -404,6 +429,13 @@ export const JOBS = {
   getIt: "Make the value clear and soften the price.",
   faq: "Remove the last doubts.",
   stickyBar: "Make buying one tap on a phone (shows the price).",
+  heroPill: "Where other sites show ratings, two confirmed facts. Never a rating, a sales count or an athlete count.",
+  lineup: "Three ways to fuel side by side, with the price and ADD TO CART in reach.",
+  blocks: "One full-bleed colour block per product: a huge descriptor and four confirmed callouts.",
+  ingredients: "Show what goes in, as photos. Only confirmed ingredients.",
+  whenToUse: "Let the visitor spot their moment and go to the right product.",
+  honey: "A calm pause: honey is the base (headline needs owner approval).",
+  proof: "Real words, faces and names, only when they exist. Never placeholders.",
 } as const;
 
 /** Hero sublines the app itself wrote (earlier versions and both modes): a stored hero with one of these is not an edit by the team, so the current mode's wording is used. */

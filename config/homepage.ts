@@ -1,44 +1,49 @@
 /**
  * THE HOME PAGE, as an ordered list of sections. Reorder the list or set enabled: false to move or hide a section: no component changes.
- * A section that has no real content (no story film, no approved reviews or photos, no confirmed answers) is hidden automatically by
- * app/(store)/page.tsx, whatever its flag says: it is never rendered empty and never filled with placeholder reviews.
+ * A section that has no real content (no approved reviews or photos, no expert quote, no athlete videos, no founder entry, no confirmed
+ * ingredient cards, no approved copy) is hidden automatically by app/(store)/page.tsx, whatever its flag says: it is never rendered empty
+ * and never filled with placeholders. NEVER add fake ratings, sales counts, press logos, testimonials, athlete names or customer photos.
  *
- * Each id is also the anchor of the section where it has one (#moments, #shop, #how-it-works, #story, #faq).
- * The announcement strip and the header are not sections: they come from the store layout.
+ * Anchors: #shop (lineup), #moments (when to use), #faq. The announcement strip and the floating header come from the store layout.
  */
 export type HomeSectionId =
   | "hero"
   | "ticker"
-  | "moments"
   | "lineup"
-  | "features"
-  | "explorer"
-  | "why-honey"
+  | "blocks"
+  | "ingredients"
+  | "when-to-use"
+  | "honey"
   | "compare"
-  | "usage"
-  | "story"
-  | "community"
+  | "expert"
+  | "reviews"
+  | "athletes"
+  | "gallery"
+  | "trusted"
+  | "founder"
   | "faq"
-  | "closing"
-  | "ambassador";
+  | "closing";
 
 export type HomeSection = { id: HomeSectionId; enabled: boolean };
 
 export const HOME_SECTIONS: HomeSection[] = [
   { id: "hero", enabled: true },
   { id: "ticker", enabled: true },
-  { id: "moments", enabled: true },
   { id: "lineup", enabled: true },
-  { id: "features", enabled: true },
-  { id: "explorer", enabled: true },
-  { id: "why-honey", enabled: true },
+  { id: "blocks", enabled: true },
+  { id: "ingredients", enabled: true },
+  { id: "when-to-use", enabled: true },
+  { id: "honey", enabled: true },
   { id: "compare", enabled: true },
-  { id: "usage", enabled: true },
-  { id: "story", enabled: true },
-  { id: "community", enabled: true },
+  // social proof: built, wired and SHIPPED DISABLED. They also stay hidden until real entries exist, so enabling one with no entries shows nothing.
+  { id: "expert", enabled: false },
+  { id: "reviews", enabled: false },
+  { id: "athletes", enabled: false },
+  { id: "gallery", enabled: false },
+  { id: "trusted", enabled: false },
+  { id: "founder", enabled: false },
   { id: "faq", enabled: true },
   { id: "closing", enabled: true },
-  { id: "ambassador", enabled: true },
 ];
 
 /** The section ids in render order (enabled ones only). */

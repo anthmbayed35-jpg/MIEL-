@@ -36,44 +36,7 @@ async function scrollThrough(page: Page) {
 }
 
 test.describe("home page", () => {
-  test("the hero shows RED BURN first and switches between all three flavours, with each flavour's glow", async ({ page }) => {
-    await page.goto("/");
-    const hero = page.locator("section#top");
-    const imgs = hero.locator("img[src*='-pouch-hero']");
-    expect(await imgs.count()).toBe(3); // one per flavour, only one visible
-    await expect(hero.locator("img[src*='red-burn-pouch-hero']")).toBeVisible();
-    await expect(hero.locator("img[src*='gold-pouch-hero']")).toBeHidden();
-    const group = hero.getByRole("group", { name: "Choose a flavour" });
-    for (const [slug, rgb] of [["gold", "245, 180, 0"], ["creatine", "77, 163, 255"], ["red-burn", "184, 20, 62"]] as const) {
-      const btn = group.getByRole("button", { name: NAME[slug] });
-      await btn.click();
-      await expect(btn).toHaveAttribute("aria-pressed", "true");
-      const img = hero.locator(`img[src*='${slug}-pouch-hero']`);
-      await expect(img).toBeVisible();
-      await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), { timeout: 10_000 }).toBe(true);
-      expect(await img.getAttribute("alt")).toBe(products.find((p) => p.slug === slug)!.images[0].alt);
-      const glow = await hero.locator("span[aria-hidden][style*='radial-gradient']").first().evaluate((el) => (el as HTMLElement).style.background);
-      expect(glow, slug).toContain(rgb);
-    }
-  });
-
-  test("hero chips are large tap targets and the glass styling is the same", async ({ browser }) => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-    const page = await ctx.newPage();
-    await page.goto("/");
-    const buttons = page.locator("section#top").getByRole("group", { name: "Choose a flavour" }).getByRole("button");
-    expect(await buttons.count()).toBe(3);
-    for (let i = 0; i < 3; i++) {
-      const box = (await buttons.nth(i).boundingBox())!;
-      expect(box.height, `chip ${i}`).toBeGreaterThanOrEqual(48);
-      expect(box.width, `chip ${i}`).toBeGreaterThanOrEqual(48);
-    }
-    await expect(page.locator("section#top .glass").first()).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
-    await ctx.close();
-  });
-
-  test("the hero switcher has every flavour's pouch and the all-products lineup shows each pouch", async ({ page }) => {
+  test("the hero fans every flavour's pouch and the all-products lineup shows each pouch", async ({ page }) => {
     await page.goto("/");
     for (const slug of FLAVOURS) await expect(page.locator(`#top img[src*='${slug}-pouch-hero']`), slug).toHaveCount(1);
     expect(await loaded(page, "#top img[src*='red-burn-pouch-hero']")).toBe(true);

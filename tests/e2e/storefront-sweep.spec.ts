@@ -134,14 +134,14 @@ for (const size of SIZES) {
 }
 
 for (const size of [{ w: 360, h: 640 }, { w: 360, h: 740 }, { w: 375, h: 667 }, { w: 390, h: 844 }]) {
-  test(`home hero at ${size.w}x${size.h}: the pouch comes first and the headline starts on the first screen, even with the ambassador strip`, async ({ browser }) => {
+  test(`home hero at ${size.w}x${size.h}: the fanned pouches and the headline start on the first screen, even with the ambassador strip`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h } });
     const page = await ctx.newPage();
     await page.goto("/");
     await page.waitForTimeout(500);
     const h1 = await boxOf(page, "h1");
     const btn = await page.evaluate(() => {
-      const a = [...document.querySelectorAll("#top a.btn")].find((x) => /^SHOP$/.test((x.textContent ?? "").trim()));
+      const a = [...document.querySelectorAll("#top a.btn")].find((x) => /^SHOP THE LINEUP$/.test((x.textContent ?? "").trim()));
       const r = a?.getBoundingClientRect();
       return r ? { top: r.top, bottom: r.bottom } : null;
     });
@@ -153,7 +153,7 @@ for (const size of [{ w: 360, h: 640 }, { w: 360, h: 740 }, { w: 375, h: 667 }, 
   });
 }
 
-test("announcement strip: 40px, not dismissible, no offer or countdown; header: 56px, hides on scroll down and returns on scroll up", async ({ browser }) => {
+test("announcement strip: 40px, not dismissible, no offer or countdown; the floating pill header: 56px, rounded, in view while scrolling", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 667 } });
   const page = await ctx.newPage();
   await page.goto("/");
@@ -164,12 +164,14 @@ test("announcement strip: 40px, not dismissible, no offer or countdown; header: 
   await expect(strip.getByRole("button")).toHaveCount(0); // nothing to dismiss
   expect(await strip.innerText()).not.toMatch(/off|sale|offer|limited|left|countdown|\d+:\d+/i);
   const header = page.locator(".site-header > header");
-  expect(Math.round((await header.boundingBox())!.height)).toBe(56);
-  const top = async () => (await header.boundingBox())!.y;
-  await page.mouse.wheel(0, 1500); // scroll down: the header slides away
-  await expect.poll(top).toBeLessThan(-40);
-  await page.mouse.wheel(0, -300); // scroll up: it returns
-  await expect.poll(top).toBeGreaterThanOrEqual(-0.5);
+  const b = (await header.boundingBox())!;
+  expect(Math.round(b.height)).toBe(56);
+  expect(b.x).toBeGreaterThanOrEqual(8); // floats 12px from the screen edge
+  await page.mouse.wheel(0, 1500);
+  await page.waitForTimeout(300);
+  const b2 = (await header.boundingBox())!;
+  expect(b2.y).toBeGreaterThanOrEqual(8);
+  expect(b2.y).toBeLessThanOrEqual(16);
   await ctx.close();
 });
 
@@ -204,8 +206,8 @@ test("preview mode: bar, strip, header stack in that order without overlap at ev
     const bar2 = await boxOf(page, "[data-preview-bar]");
     const header2 = await boxOf(page, ".site-header > header");
     expect(bar2!.top).toBeCloseTo(0, 0);
-    expect(header2!.top, "header just below the preview bar").toBeGreaterThanOrEqual(bar2!.bottom - 1);
-    expect(header2!.top).toBeLessThanOrEqual(bar2!.bottom + 2);
+    expect(header2!.top, "the floating header 12px below the preview bar").toBeGreaterThanOrEqual(bar2!.bottom + 10);
+    expect(header2!.top).toBeLessThanOrEqual(bar2!.bottom + 14);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
     await ctx.close();
   }

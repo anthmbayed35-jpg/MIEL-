@@ -1,69 +1,90 @@
 import Link from "next/link";
 import { copy } from "@/config/copy";
-import type { GalleryItem, Testimonial } from "@/config/content";
 import { findPhoto, type Product } from "@/config/products";
 import type { Pic } from "@/lib/media";
 import { lifestyleFor } from "@/lib/media";
 import { Blobs } from "./Blobs";
-import { ExplorerTabs, type ExplorerItem } from "./ExplorerTabs";
+import { Fan } from "./Fan";
 import { IconBefore, IconDuring, IconEveryDay, IconOnTheGo } from "./icons";
-import { DrawDose, DrawHoney, DrawNoMixing, DrawSachet } from "./icons-lg";
 import { PicView } from "./media/PicView";
-import { Photo } from "./Photo";
 import { ProductImage } from "./ProductImage";
 import { Reveal } from "./Reveal";
-import { StoryPlayer } from "./StoryPlayer";
 
 const wrap = "mx-auto max-w-[1280px] px-5 md:px-8";
-/** The moments read in the order of a day. Other products follow. */
-const ORDER = ["gold", "red-burn", "creatine"];
-const rank = (slug: string) => {
-  const i = ORDER.indexOf(slug);
-  return i < 0 ? ORDER.length : i;
-};
-export const inOrder = (products: Product[]) => [...products].filter((p) => p.kind !== "bundle").sort((a, b) => rank(a.slug) - rank(b.slug));
-const alpha = (rgba: string, a: number) => rgba.replace(/rgba\(([^)]+),\s*[\d.]+\)/, `rgba($1, ${a})`);
+const solid = (rgba: string) => rgba.replace(/rgba\(([^)]+),\s*[\d.]+\)/, "rgb($1)");
+const INK_DARK = "#23201C";
+const INK_LIGHT = "#F2EFE8";
+/** Dark text on a light flavour colour (gold, blue), off-white on a dark one (crimson). */
+function inkFor(rgb: string) {
+  const m = rgb.match(/(\d+)\D+(\d+)\D+(\d+)/);
+  if (!m) return INK_LIGHT;
+  const [r, g, b] = [Number(m[1]), Number(m[2]), Number(m[3])].map((v) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? INK_DARK : INK_LIGHT;
+}
 
 /**
- * JOB (feature panels): one stacked two-column panel per product with the one confirmed number it leads with, big, plus when to use it.
- * Image first on phones; on desktop the image alternates sides. Nothing TBC is shown.
+ * JOB (colour blocks): one full-bleed block per product in its flavour colour, alternating with the dark sections: a huge three-word
+ * headline, the pouch tilted with the open sachet leaning on it (overlapping the block edge a little on desktop), four confirmed callouts in
+ * a 2x2 grid (big numerals, small mono labels) and a SHOP pill. In the order of the lineup. Nothing here is TBC.
  */
-export function FeaturePanels({ products }: { products: Product[] }) {
-  const f = copy().features;
-  const list = inOrder(products).filter((p) => p.pageCopy);
+export function ColourBlocks({ products }: { products: Product[] }) {
+  const t = copy().blocks;
+  const list = products.filter((p) => p.kind !== "bundle" && p.pageCopy);
   if (!list.length) return null;
   return (
-    <div id="features">
+    <div id="blocks">
       {list.map((p, i) => {
         const c = p.pageCopy!;
-        const shot = lifestyleFor(p)[1] ?? lifestyleFor(p)[0];
+        const bg = solid(p.glow);
+        const ink = inkFor(bg);
+        const light = ink === INK_LIGHT;
+        const flip = i % 2 === 1;
+        const sachet = findPhoto(p, "sachet-open") ?? findPhoto(p, "ingredients");
         return (
-          <section key={p.id} aria-label={`${p.name}: ${c.moment.label}`} className={`relative isolate overflow-x-clip ${i % 2 === 0 ? "panel panel-edge" : ""}`}>
-            <span aria-hidden className="mesh pointer-events-none absolute inset-0 -z-10 opacity-40" style={{ ["--glow" as string]: alpha(p.glow, 0.4) }} />
-            <div className={`${wrap} grid items-center gap-8 py-14 md:py-24 lg:grid-cols-12 lg:gap-14`}>
-              <Reveal className={`lg:col-span-6 ${i % 2 === 1 ? "lg:order-2" : ""}`}>
-                <div className="relative mx-auto aspect-[4/5] w-full max-w-[520px] overflow-hidden rounded-[22px] border border-white/15 shadow-[0_16px_50px_rgba(0,0,0,0.45)]">
-                  {shot && <PicView pic={shot.tall} sizes="(min-width: 1024px) 520px, calc(100vw - 40px)" className="h-full w-full" position="50% 40%" />}
+          <section key={p.id} id={`block-${p.slug}`} aria-label={`${p.name}: ${c.descriptor3}`} className="block relative isolate overflow-x-clip" style={{ ["--block" as string]: bg, ["--ink" as string]: ink, zIndex: 30 - i }}>
+            <div className={`${wrap} grid gap-4 py-7 md:gap-8 md:py-24 lg:grid-cols-12 lg:gap-x-14 lg:gap-y-6`}>
+              <Reveal className={`lg:row-start-1 lg:col-span-6 ${flip ? "lg:col-start-7" : "lg:col-start-1"}`}>
+                <p className="eyebrow mb-3">{c.moment.label}</p>
+                <h2 className="display text-[clamp(2.1rem,0.8rem+6.5vw,8rem)] leading-[0.95] lg:text-[clamp(3rem,4.2vw,5rem)]" style={{ color: ink }}>{c.descriptor3}</h2>
+                <p className="mono mt-3 !tracking-[0.14em]">{p.name}</p>
+              </Reveal>
+
+              <Reveal delay={60} className={`lg:row-span-2 lg:row-start-1 lg:col-span-6 ${flip ? "lg:col-start-1" : "lg:col-start-7"}`}>
+                <div className="relative mx-auto aspect-[1/0.62] w-full max-w-[440px] sm:aspect-[1/1] lg:max-w-[520px] lg:translate-y-12">
+                  <div className="tilt absolute left-[6%] top-0 w-[50%] sm:left-[2%] sm:w-[64%]" style={{ ["--tilt" as string]: "-8deg" }}>
+                    <div className="aspect-[4/5] w-full">
+                      <ProductImage photo={findPhoto(p, "pouch-hero")} alt={p.imageAlt} label={p.name} sizes="(min-width: 1024px) 340px, 60vw" className="h-full w-full" />
+                    </div>
+                  </div>
+                  {sachet && (
+                    <div className="tilt absolute bottom-0 right-[6%] z-10 w-[38%] sm:right-0 sm:w-[46%]" style={{ ["--tilt" as string]: "11deg" }}>
+                      <div className="aspect-[4/5] w-full">
+                        <ProductImage photo={sachet} alt={sachet.alt} label={`${p.name} SACHET`} sizes="(min-width: 1024px) 240px, 42vw" className="h-full w-full" />
+                      </div>
+                    </div>
+                  )}
                 </div>
               </Reveal>
-              <Reveal delay={80} className="lg:col-span-6">
-                <p className="eyebrow mb-3">{c.moment.label}</p>
-                <h3 className="display h-section">{p.name}</h3>
-                <p className="display mt-2 text-[18px] text-fg md:text-[22px]">{c.descriptor3}</p>
-                <p className="display accent mt-6 text-[clamp(4.5rem,3rem+9vw,10rem)] leading-[0.9]">
-                  {c.stat.value}
-                  <span className="ml-2 text-[0.38em]">{c.stat.unit}</span>
-                </p>
-                <p className="mono mt-2 !tracking-[0.14em]">{c.stat.caption}</p>
-                <p className="body-lg mt-5 max-w-xl">{c.body}</p>
-                <p className="mono mt-6 !text-body">{f.whenLabel}</p>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {c.takeWhen.map((t) => (
-                    <li key={t} className="glass-flat flex min-h-12 items-center px-4 text-[16px] text-fg">{t}</li>
+
+              <Reveal delay={100} className={`lg:row-start-2 lg:col-span-6 ${flip ? "lg:col-start-7" : "lg:col-start-1"}`}>
+                <ul className="grid grid-cols-2 gap-x-5 gap-y-4" aria-label={t.statsLabel}>
+                  {c.stats.map((s, n) => (
+                    <li key={`${s.caption}-${n}`} className="border-t-2 pt-3" style={{ borderColor: ink }}>
+                      <p className="display text-[clamp(1.75rem,1.2rem+4vw,4.25rem)] leading-none" style={{ color: ink }}>
+                        {s.value}
+                        {s.unit && <span className="ml-1 text-[0.4em]">{s.unit}</span>}
+                      </p>
+                      <p className="mono mt-2 !text-[13px] !leading-tight !tracking-[0.1em]">{s.caption}</p>
+                    </li>
                   ))}
                 </ul>
-                <div className="mt-7">
-                  <Link href={`/products/${p.slug}`} className="btn">{f.shop} {p.name}</Link>
+                <div className="mt-5 md:mt-8">
+                  <Link href={`/products/${p.slug}`} className={light ? "btn" : "btn btn-dark"}>
+                    {t.shop} {p.name}
+                  </Link>
                 </div>
               </Reveal>
             </div>
@@ -74,61 +95,147 @@ export function FeaturePanels({ products }: { products: Product[] }) {
   );
 }
 
-/** JOB (flavour explorer): see what is in each flavour. Builds the tab data on the server (photos stay out of the client bundle). */
-export function FlavorExplorer({ products }: { products: Product[] }) {
-  const list = inOrder(products).filter((p) => p.pageCopy).slice(0, 3);
-  if (!list.length) return null;
-  const t = copy().explorer;
-  const steps = copy().howTo.steps;
-  const items: ExplorerItem[] = list.map((p) => {
-    const c = p.pageCopy!;
-    const photo = findPhoto(p, "ingredients") ?? findPhoto(p, "pouch-hero");
-    return {
-      slug: p.slug,
-      name: p.name,
-      glow: p.glow,
-      descriptor3: c.descriptor3,
-      tagline: c.tagline,
-      body: c.body,
-      benefits: p.why.map((b) => ({ title: b.title, text: b.text })),
-      tags: c.takeWhen,
-      steps: steps.map((s) => ({ title: s.title, text: s.text })),
-      // only what is confirmed: a fact that is TBC is not shown at all
-      facts: p.facts.filter((x) => x.value !== null && x.label !== "Sachets per pouch").map((x) => ({ label: x.label, value: String(x.value) })),
-      image: <ProductImage photo={photo} alt={photo?.alt ?? p.imageAlt} label={`${p.name} INGREDIENTS`} sizes="(min-width: 1024px) 460px, calc(100vw - 56px)" className="h-full w-full" />,
-    };
-  });
-  return <ExplorerTabs items={items} text={t} />;
+/** One ingredient photo: a supplied lifestyle image (macro shots) or the product's own photo. null = no picture, so the card is hidden. */
+function ingredientPic(key: string, byslug: Record<string, Product | undefined>): React.ReactNode {
+  const shot = (slug: string, n: number): Pic | null => lifestyleFor(byslug[slug] as Product)[n]?.tall ?? null;
+  const alt = "";
+  const sizes = "(min-width: 1024px) 380px, 46vw";
+  const cls = "h-full w-full";
+  const pic = (p: Pic | null) => (p ? <PicView pic={p} sizes={sizes} className={cls} /> : null);
+  const photo = (slug: string, kind: "ingredients") => {
+    const ph = byslug[slug] && findPhoto(byslug[slug] as Product, kind);
+    return ph ? <ProductImage photo={ph} alt={alt} label={key} sizes={sizes} className={cls} /> : null;
+  };
+  switch (key) {
+    case "honey":
+      return byslug.gold ? pic(shot("gold", 1)) : byslug["red-burn"] ? pic(shot("red-burn", 1)) : null;
+    case "pomegranate":
+      return byslug["red-burn"] ? pic(shot("red-burn", 1)) : null;
+    case "beetroot":
+      return byslug["red-burn"] ? photo("red-burn", "ingredients") : null;
+    case "caffeine":
+      return byslug.gold ? photo("gold", "ingredients") : null;
+    case "creatine":
+      return byslug.creatine ? pic(shot("creatine", 1)) : null;
+    default:
+      return null;
+  }
 }
 
-const DRAWINGS = [DrawNoMixing, DrawSachet, DrawDose, DrawHoney];
-
-/** JOB (why honey): four numbered pillars that attack the old routine. Anchor: #how-it-works. */
-export function WhyHoney() {
-  const w = copy().whyHoney;
+/**
+ * JOB (ingredients): show what goes in, as photos. Only confirmed ingredients; a card whose copy is TBC, or whose product is not in the
+ * store, is hidden (the page renders nothing when no card is left). Two columns on a phone.
+ */
+export function Ingredients({ products }: { products: Product[] }) {
+  const t = copy().ingredients;
+  const byslug: Record<string, Product | undefined> = Object.fromEntries(products.map((p) => [p.slug, p]));
+  const cards = t.cards
+    .filter((c) => !/\bTBC\b/.test(c.line))
+    .map((c) => ({ ...c, image: ingredientPic(c.key, byslug) }))
+    .filter((c) => c.image);
+  if (!cards.length) return null;
   return (
-    <section id="how-it-works" className="panel panel-edge relative isolate scroll-mt-14 overflow-x-clip">
+    <section id="ingredients" className="relative isolate overflow-x-clip">
       <Blobs spots={[{ x: "65%", y: "-10%" }, { x: "-15%", y: "60%", delay: -11 }]} />
-      <div className={`${wrap} py-14 md:py-24`}>
+      <div className={`${wrap} py-10 md:py-24`}>
         <Reveal>
-          <p className="eyebrow mb-3">{w.kicker}</p>
-          <h2 className="display h-section mb-8 md:mb-12">
-            {w.title1} <span className="accent">{w.title2}</span>
+          <p className="eyebrow mb-3">{t.kicker}</p>
+          <h2 className="display h-section mb-6 md:mb-12">
+            {t.title1} <span className="accent">{t.title2}</span>
           </h2>
         </Reveal>
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {w.cards.map((c, i) => {
-            const Draw = DRAWINGS[i];
+        <ul className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-5">
+          {cards.map((c, i) => (
+            <Reveal as="li" key={c.key} delay={i * 50} className="overflow-hidden rounded-2xl border border-white/10 bg-[#2a2622]">
+              <div className="relative aspect-[3/2] w-full overflow-hidden sm:aspect-[4/5]">
+                {c.image}
+                {c.tag && <span className="mono absolute left-2 top-2 rounded-full bg-bg/80 px-3 py-1 !text-[13px]">{c.tag}</span>}
+              </div>
+              <div className="p-3 md:p-4">
+                <h3 className="text-[15px] font-extrabold uppercase leading-tight tracking-wide text-fg md:text-[17px]">{c.name}</h3>
+                <p className="mt-1 text-[15px] leading-snug text-body md:text-[16px]">{c.line}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+const ICONS = [IconBefore, IconDuring, IconEveryDay, IconOnTheGo];
+const MOMENT_ORDER = ["gold", "red-burn", "creatine"];
+
+/**
+ * JOB (when to use): let the visitor spot their moment and go to the right product. One full-width lifestyle photo, then four icon cards
+ * (BEFORE THE WORK, THE LONG PUSH, EVERY DAY, ON THE GO), each with its one-line why-today and a link, and a SHOP THE LINEUP pill. Anchor: #moments.
+ */
+export function WhenToUse({ products }: { products: Product[] }) {
+  const t = copy().whenToUse;
+  const cards = MOMENT_ORDER.map((slug) => products.find((p) => p.slug === slug)).filter((p): p is Product => !!p && !!p.pageCopy).map((p) => ({ key: p.slug, label: p.pageCopy!.moment.label, line: p.pageCopy!.whyToday, href: `/products/${p.slug}` }));
+  cards.push({ key: "on-the-go", label: t.onTheGo.label, line: t.onTheGo.line, href: "/#shop" });
+  const hero = products.find((p) => p.slug === "gold") ?? products[0];
+  const shot = hero ? lifestyleFor(hero)[2]?.wide : null;
+  return (
+    <section id="moments" className="panel panel-edge relative isolate scroll-mt-4 overflow-x-clip">
+      {shot && (
+        <div className="relative h-[180px] w-full overflow-hidden md:h-[440px]">
+          <PicView pic={shot} sizes="100vw" className="h-full w-full" position="50% 55%" />
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#1c1916] via-transparent to-transparent" />
+        </div>
+      )}
+      <div className={`${wrap} py-10 md:py-20`}>
+        <Reveal>
+          <p className="eyebrow mb-3">{t.kicker}</p>
+          <h2 className="display h-section mb-8 md:mb-12">
+            {t.title1} <span className="accent">{t.title2}</span>
+          </h2>
+        </Reveal>
+        <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          {cards.map((c, i) => {
+            const Icon = ICONS[i];
             return (
-              <Reveal as="li" key={c.title} delay={i * 70} className="glass flex flex-col p-5 md:p-6">
-                <span className="mono !text-[13px] !tracking-[0.2em]">{String(i + 1).padStart(2, "0")}/{String(w.cards.length).padStart(2, "0")}</span>
-                <span className="mt-5 text-acid"><Draw /></span>
-                <h3 className="display mt-5 text-[20px] leading-tight">{c.title}</h3>
-                <p className="body-lg mt-3">{c.text}</p>
+              <Reveal as="li" key={c.key} delay={i * 60}>
+                <Link href={c.href} className="glass glass-hover flex h-full min-h-[170px] flex-col p-4 md:p-6">
+                  <span className="grid h-12 w-12 place-items-center rounded-full border border-acid/50 text-acid"><Icon /></span>
+                  <span className="display mt-3 text-[15px] leading-tight md:text-[20px]">{c.label}</span>
+                  <span className="mt-2 flex-1 text-[15px] leading-snug text-body md:text-[18px]">{c.line}</span>
+                  <span aria-hidden className="mono mt-3 !text-[13px]">→</span>
+                </Link>
               </Reveal>
             );
           })}
-        </ol>
+        </ul>
+        <div className="mt-7 text-center md:mt-10">
+          <a href="#shop" className="btn">{t.cta}</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * JOB (honey statement): a calm cream band that says honey is the base. Approved lines only; hidden when there are none. The headline needs
+ * owner approval (docs/COPY.md).
+ */
+export function HoneyBand() {
+  const h = copy().honey;
+  const lines = h.lines.filter((l) => l.trim() && !/\bTBC\b/.test(l));
+  if (!lines.length) return null;
+  return (
+    <section id="honey" aria-label={`${h.title1} ${h.title2}`} className="relative isolate overflow-x-clip bg-fg" style={{ color: INK_DARK }}>
+      <div className={`${wrap} py-10 md:py-28`}>
+        <Reveal className="mx-auto max-w-4xl text-center">
+          <p className="eyebrow justify-center !text-[#23201C] before:!bg-[#23201C]">{h.kicker}</p>
+          <h2 className="display mt-4 text-[clamp(3rem,1.5rem+9vw,9rem)] leading-[0.95]" style={{ color: INK_DARK }}>
+            {h.title1} {h.title2}
+          </h2>
+          <div className="mt-6 space-y-2">
+            {lines.map((l) => (
+              <p key={l} className="text-[19px] font-medium leading-snug md:text-[24px]" style={{ color: INK_DARK }}>{l}</p>
+            ))}
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -141,11 +248,11 @@ export function WhyHoney() {
 export function CompareMatrix() {
   const m = copy().compare;
   return (
-    <section id="compare" className="relative isolate scroll-mt-14 overflow-x-clip">
-      <div className={`${wrap} py-14 md:py-24`}>
+    <section id="compare" className="relative isolate overflow-x-clip">
+      <div className={`${wrap} py-10 md:py-20`}>
         <Reveal>
           <p className="eyebrow mb-3">{m.kicker}</p>
-          <h2 className="display h-section mb-8 md:mb-12">
+          <h2 className="display h-section mb-6 md:mb-8">
             {m.title1} <span className="accent">{m.title2}</span>
           </h2>
         </Reveal>
@@ -163,9 +270,9 @@ export function CompareMatrix() {
               <tbody>
                 {m.rows.map((r) => (
                   <tr key={r.label}>
-                    <th scope="row" className="sticky left-0 z-10 border-t border-white/10 bg-[#2a2622] px-4 py-4 text-[16px] font-semibold text-fg">{r.label}</th>
+                    <th scope="row" className="sticky left-0 z-10 border-t border-white/10 bg-[#2a2622] px-4 py-3 text-[16px] font-semibold text-fg">{r.label}</th>
                     {r.cells.map((cell, i) => (
-                      <td key={i} className={`border-t border-white/10 px-4 py-4 text-center text-[16px] ${i === 0 ? "bg-acid/10 font-semibold text-fg" : "text-body"}`}>{cell}</td>
+                      <td key={i} className={`border-t border-white/10 px-4 py-3 text-center text-[16px] ${i === 0 ? "bg-acid/10 font-semibold text-fg" : "text-body"}`}>{cell}</td>
                     ))}
                   </tr>
                 ))}
@@ -179,131 +286,28 @@ export function CompareMatrix() {
   );
 }
 
-const ICONS = [IconBefore, IconDuring, IconEveryDay, IconOnTheGo];
-
-/** JOB (how to use): numbered steps, one per moment, with the line-icon set. Serving timing is TBC, so none is stated. */
-export function UsageGuide() {
-  const u = copy().usage;
-  return (
-    <section id="usage" className="panel panel-edge relative isolate scroll-mt-14 overflow-x-clip">
-      <Blobs spots={[{ x: "-10%", y: "20%" }, { x: "70%", y: "60%", delay: -9 }]} />
-      <div className={`${wrap} py-14 md:py-24`}>
-        <Reveal>
-          <p className="eyebrow mb-3">{u.kicker}</p>
-          <h2 className="display h-section mb-8 md:mb-12">
-            {u.title1} <span className="accent">{u.title2}</span>
-          </h2>
-        </Reveal>
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {u.cards.map((c, i) => {
-            const Icon = ICONS[i];
-            return (
-              <Reveal as="li" key={c.label} delay={i * 60} className="glass glass-hover p-5 md:p-6">
-                <div className="flex items-center justify-between">
-                  <span className="display accent text-[44px] leading-none">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="grid h-12 w-12 place-items-center rounded-full border border-acid/50 text-acid"><Icon /></span>
-                </div>
-                <p className="display mt-5 text-[20px]">{c.label}</p>
-                <p className="body-lg mt-2">{c.text}</p>
-              </Reveal>
-            );
-          })}
-        </ol>
-        <p className="mono mt-6 !text-body !text-[14px]">{u.note}</p>
-      </div>
-    </section>
-  );
-}
-
-/** JOB (brand story): why we built MIEL+. Rendered by the page only when a story film exists. Anchor: #story. */
-export function StorySection({ story }: { story: { mp4: string; poster: string | null } }) {
-  const s = copy().story;
-  return (
-    <section id="story" className="relative isolate scroll-mt-14 overflow-x-clip">
-      <Blobs spots={[{ x: "30%", y: "-10%" }]} />
-      <div className={`${wrap} py-14 md:py-24`}>
-        <Reveal className="mx-auto max-w-4xl text-center">
-          <p className="eyebrow mb-3 justify-center">{s.kicker}</p>
-          <h2 className="display h-section mb-8">
-            {s.title1} <span className="accent">{s.title2}</span>
-          </h2>
-          <StoryPlayer mp4={story.mp4} poster={story.poster} label={s.play} />
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
 /**
- * JOB (community): real words and real photos. The page renders this ONLY when approved reviews or approved gallery photos exist;
- * there are no placeholder entries, ever. Reviews are a swipeable row; "Fueled by you" is a photo grid.
+ * JOB (closing band): mirrors the hero: the three pouches fanned together, FUEL THE GRIND and one pill button. On product pages it keeps
+ * its own line and button (`action`) and the closing image.
  */
-export function Community({ reviews, gallery }: { reviews: Testimonial[]; gallery: GalleryItem[] }) {
-  const c = copy().community;
-  if (!reviews.length && !gallery.length) return null;
-  return (
-    <section id="community" className="panel panel-edge relative isolate scroll-mt-14 overflow-x-clip">
-      <div className={`${wrap} py-14 md:py-24`}>
-        {reviews.length > 0 && (
-          <>
-            <Reveal>
-              <p className="eyebrow mb-3">{c.reviewsKicker}</p>
-              <h2 className="display h-section mb-8 md:mb-12">
-                {c.reviewsTitle1} <span className="accent">{c.reviewsTitle2}</span>
-              </h2>
-            </Reveal>
-            <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0 lg:grid lg:grid-cols-3 lg:overflow-visible">
-              {reviews.slice(0, 9).map((t) => (
-                <li key={t.id} className="glass w-[84%] shrink-0 snap-center p-5 md:w-[46%] md:p-8 lg:w-auto">
-                  {t.rating > 0 && <p aria-label={`${t.rating} out of 5 stars`} className="accent text-[18px] tracking-widest">{"★".repeat(t.rating)}</p>}
-                  <p className="body-lg mt-3 !text-fg">&ldquo;{t.text}&rdquo;</p>
-                  <p className="mono mt-4 !text-body">{t.name}</p>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        {gallery.length > 0 && (
-          <div className={reviews.length ? "mt-16 md:mt-24" : ""}>
-            <Reveal>
-              <p className="eyebrow mb-3">{c.galleryKicker}</p>
-              <h2 className="display h-section mb-8 md:mb-12">
-                {c.galleryTitle1} <span className="accent">{c.galleryTitle2}</span>
-              </h2>
-            </Reveal>
-            <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-              {gallery.slice(0, 12).map((g) => (
-                <li key={g.id} className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10">
-                  <Photo src={g.src} alt={g.alt} sizes="(min-width: 1024px) 300px, 50vw" className="h-full w-full" />
-                  {g.credit && <span className="mono absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2 !text-[13px] !text-fg">{g.credit}</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
-/** JOB (closing band): mirrors the hero: FUEL THE GRIND over the closing image and one clear button. On product pages it keeps its own line and button (`action`). */
-export function ClosingCta({ media, action, home = false }: { media: { wide: Pic; tall: Pic } | null; action?: React.ReactNode; home?: boolean }) {
+export function ClosingCta({ media, action, home = false, products = [] }: { media: { wide: Pic; tall: Pic } | null; action?: React.ReactNode; home?: boolean; products?: Product[] }) {
   const cp = copy();
   const f = home ? cp.closing : cp.finalCta;
   return (
     <section id={home ? "closing" : undefined} className="relative isolate overflow-hidden bg-black">
-      {media && (
+      {media && !home && (
         <>
           <PicView pic={media.tall} sizes="100vw" className="absolute inset-0 -z-20 h-full w-full opacity-55 md:hidden" position="50% 50%" />
           <PicView pic={media.wide} sizes="100vw" className="absolute inset-0 -z-20 hidden h-full w-full opacity-55 md:block" position="50% 50%" />
         </>
       )}
+      {home && media && <PicView pic={media.wide} sizes="100vw" className="absolute inset-0 -z-20 h-full w-full opacity-35" position="50% 50%" />}
       <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#000_6%,rgba(0,0,0,0.35)_60%,rgba(0,0,0,0.6)_100%)]" />
       <Blobs spots={[{ x: "50%", y: "-30%" }, { x: "-10%", y: "30%", delay: -8 }]} />
-      <div className={`${wrap} py-20 md:py-36`}>
-        <Reveal>
-          {home && <p className="eyebrow mb-4">{cp.brandTagline}</p>}
-          <h2 className="display text-[clamp(2.25rem,1rem+6vw,6rem)] leading-[1.02]">
+      <div className={`${wrap} ${home ? "grid items-center gap-5 py-9 md:py-28 lg:grid-cols-12 lg:gap-12" : "py-20 md:py-36"}`}>
+        <Reveal className={home ? "text-center lg:col-span-6 lg:text-left" : ""}>
+          {home && <p className="mono inline-flex min-h-10 items-center rounded-full border border-acid/60 px-3 !text-[13px] !tracking-[0.03em] sm:px-4 sm:!tracking-[0.12em]">{cp.heroPill}</p>}
+          <h2 className={`display leading-[1.02] ${home ? "mt-4 text-[clamp(2.25rem,1rem+6vw,6rem)]" : "text-[clamp(2.25rem,1rem+6vw,6rem)]"}`}>
             {f.title1}
             <br />
             <span className="accent">{f.title2}</span>
@@ -316,27 +320,11 @@ export function ClosingCta({ media, action, home = false }: { media: { wide: Pic
             )}
           </div>
         </Reveal>
-      </div>
-    </section>
-  );
-}
-
-/** JOB (ambassador band): one line and one button to the application. No money, levels or perks. */
-export function AmbassadorBand() {
-  const a = copy().ambassador;
-  return (
-    <section id="ambassadors" className="panel panel-edge relative isolate overflow-x-clip">
-      <div className={`${wrap} flex flex-col gap-6 py-14 md:flex-row md:items-center md:justify-between md:py-20`}>
-        <Reveal>
-          <p className="eyebrow mb-3">{a.kicker}</p>
-          <h2 className="display h-section">
-            {a.title1} <span className="accent">{a.title2}</span>
-          </h2>
-          <p className="body-lg mt-3 max-w-xl">{a.line}</p>
-        </Reveal>
-        <Reveal delay={80}>
-          <Link href="/ambassadors" className="btn">{a.cta}</Link>
-        </Reveal>
+        {home && (
+          <Reveal delay={80} className="mx-auto w-full max-w-[290px] md:max-w-[460px] lg:col-span-6 lg:max-w-[560px] lg:justify-self-end">
+            <Fan products={products} className="lg:scale-105" />
+          </Reveal>
+        )}
       </div>
     </section>
   );

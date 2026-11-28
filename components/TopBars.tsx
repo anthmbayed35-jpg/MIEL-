@@ -9,7 +9,7 @@ import { useEffect } from "react";
  *   --preview-h  height of the sticky preview bar (0 when absent): the header sticks just below it
  *   --strip-h    height of the announcement strip (40px)
  *   --header-h   height of the header (56px)
- *   --top-offset everything above the hero's first content: bars + header
+ *   --top-offset everything above the hero's first content: bars + the floating header and its 12px gap
  */
 export function TopOffsets() {
   const path = usePathname();
@@ -32,7 +32,7 @@ export function TopOffsets() {
       root.style.setProperty("--preview-h", `${preview}px`);
       root.style.setProperty("--strip-h", `${strip}px`);
       root.style.setProperty("--header-h", `${header}px`);
-      root.style.setProperty("--top-offset", `${preview + strip + header}px`);
+      root.style.setProperty("--top-offset", `${preview + strip + header + 12}px`);
     };
     const measure = () => {
       cancelAnimationFrame(raf);
