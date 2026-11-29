@@ -40,7 +40,7 @@ export const viewport: Viewport = {
 // Storefront chrome (cart, announcement, tracking) lives in app/(store)/layout.tsx; the admin has its own layout.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${spaceMono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${archivo.variable} ${spaceMono.variable}`}>
       <body>
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>

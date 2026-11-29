@@ -29,7 +29,7 @@ export default async function ContentPage() {
             <input type="hidden" name="version" value={versionIn(rows as never, "announcement")} />
             <label className="flex min-h-12 items-center gap-3 text-[16px] text-fg"><input type="checkbox" name="enabled" defaultChecked={ann.enabled} className="h-6 w-6 accent-[#DAFC69]" /> Show the bar at the top of the store</label>
             <Field label="Text"><input name="text" defaultValue={ann.text} maxLength={160} className="a-input" /></Field>
-            <Field label="Link (optional)"><input name="link" defaultValue={ann.link} placeholder="/#lineup" className="a-input" /></Field>
+            <Field label="Link (optional)"><input name="link" defaultValue={ann.link} placeholder="/#shop" className="a-input" /></Field>
             <SubmitButton variant="lime">Save</SubmitButton>
           </ActionForm>
         </Card>

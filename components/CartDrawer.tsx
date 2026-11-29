@@ -26,7 +26,10 @@ export function CartDrawer() {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeBtn.current?.focus();
+    // remember what had focus (the cart button, an ADD TO CART button) and give it back when the drawer closes. Focus moves never scroll the
+    // page: the drawer is fixed, and the element we return to is where the visitor already was.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeBtn.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
@@ -39,16 +42,17 @@ export function CartDrawer() {
       const last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
-        last.focus();
+        last.focus({ preventScroll: true });
       } else if (!e.shiftKey && document.activeElement === last) {
         e.preventDefault();
-        first.focus();
+        first.focus({ preventScroll: true });
       }
     };
     document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
       document.removeEventListener("keydown", onKey);
+      if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
     };
   }, [open, setOpen]);
 
@@ -75,7 +79,7 @@ export function CartDrawer() {
           {items.length === 0 ? (
             <div>
               <p className="body-lg mb-6">Your cart is empty. Fuel up.</p>
-              <Link href="/#lineup" onClick={close} className="btn btn-block">
+              <Link href="/#shop" onClick={close} className="btn btn-block">
                 SHOP THE LINEUP
               </Link>
             </div>

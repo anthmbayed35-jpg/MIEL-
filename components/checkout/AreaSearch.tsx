@@ -94,7 +94,7 @@ export function AreaSearch({
             onClick={() => {
               setQ("");
               setAdding(false);
-              box.current?.focus();
+              box.current?.focus({ preventScroll: true });
             }}
           >
             <span aria-hidden>×</span>

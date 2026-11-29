@@ -12,7 +12,8 @@
 html {
   background: var(--color-bg);
   scroll-behavior: smooth;
-  scroll-padding-top: 110px;
+  /* anchors (#shop, #faq...) stop below the sticky floating header and the admin preview bar, both measured by TopOffsets */
+  scroll-padding-top: calc(var(--preview-h, 0px) + var(--header-h, 56px) + 28px);
   -webkit-text-size-adjust: 100%;
 }
 

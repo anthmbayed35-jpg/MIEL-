@@ -16,6 +16,7 @@ export function HeaderBar({ panel, nav }: { panel: React.ReactNode; nav: Nav }) 
   const [menu, setMenu] = useState(false);
   const [solid, setSolid] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const menuBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let raf = 0;
@@ -33,7 +34,11 @@ export function HeaderBar({ panel, nav }: { panel: React.ReactNode; nav: Nav }) 
 
   useEffect(() => {
     if (!menu) return;
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenu(false);
+      menuBtn.current?.focus({ preventScroll: true }); // keyboard users keep their place, and the page never scrolls to it
+    };
     const click = (e: MouseEvent) => {
       if (root.current && !root.current.contains(e.target as Node)) setMenu(false);
     };
@@ -52,7 +57,7 @@ export function HeaderBar({ panel, nav }: { panel: React.ReactNode; nav: Nav }) 
     <div ref={root} className="site-header sticky z-40">
       <header className={`relative h-14 rounded-full border border-white/15 backdrop-blur-md transition-colors ${solid || menu ? "bg-bg/85" : "bg-bg/45"}`}>
         <div className="grid h-full grid-cols-[48px_1fr_48px] items-center gap-2 px-1.5">
-          <button type="button" aria-expanded={menu} aria-controls="site-menu" aria-label={menu ? nav.close : nav.menu} className="icon-btn" onClick={() => setMenu((v) => !v)}>
+          <button ref={menuBtn} type="button" aria-expanded={menu} aria-controls="site-menu" aria-label={menu ? nav.close : nav.menu} className="icon-btn" onClick={() => setMenu((v) => !v)}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
               {menu ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 8h16M4 16h16" />}
             </svg>

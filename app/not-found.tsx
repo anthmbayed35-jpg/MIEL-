@@ -16,7 +16,7 @@ export default function NotFound() {
         </h1>
         <p className="body-lg mt-5 max-w-xl">That page doesn&apos;t exist. Get back on the route.</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link href="/#lineup" className="btn">
+          <Link href="/#shop" className="btn">
             SHOP THE LINEUP
           </Link>
           <Link href="/" className="btn btn-ghost">

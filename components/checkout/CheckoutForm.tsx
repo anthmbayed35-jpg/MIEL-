@@ -193,7 +193,7 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
       <div className="glass p-6 md:p-8">
         <p className="display text-[28px]">Your cart is empty.</p>
         <p className="body-lg mt-3">Pick a flavour and come back here to check out.</p>
-        <Link href="/#lineup" className="btn mt-6">
+        <Link href="/#shop" className="btn mt-6">
           SHOP THE LINEUP
         </Link>
       </div>
@@ -420,7 +420,7 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
           {busy ? "PLACING ORDER…" : preview ? "PLACE TEST ORDER" : "PLACE ORDER"}
         </button>
         <p className="text-center text-[15px] text-body">
-          <Link href="/#lineup" className="link">Keep shopping</Link>
+          <Link href="/#shop" className="link">Keep shopping</Link>
         </p>
       </aside>
     </form>

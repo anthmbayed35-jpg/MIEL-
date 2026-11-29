@@ -20,7 +20,7 @@ export function Tbc() {
 export function Breadcrumb({ product }: { product: Product }) {
   return (
     <nav aria-label="Breadcrumb" className="mono !text-body mb-6 flex flex-wrap items-center gap-x-2">
-      <Link href="/#lineup" className="link !py-3 !text-body">SHOP</Link>
+      <Link href="/#shop" className="link !py-3 !text-body">SHOP</Link>
       <span aria-hidden>/</span>
       <span aria-current="page" className="!text-acid py-3">{product.name}</span>
     </nav>

@@ -189,7 +189,7 @@ function Lightbox({ slots, start, onClose }: { slots: Slot[]; start: number; onC
     document.body.style.overflow = "hidden";
     const el = track.current;
     if (el) el.scrollLeft = start * el.clientWidth;
-    closeBtn.current?.focus();
+    closeBtn.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose(iRef.current);
       else if (e.key === "ArrowRight") goTo(iRef.current + 1);
@@ -202,10 +202,10 @@ function Lightbox({ slots, start, onClose }: { slots: Slot[]; start: number; onC
         const last = f[f.length - 1];
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
-          last.focus();
+          last.focus({ preventScroll: true });
         } else if (!e.shiftKey && document.activeElement === last) {
           e.preventDefault();
-          first.focus();
+          first.focus({ preventScroll: true });
         }
       }
     };
@@ -213,7 +213,7 @@ function Lightbox({ slots, start, onClose }: { slots: Slot[]; start: number; onC
     return () => {
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKey);
-      prevFocus?.focus?.();
+      prevFocus?.focus?.({ preventScroll: true });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
