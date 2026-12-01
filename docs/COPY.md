@@ -150,7 +150,7 @@ FAQ (Remove the last doubts.)
 
 ## Page titles and sharing
 
-- Site title: MIEL+ | Honey for training. Description: Honey fuel for your next session. Real honey sachets with the exact dose and nothing to mix. Rip. Sip. Go. Delivered across Lebanon.
+- Site title: MIEL+ | Performance Honey. Description: Honey fuel for your next session. Real honey sachets with the exact dose and nothing to mix. Rip. Sip. Go. Delivered across Lebanon.
 - Product pages: `<NAME> | <TAGLINE>`; description starts with the tagline. Open Graph and Twitter text reuse them. noindex stays while `SITE_MODE=maintenance`.
 - Alt text describes only what is visible in the image.
 

@@ -235,7 +235,7 @@ const ON = {
     sub: "Honey fuel that does the work: quick carbs, the exact dose, nothing to mix. Rip. Sip. Go.",
   },
   /** JOB (site title and share text): the brand in one line. */
-  site: { title: "MIEL+ | Honey for training", description: "Honey fuel for your next session. Real honey sachets with the exact dose and nothing to mix. Rip. Sip. Go. Delivered across Lebanon." },
+  site: { title: "MIEL+ | Performance Honey", description: "Honey fuel for your next session. Real honey sachets with the exact dose and nothing to mix. Rip. Sip. Go. Delivered across Lebanon." },
 };
 
 const OFF = {
@@ -245,7 +245,7 @@ const OFF = {
     ...SHARED.hero,
     sub: "Real honey in a sachet with the dose already set. Nothing to mix. Rip. Sip. Go.",
   },
-  site: { title: "MIEL+ | Honey for training", description: "Honey for training. Real honey sachets with the dose already set and nothing to mix. Delivered across Lebanon." },
+  site: { title: "MIEL+ | Performance Honey", description: "Performance honey. Real honey sachets with the dose already set and nothing to mix. Delivered across Lebanon." },
 };
 
 export type Copy = typeof ON;

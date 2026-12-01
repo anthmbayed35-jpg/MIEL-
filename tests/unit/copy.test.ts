@@ -92,7 +92,9 @@ describe("the agreed wording", () => {
 
   it("the facts-only fallback uses the agreed lines and taglines", () => {
     const off = copyFor(false);
-    expect(off.brandTagline).toBe("HONEY FOR TRAINING");
+    expect(off.brandTagline).toBe("HONEY FOR TRAINING"); // the documented COPY_CLAIMS=off fallback label
+    for (const m of [copyFor(true), off]) expect(m.site.title).toBe("MIEL+ | Performance Honey"); // the browser title and og:title, in both modes
+    for (const m of [copyFor(true), off]) expect(JSON.stringify(m.site)).not.toMatch(/honey for training/i);
     expect(PRODUCT_COPY_OFF.gold.body).toBe("150 mg caffeine and L-theanine in vanilla honey. Rip it open in the car park.");
     expect(PRODUCT_COPY_OFF["red-burn"].body).toBe("Stim-free pomegranate-and-beet honey. No caffeine. No mixing.");
     expect(PRODUCT_COPY_OFF.creatine.body).toBe("5 g of creatine per sachet. No scoop. No shaker. No clumps.");
