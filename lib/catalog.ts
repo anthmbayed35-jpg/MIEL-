@@ -6,6 +6,7 @@ import {
   DEFAULT_ANNOUNCEMENT, DEFAULT_FAQ, defaultHero, DEFAULT_POLICIES, DEFAULT_STORE, DEFAULT_TRACKING, DEFAULT_ZONES,
   type Policies, type GalleryItem, type Announcement, type FaqItem, type HeroContent, type StoreSettings, type Testimonial, type TrackingSettings,
 } from "@/config/content";
+import { sanitizeRecord, type SlideshowRecord } from "@/config/hero-slides";
 import { DEFAULT_DELIVERY_FEE, deliveryFee } from "./delivery";
 import { money } from "./format";
 import { getDb, usesDb, type Row } from "./db";
@@ -23,6 +24,8 @@ export type Catalog = {
   hero: HeroContent;
   testimonials: Testimonial[];
   gallery: GalleryItem[];
+  /** The saved hero slideshow (admin), or null until someone saves it: the page then uses the default slides. */
+  heroSlides: SlideshowRecord | null;
   store: StoreSettings;
   tracking: TrackingSettings;
   policies: Policies;
@@ -54,7 +57,7 @@ const configCatalog = (): Catalog => ({
   products: configProducts.map((p) => applyCopy(p)),
   zones: DEFAULT_ZONES.map((z, i) => ({ id: `z${i}`, active: true, ...z })),
   deliveryFee: DEFAULT_DELIVERY_FEE,
-  faq: withFee(DEFAULT_FAQ, DEFAULT_DELIVERY_FEE), announcement: DEFAULT_ANNOUNCEMENT, hero: defaultHero(), testimonials: [], gallery: [],
+  faq: withFee(DEFAULT_FAQ, DEFAULT_DELIVERY_FEE), announcement: DEFAULT_ANNOUNCEMENT, hero: defaultHero(), testimonials: [], gallery: [], heroSlides: null,
   store: DEFAULT_STORE, tracking: DEFAULT_TRACKING, policies: DEFAULT_POLICIES, live: false,
 });
 
@@ -91,6 +94,7 @@ export async function getCatalog(): Promise<Catalog> {
       hero: { ...defaultHero(), ...(isDefaultHeroSub(c("hero")?.sub) ? {} : (c("hero") ?? {})) },
       testimonials: (c("testimonials") ?? []).filter((t: Testimonial) => t.approved),
       gallery: ((c("gallery") ?? []) as GalleryItem[]).filter((g) => g.approved && g.src && g.alt),
+      heroSlides: c("hero_slides") ? sanitizeRecord(c("hero_slides")) : null,
       store: { ...DEFAULT_STORE, ...(s("store") ?? {}) },
       tracking: { ...DEFAULT_TRACKING, ...(s("tracking") ?? {}) },
       policies: { ...DEFAULT_POLICIES, ...(s("policies") ?? {}) },

@@ -8,7 +8,7 @@ import { AthletesSection, ExpertSection, FounderSection, GallerySection, Reviews
 import { HOME_LINEUP_LIMIT } from "@/lib/lineup";
 import { Faq, Footer } from "@/components/Sections";
 import { getCatalog } from "@/lib/catalog";
-import { heroMedia } from "@/lib/media";
+import { storefrontSlides } from "@/lib/hero-slides";
 import { enabledSections, HOME_SECTIONS } from "@/config/homepage";
 import { approvedProof } from "@/config/social-proof";
 import { SITE, CURRENCY } from "@/config/site";
@@ -19,6 +19,7 @@ export default async function Home() {
   const faqs = cat.faq.filter((f) => !/\bTBC\b/.test(f.a)).slice(0, 6);
   const shown = products.slice(0, HOME_LINEUP_LIMIT);
   const proof = approvedProof();
+  const slideshow = storefrontSlides(cat.heroSlides, products);
 
   /**
    * Each section by id (config/homepage.ts decides the order and the enabled flags). A section with nothing real to show is null here,
@@ -26,8 +27,8 @@ export default async function Home() {
    * Never add fake ratings, sales counts, press logos, testimonials, athlete names or customer photos.
    */
   const sections: Record<string, React.ReactNode> = {
-    // 2. Hero: fact pill, FUEL THE GRIND, one line, one pill button, the three pouches fanned
-    hero: <Hero products={products} hero={cat.hero} media={heroMedia(products)} />,
+    // 2. Hero slideshow (admin: Storefront > Hero slideshow): giant headline behind a tilted pouch, pill button, arrows
+    hero: <Hero slides={slideshow.slides} settings={slideshow.settings} />,
     // 3. Ticker: confirmed facts, always moving
     ticker: <Ticker />,
     // 4. The lineup (#shop): three ways to fuel, badges, accordions (and BUILD YOUR BOX only if a bundle exists)

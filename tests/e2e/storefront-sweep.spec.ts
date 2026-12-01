@@ -141,7 +141,7 @@ for (const size of [{ w: 360, h: 640 }, { w: 360, h: 740 }, { w: 375, h: 667 }, 
     await page.waitForTimeout(500);
     const h1 = await boxOf(page, "h1");
     const btn = await page.evaluate(() => {
-      const a = [...document.querySelectorAll("#top a.btn")].find((x) => /^SHOP THE LINEUP$/.test((x.textContent ?? "").trim()));
+      const a = [...document.querySelectorAll("#top a.btn")].find((x) => /^SHOP RED BURN$/.test((x.textContent ?? "").trim()));
       const r = a?.getBoundingClientRect();
       return r ? { top: r.top, bottom: r.bottom } : null;
     });

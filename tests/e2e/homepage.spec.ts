@@ -102,36 +102,32 @@ test("desktop: the pill, the menu and the slide-out cart drawer with line items,
   await ctx.close();
 });
 
-test("hero: fact pill, FUEL THE GRIND on two lines, one line, one pill button, three pouches fanned; the ticker peeks at the bottom edge", async ({ browser }) => {
+test("hero slideshow: giant headline, one pill button, tilted pouch, arrows, dots; the ticker peeks at the bottom edge", async ({ browser }) => {
   const { ctx, page } = await open(browser, 390, 844);
   await page.goto("/");
   const hero = page.locator("#top");
-  await expect(hero.getByText("HALAL CERTIFIED · 12 SACHETS PER POUCH")).toBeVisible();
-  const h1 = hero.locator("h1");
-  await expect(h1).toContainText(/FUEL THE\s*GRIND/i);
-  const size = await h1.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-  expect(size).toBeGreaterThanOrEqual(28);
-  expect(size).toBeLessThanOrEqual(38);
-  const btns = hero.locator("a.btn");
-  await expect(btns).toHaveCount(1);
-  await expect(btns.first()).toHaveText("SHOP THE LINEUP");
-  const bb = (await btns.first().boundingBox())!;
+  await expect(hero).toHaveAttribute("aria-roledescription", "carousel");
+  await expect(hero.locator("h1")).toContainText(/RED BURN/i);
+  const size = await hero.locator("h1 .hs-line").first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(size).toBeGreaterThanOrEqual(30);
+  const btn = hero.locator(".hs-slide[data-active] a.btn");
+  await expect(btn).toHaveCount(1);
+  await expect(btn).toHaveText("SHOP RED BURN");
+  const bb = (await btn.boundingBox())!;
   expect(bb.height).toBeGreaterThanOrEqual(55.5);
-  expect(Number.parseFloat(await btns.first().evaluate((e) => getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThanOrEqual(28); // pill
-  expect(await btns.first().evaluate((e) => getComputedStyle(e).boxShadow)).toMatch(/0px 5px 0px/); // hard offset shadow
-  // three tilted pouches, the centre one in front
-  const pouches = hero.locator("[role='group'][aria-label='The MIEL+ pouches'] .tilt");
-  await expect(pouches).toHaveCount(3);
-  const tilts = await pouches.evaluateAll((els) => els.map((e) => getComputedStyle(e).transform));
-  for (const t of tilts) expect(t).not.toBe("none");
-  // it fills the first screen and the next section peeks
+  expect(Number.parseFloat(await btn.evaluate((e) => getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThanOrEqual(28); // pill
+  const tilt = await hero.locator(".hs-slide[data-active] .tilt").first().evaluate((e) => getComputedStyle(e).transform);
+  expect(tilt).not.toBe("none");
+  for (const name of ["Previous slide", "Next slide"]) expect((await hero.getByRole("button", { name }).boundingBox())!.width).toBeGreaterThanOrEqual(48);
+  // about 78% of the screen, so the ticker peeks in the first screen
   const box = (await hero.boundingBox())!;
-  expect(box.y + box.height, "hero reaches the bottom of the first screen").toBeGreaterThanOrEqual(844 - 90);
+  expect(box.height).toBeGreaterThanOrEqual(540);
+  expect(box.y + box.height, "hero ends inside the first screen").toBeLessThan(844 - 12);
   const tickerTop = (await page.locator(".ticker").boundingBox())!.y;
   expect(tickerTop, "the ticker peeks in the first screen").toBeLessThan(844 - 12);
-  // the pill button scrolls to the lineup
-  await btns.first().click();
-  await expect(page).toHaveURL(/#shop$/);
+  // the pill button goes to the product page
+  await btn.click();
+  await expect(page).toHaveURL(/red-burn$/);
   await ctx.close();
 });
 
@@ -400,7 +396,7 @@ test("COPY_CLAIMS=off renders a clean homepage with the same structure and no bl
   const report = await layoutReport(page);
   expect(report, report.join("\n")).toEqual([]);
   const text = await page.evaluate(() => document.body.innerText);
-  expect(text).toMatch(/dose already set/i);
+  expect(text).toMatch(/SHOP RED BURN/);
   expect(text).toMatch(/Honey for work|Honey for distance|Creatine, no scoop/i);
   expect(text).not.toMatch(/alert and focused|quick carbs|builds up in your muscles|fast-digesting/i);
   await ctx.close();

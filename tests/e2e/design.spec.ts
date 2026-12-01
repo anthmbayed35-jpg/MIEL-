@@ -82,9 +82,6 @@ for (const withMedia of [false, true]) {
         expect([...tops].sort((a, b) => a - b), `section order ${tops.join(",")}`).toEqual(tops);
         // no reviews section without real reviews
         await expect(page.getByText("PEOPLE WHO TRAIN")).toHaveCount(0);
-        // the hero loop video exists only when the file does
-        await expect(page.locator("#top video")).toHaveCount(withMedia ? 1 : 0);
-        if (withMedia && vp.w < 1024) await expect(page.locator("#top video")).toHaveAttribute("preload", "none"); // phones and tablets never preload it (desktop starts it after load)
         // three moment cards, each linking to its product
         // lineup cards: three cards with prices per pouch and per sachet
         await expect(page.locator("#shop ul[aria-roledescription='carousel'] > li")).toHaveCount(3);
@@ -99,7 +96,7 @@ for (const withMedia of [false, true]) {
       await page.goto("/");
       await page.waitForTimeout(1500);
       const state = await page.evaluate(() => {
-        const v = document.querySelector<HTMLVideoElement>("#top video");
+        const v = document.querySelector<HTMLVideoElement>("#top video"); // slides have no video by default
         const track = document.querySelector(".ticker-track");
         return { playing: v ? !v.paused : false, ticker: track ? getComputedStyle(track).animationName : "none", hidden: [...document.querySelectorAll(".reveal")].filter((e) => getComputedStyle(e).opacity !== "1").length };
       });
@@ -124,7 +121,7 @@ test("ticker pauses on hover; keyboard: Tab reaches the hero button with a visib
   await btn.focus();
   expect(await btn.evaluate((e) => getComputedStyle(e).outlineStyle)).not.toBe("none");
   // the flavour switcher and the explorer change glow and content
-  await expect(page.locator("#top .tilt")).toHaveCount(3);
+  await expect(page.locator("#top .hs-slide[data-active] .tilt").first()).toBeVisible();
   await ctx.close();
 });
 

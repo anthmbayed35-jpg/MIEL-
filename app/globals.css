@@ -423,3 +423,30 @@ html.grain body::after {
 .badge-round { display: grid; place-items: center; width: 76px; height: 76px; flex: none; border-radius: 999px; border: 1.5px solid rgba(218, 252, 105, 0.6); text-align: center; padding: 10px; }
 
 @media (min-width: 768px) { .badge-round { width: 104px; height: 104px; } }
+
+/* ---------- HERO SLIDESHOW (components/hero) ---------- */
+/* Height: phones about 78% of the screen (the lineup peeks under it), larger screens the screen minus the strip, 620 to 900px. */
+.hs { position: relative; isolation: isolate; overflow: hidden; height: clamp(540px, 78svh, 760px); background: #23201c; touch-action: pan-y; }
+@media (min-width: 768px) { .hs { height: clamp(620px, calc(100svh - var(--strip-h, 40px)), 900px); } }
+.hs-stage, .hs-slide { position: absolute; inset: 0; }
+.hs-slide:not([data-near]) { display: none; }
+.hs[data-mode="fade"] .hs-slide { opacity: 0; visibility: hidden; transition: opacity 600ms ease, visibility 0s linear 600ms; }
+.hs[data-mode="fade"] .hs-slide[data-active] { opacity: 1; visibility: visible; transition-delay: 0s; }
+.hs[data-mode="slide"] .hs-slide { visibility: hidden; transform: translate3d(calc((var(--i) - var(--a)) * 100%), 0, 0); transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 600ms; }
+.hs[data-mode="slide"] .hs-slide[data-active] { visibility: visible; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .hs-slide { transition: none !important; } }
+/* Giant two-line headline: each line is sized to fit the width (about 1.02em per letter), never below 30px, never above its own cap; a long line wraps instead of overflowing. */
+.hs-head { line-height: 1; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35); text-wrap: balance; }
+.hs-line { --w: calc(100vw - 32px); font-size: max(30px, min(var(--cap), calc(var(--w) / (var(--n) * 1.02)))); line-height: 1.02; }
+.hs-l0 { --cap: 150px; }
+.hs-l1 { --cap: 96px; }
+@media (min-width: 768px) { .hs-line { --w: min(100vw - 220px, 1200px); } .hs-l0 { --cap: 200px; } .hs-l1 { --cap: 100px; } }
+/* The product box: sized from the hero height so it always overlaps the headline and clears the text block. */
+.hs-product { bottom: 190px; height: calc(100% - 430px); min-height: 190px; max-width: 66vw; }
+@media (min-width: 768px) { .hs-product { bottom: 60px; height: calc(100% - 430px); max-width: 44vw; } }
+.hs-cutout { transform: rotate(var(--tilt, -8deg)); filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.5)); }
+.hs-product > .tilt, .hs-product > .hs-cutout { max-height: 100%; }
+.hs-btn { background: rgba(20, 18, 15, 0.55); transition: border-color 150ms, color 150ms; }
+.hs-fill { display: block; height: 100%; width: 100%; background: #dafc69; transform-origin: left; }
+.hs-fill[data-run] { animation-name: hs-run; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes hs-run { from { transform: scaleX(0); } to { transform: scaleX(1); } }

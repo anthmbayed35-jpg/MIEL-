@@ -104,8 +104,31 @@ export function Photo({
   );
 }
 
-/** Preload the LCP photo (call only for the home hero image). */
+/** The raw ingredients of a responsive image (for <picture> art direction such as the hero slideshow), or null for an unknown src. */
+export type PhotoSet = { avif: string; webp: string; src: string; width?: number; height?: number };
+export function photoSet(src: string): PhotoSet | null {
+  const m = photoMeta[src];
+  if (m) {
+    const set = (ext: string) => m.widths.map((w) => `${src}-${w}.${ext} ${w}w`).join(", ");
+    return { avif: set("avif"), webp: set("webp"), src: `${src}-${m.widths.includes(1080) ? 1080 : m.widths[m.widths.length - 1]}.webp`, width: m.width, height: m.height };
+  }
+  const up = parseUpload(src);
+  if (up) {
+    const base = `/uploads/${up.id}`;
+    const set = (ext: string) => up.widths.map((w) => `${base}-${w}.${ext} ${w}w`).join(", ");
+    const mid = up.widths.includes(1080) ? 1080 : up.widths[up.widths.length - 1];
+    return { avif: set("avif"), webp: set("webp"), src: `${base}-${mid}.webp`, width: up.width, height: up.height };
+  }
+  return null;
+}
+
+/** Preload the LCP photo (call only for the home hero image). Understands built-in photos and admin uploads. */
 export function photoPreload(src: string, sizes: string) {
+  const up = !photoMeta[src] ? parseUpload(src) : null;
+  if (up) {
+    const base = `/uploads/${up.id}`;
+    return { href: `${base}-${up.widths.includes(1080) ? 1080 : up.widths[up.widths.length - 1]}.avif`, imageSrcSet: up.widths.map((w) => `${base}-${w}.avif ${w}w`).join(", "), imageSizes: sizes };
+  }
   const m = photoMeta[src];
   if (!m) return null;
   return {

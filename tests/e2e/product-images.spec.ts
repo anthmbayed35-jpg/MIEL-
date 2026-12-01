@@ -47,11 +47,11 @@ test.describe("home page", () => {
 
   test("only the featured hero is preloaded, every photo has explicit width/height, and photos below the fold are lazy", async ({ page }) => {
     await page.goto("/");
-    // the one explicit preload: the hero poster when media is installed, otherwise the featured pouch
-    const poster = await page.locator('link[rel="preload"][as="image"][imagesrcset*="hero-poster"], link[rel="preload"][as="image"][href*="hero-poster"]').evaluateAll((ls) => ls.map((l) => l.getAttribute("imagesrcset") || l.getAttribute("href") || ""));
-    const pre = [...(await productPreloads(page)), ...poster];
-    expect(pre).toHaveLength(1);
-    expect(pre[0]).toMatch(/red-burn-pouch-hero|hero-poster/); // the LCP image: the poster when media is installed, otherwise the featured pouch
+    // the one explicit preload: the first slide's LCP image (its background, phone and desktop versions by media query, or its pouch when it has no background)
+    const pre = (await page.locator('link[rel="preload"][as="image"]').evaluateAll((ls) => ls.map((l) => l.getAttribute("imagesrcset") || l.getAttribute("href") || ""))).filter((p) => !/brand/.test(p));
+    expect(pre.length).toBeGreaterThanOrEqual(1);
+    expect(pre.length).toBeLessThanOrEqual(2);
+    for (const p of pre) expect(p).toMatch(/red-burn/);
     const imgs = await page.locator("img[src*='/images/products/']").evaluateAll((els) =>
       (els as HTMLImageElement[]).map((i) => ({ src: i.getAttribute("src")!, w: i.getAttribute("width"), h: i.getAttribute("height"), loading: i.getAttribute("loading"), fetchpriority: i.getAttribute("fetchpriority") })),
     );
