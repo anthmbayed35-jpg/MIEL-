@@ -7,7 +7,10 @@ describe("config/homepage.ts", () => {
     expect(new Set(HOME_SECTIONS.map((s) => s.id)).size).toBe(HOME_SECTIONS.length);
     const proof = ["expert", "reviews", "athletes", "gallery", "trusted", "founder"];
     expect(HOME_SECTIONS.filter((s) => proof.includes(s.id)).every((s) => !s.enabled), "social proof ships disabled").toBe(true);
-    expect(HOME_SECTIONS.filter((s) => !proof.includes(s.id)).every((s) => s.enabled)).toBe(true);
+    const off = ["ingredients", "when-to-use", "closing"]; // switched off (components kept)
+    expect(HOME_SECTIONS.filter((s) => off.includes(s.id)).every((s) => !s.enabled)).toBe(true);
+    expect(HOME_SECTIONS.filter((s) => !proof.includes(s.id) && !off.includes(s.id)).every((s) => s.enabled)).toBe(true);
+    expect(enabledSections()).toEqual(["hero", "ticker", "lineup", "blocks", "honey", "compare", "faq"]);
   });
 
   it("reordering or disabling a section needs no component change", () => {

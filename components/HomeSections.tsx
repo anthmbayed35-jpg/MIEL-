@@ -242,8 +242,9 @@ export function HoneyBand() {
 }
 
 /**
- * JOB (comparison): factual, non-disparaging attributes of product TYPES (no brand names). Scrolls sideways on a phone with the first
- * column fixed. All wording is in config/copy.ts and needs owner approval before launch (docs/COPY.md).
+ * JOB (comparison): factual, non-disparaging attributes of product TYPES (no brand names). From 640px up: a table. Below 640px: one full-width
+ * card per row (the row label, the MIEL+ answer large in acid, then the four alternatives in a 2x2 grid), so nothing needs a sideways swipe.
+ * All wording is in config/copy.ts and needs owner approval before launch (docs/COPY.md).
  */
 export function CompareMatrix() {
   const m = copy().compare;
@@ -256,9 +257,33 @@ export function CompareMatrix() {
             {m.title1} <span className="accent">{m.title2}</span>
           </h2>
         </Reveal>
-        <Reveal className="glass overflow-hidden">
+        {/* phones: one card per row */}
+        <ul className="space-y-2 sm:hidden" aria-label={`${m.title1} ${m.title2}`} data-compare-cards>
+          {m.rows.map((r) => {
+            const [big, ...rest] = r.cells[0].split(" ");
+            return (
+              <Reveal as="li" key={r.label} className="glass-flat px-3 py-2.5">
+                <h3 className="text-[16px] font-extrabold uppercase leading-snug tracking-wide text-fg">{r.label}</h3>
+                <p className="mt-0.5 flex items-baseline gap-2">
+                  <span className="display accent text-[26px] leading-none">{big}</span>
+                  {rest.length > 0 && <span className="mono !text-[13px] !text-acid">{rest.join(" ")}</span>}
+                </p>
+                <dl className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1">
+                  {r.cells.slice(1).map((cell, i) => (
+                    <div key={i}>
+                      <dt className="mono !text-[13px] !leading-tight !text-body">{m.shortCols[i]}</dt>
+                      <dd className="text-[15px] leading-snug text-fg">{cell}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Reveal>
+            );
+          })}
+        </ul>
+        {/* tablet and desktop: the table */}
+        <Reveal className="glass hidden overflow-hidden sm:block">
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${m.title1} ${m.title2}`}>
-            <table className="w-full min-w-[640px] border-separate border-spacing-0 text-left">
+            <table className="w-full border-separate border-spacing-0 text-left">
               <thead>
                 <tr>
                   <th scope="col" className="sticky left-0 z-10 bg-[#2a2622] px-4 py-4"><span className="sr-only">Attribute</span></th>

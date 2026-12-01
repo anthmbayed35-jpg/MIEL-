@@ -83,7 +83,7 @@ const SHARED = {
   /** JOB (announcement strip): the three confirmed facts, always the same. No offer, no countdown, not dismissible. */
   announcement: "FUEL THE GRIND · DELIVERY ACROSS LEBANON · HALAL CERTIFIED",
   /** JOB (header): the floating pill: menu, logo, cart. The menu holds the places a visitor goes and the "shop by moment" panel. */
-  nav: { shop: "SHOP", moments: "MOMENTS", faq: "FAQ", menu: "MENU", close: "CLOSE MENU", panelTitle: "SHOP BY MOMENT", panelAll: "SEE ALL PRODUCTS" },
+  nav: { shop: "SHOP", faq: "FAQ", menu: "MENU", close: "CLOSE MENU", panelTitle: "SHOP BY MOMENT", panelAll: "SEE ALL PRODUCTS" },
   /** JOB (hero fact pill): where other sites show ratings, we show two confirmed facts. Never a rating, a count of sales or of athletes. */
   heroPill: "HALAL CERTIFIED · 12 SACHETS PER POUCH",
   /** JOB (lineup): three ways to fuel, side by side, with the price and ADD TO CART in reach. */
@@ -136,13 +136,15 @@ const SHARED = {
     title1: "MIEL+ vs",
     title2: "the usual.",
     cols: ["MIEL+", "ENERGY GELS", "ENERGY DRINKS", "PRE-WORKOUT", "COFFEE"],
+    /** The four alternatives on a phone (below 640px the table becomes one card per row). */
+    shortCols: ["GELS", "DRINKS", "PRE-WORKOUT", "COFFEE"],
     rows: [
       { label: "Fits in a pocket", cells: ["Yes", "Yes", "Varies", "Varies", "No"] },
       { label: "No scoop or mixing", cells: ["Yes", "Yes", "Yes", "Varies", "No"] },
       { label: "Halal certified", cells: ["Yes", "Varies", "Varies", "Varies", "Varies"] },
       { label: "Stim-free option", cells: ["Yes (RED BURN)", "Varies", "Varies", "Varies", "Varies"] },
     ],
-    note: "A general comparison of product types. It names no brand. Details vary by product.",
+    note: "A general comparison of product types. It names no brand.",
   },
   /** JOB (social proof): real words, faces and names, only when they exist (config/social-proof.ts, approved reviews, approved photos). Never placeholders. */
   proof: {

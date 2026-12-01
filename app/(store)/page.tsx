@@ -3,12 +3,12 @@ import { Hero } from "@/components/Hero";
 import { Ticker } from "@/components/Ticker";
 import { Lineup } from "@/components/Lineup";
 import { MiniCartBar } from "@/components/MiniCartBar";
-import { ClosingCta, ColourBlocks, CompareMatrix, HoneyBand, Ingredients, WhenToUse } from "@/components/HomeSections";
+import { ColourBlocks, CompareMatrix, HoneyBand } from "@/components/HomeSections";
 import { AthletesSection, ExpertSection, FounderSection, GallerySection, ReviewsSection, TrustedSection } from "@/components/SocialProof";
 import { HOME_LINEUP_LIMIT } from "@/lib/lineup";
 import { Faq, Footer } from "@/components/Sections";
 import { getCatalog } from "@/lib/catalog";
-import { closingMedia, heroMedia } from "@/lib/media";
+import { heroMedia } from "@/lib/media";
 import { enabledSections, HOME_SECTIONS } from "@/config/homepage";
 import { approvedProof } from "@/config/social-proof";
 import { SITE, CURRENCY } from "@/config/site";
@@ -34,10 +34,6 @@ export default async function Home() {
     lineup: <Lineup products={shown} total={products.length} />,
     // 5. Colour blocks: one per product, in the lineup order
     blocks: <ColourBlocks products={shown} />,
-    // 6. Ingredients grid: confirmed ingredients only
-    ingredients: <Ingredients products={shown} />,
-    // 7. When to use (#moments)
-    "when-to-use": <WhenToUse products={shown} />,
     // 8. Honey statement band (approved copy only)
     honey: <HoneyBand />,
     // 9. Comparison (every row needs owner approval: docs/COPY.md)
@@ -49,10 +45,9 @@ export default async function Home() {
     gallery: <GallerySection gallery={cat.gallery} />,
     trusted: <TrustedSection items={proof.trustedBy} />,
     founder: <FounderSection founder={proof.founder} />,
-    // 11. FAQ (#faq): unconfirmed answers hidden, WhatsApp ASK US
+    // FAQ (#faq): unconfirmed answers hidden, WhatsApp ASK US. The page ends here, then the footer. (The ingredients grid, the when-to-use section
+    // and the closing band are switched off in config/homepage.ts; their components stay in components/HomeSections.tsx.)
     faq: faqs.length ? <Faq items={faqs} whatsapp={cat.store.whatsapp} /> : null,
-    // 12. Closing band: mirrors the hero
-    closing: <ClosingCta home products={products} media={closingMedia(products)} />,
   };
 
   const jsonLd = {

@@ -98,7 +98,6 @@ export function Footer({ store, policies, products }: { store: StoreSettings; po
             <p className={col}>{f.shop}</p>
             <ul className="mt-2">
               <li><Link href="/#shop" className={item}>The lineup</Link></li>
-              <li><Link href="/#moments" className={item}>Shop by moment</Link></li>
               {(products ?? []).filter((p) => p.kind !== "bundle").slice(0, 6).map((p) => (
                 <li key={p.id} className="hidden md:block"><Link href={`/products/${p.slug}`} className={item}>{p.name}</Link></li>
               ))}
@@ -108,7 +107,6 @@ export function Footer({ store, policies, products }: { store: StoreSettings; po
             <p className={col}>{f.help}</p>
             <ul className="mt-2">
               <li><Link href="/#faq" className={item}>Questions</Link></li>
-              <li><Link href="/#moments" className={item}>When to use</Link></li>
               {links.map((k) => (
                 <li key={k}><Link href={`/policies/${k}`} className={`${item} capitalize`}>{k === "returns" ? "Returns" : k}</Link></li>
               ))}

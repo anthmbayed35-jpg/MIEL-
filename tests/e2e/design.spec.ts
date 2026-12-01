@@ -24,7 +24,7 @@ const VIEWPORTS = [
   { w: 1440, h: 900 },
 ];
 
-const ORDER = ["#top", ".ticker", "#shop", "#blocks", "#ingredients", "#moments", "#honey", "#compare", "#faq", "#closing"];
+const ORDER = ["#top", ".ticker", "#shop", "#blocks", "#honey", "#compare", "#faq"];
 
 let ip = 60;
 const open = async (browser: Browser, w: number, h: number, opts: { reduce?: boolean } = {}) => {
@@ -86,7 +86,6 @@ for (const withMedia of [false, true]) {
         await expect(page.locator("#top video")).toHaveCount(withMedia ? 1 : 0);
         if (withMedia && vp.w < 1024) await expect(page.locator("#top video")).toHaveAttribute("preload", "none"); // phones and tablets never preload it (desktop starts it after load)
         // three moment cards, each linking to its product
-        await expect(page.locator("#moments ul > li a")).toHaveCount(4);
         // lineup cards: three cards with prices per pouch and per sachet
         await expect(page.locator("#shop ul[aria-roledescription='carousel'] > li")).toHaveCount(3);
         await expect(page.locator("#shop").getByText(/per sachet/i).first()).toBeVisible();

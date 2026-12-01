@@ -21,7 +21,7 @@ const open = async (browser: Browser, w: number, h: number) => {
   return { ctx, page: await ctx.newPage() };
 };
 const sections = (page: Page) => page.locator("main > [data-section]").evaluateAll((els) => els.map((e) => e.getAttribute("data-section")));
-const ORDER = ["hero", "ticker", "lineup", "blocks", "ingredients", "when-to-use", "honey", "compare", "faq", "closing"];
+const ORDER = ["hero", "ticker", "lineup", "blocks", "honey", "compare", "faq"];
 
 let stock0 = 0;
 test.beforeAll(() => {
@@ -35,7 +35,13 @@ test("sections render in the agreed order; the social proof sections are NOT on 
   const { ctx, page } = await open(browser, 1440, 900);
   await page.goto("/");
   expect(await sections(page)).toEqual(ORDER);
-  for (const id of ["#top", ".ticker", "#shop", "#blocks", "#ingredients", "#moments", "#honey", "#compare", "#faq", "#closing"]) await expect(page.locator(id), id).toHaveCount(1);
+  for (const id of ["#top", ".ticker", "#shop", "#blocks", "#honey", "#compare", "#faq"]) await expect(page.locator(id), id).toHaveCount(1);
+  // switched off: not rendered anywhere (the components stay in the code base)
+  for (const id of ["#ingredients", "#moments", "#closing"]) await expect(page.locator(id), id).toHaveCount(0);
+  await expect(page.getByText(/WHAT GOES\s*IN|PICK YOUR\s*MOMENT|WHEN TO USE/i)).toHaveCount(0);
+  // the page ends with the FAQ, then the footer
+  expect(await page.evaluate(() => { const main = document.querySelector("main")!; const last = main.lastElementChild!; return last.getAttribute("data-section"); })).toBe("faq");
+  expect(await page.evaluate(() => document.querySelector("main")!.nextElementSibling?.tagName.toLowerCase())).not.toBe(undefined);
   // shipped disabled, and hidden until real: nothing of them is on the page
   for (const id of ["#expert", "#reviews", "#athletes", "#gallery", "#trusted", "#founder"]) await expect(page.locator(id), id).toHaveCount(0);
   await expect(page.getByText(/BACKED BY|PEOPLE WHO TRAIN|FUELED BY YOU|TRUSTED BY|THE FOUNDER|HI, I'M/)).toHaveCount(0);
@@ -69,7 +75,8 @@ test("announcement strip (40px, no offer) and the floating pill header with menu
   await menu.click();
   const panel = page.locator("#site-menu");
   await expect(panel).toBeVisible();
-  for (const n of ["SHOP", "MOMENTS", "FAQ"]) await expect(panel.getByRole("link", { name: n, exact: true })).toBeVisible();
+  for (const n of ["SHOP", "FAQ"]) await expect(panel.getByRole("link", { name: n, exact: true })).toBeVisible();
+  await expect(panel.getByRole("link", { name: "MOMENTS", exact: true })).toHaveCount(0); // that section is gone
   await expect(panel.getByText("SHOP BY MOMENT")).toBeVisible();
   for (const [name, cue] of [["GOLD", "BEFORE THE WORK"], ["RED BURN", "THE LONG PUSH"], ["CREATINE", "EVERY DAY"]]) await expect(panel.getByRole("link", { name: new RegExp(`${name}.*${cue}`, "i") }), name).toBeVisible();
   for (const l of await panel.getByRole("link").all()) expect((await l.boundingBox())!.height, "tap target").toBeGreaterThanOrEqual(47.5);
@@ -266,40 +273,6 @@ test("colour blocks: no headline runs into the pouch at 768, 1024 and 1440 px", 
   }
 });
 
-test("ingredients grid: confirmed cards with photos, two columns on a phone, tags on the single-product ones", async ({ browser }) => {
-  const { ctx, page } = await open(browser, 390, 844);
-  await page.goto("/");
-  await expect(page.locator("#ingredients h2")).toContainText(/WHAT GOES\s*IN/i);
-  const cards = page.locator("#ingredients ul > li");
-  await expect(cards).toHaveCount(5);
-  const xs = await cards.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().x)));
-  expect(new Set(xs).size).toBe(2); // two columns
-  for (const n of ["Honey", "Pomegranate", "Beetroot", "Caffeine + L-theanine", "Creatine"]) await expect(page.locator("#ingredients")).toContainText(n);
-  for (const t of ["RED BURN", "GOLD", "CREATINE"]) await expect(page.locator("#ingredients .mono", { hasText: t }).first()).toBeVisible();
-  expect(await page.locator("#ingredients").innerText()).not.toMatch(/TBC/);
-  expect(await page.locator("#ingredients img").count()).toBeGreaterThanOrEqual(5);
-  await ctx.close();
-});
-
-test("when to use: a full-width photo, four icon cards that link to the right product, a SHOP THE LINEUP pill", async ({ browser }) => {
-  const { ctx, page } = await open(browser, 390, 844);
-  await page.goto("/");
-  const s = page.locator("#moments");
-  const img = s.locator("img").first();
-  expect(Math.round((await img.boundingBox())!.width)).toBe(390); // full width
-  const cards = s.locator("ul > li a");
-  await expect(cards).toHaveCount(4);
-  const want: [string, string, string][] = [["BEFORE THE WORK", "/products/gold", "Your next session is the reason."], ["THE LONG PUSH", "/products/red-burn", "Try it on a training day, not on race day."], ["EVERY DAY", "/products/creatine", "Creatine builds up"], ["ON THE GO", "/#shop", "Fits any pocket or gym bag."]];
-  for (const [i, [label, href, line]] of want.entries()) {
-    await expect(cards.nth(i)).toContainText(label);
-    await expect(cards.nth(i)).toContainText(line);
-    await expect(cards.nth(i)).toHaveAttribute("href", href);
-    await expect(cards.nth(i).locator("svg")).toHaveCount(1);
-  }
-  await expect(s.getByRole("link", { name: "SHOP THE LINEUP" })).toHaveAttribute("href", "#shop");
-  await ctx.close();
-});
-
 test("honey band: cream background with approved copy", async ({ browser }) => {
   const { ctx, page } = await open(browser, 390, 844);
   await page.goto("/");
@@ -311,19 +284,51 @@ test("honey band: cream background with approved copy", async ({ browser }) => {
   await ctx.close();
 });
 
-test("comparison matrix: factual rows, no brand names, scrolls sideways on a phone with a sticky first column", async ({ browser }) => {
-  const { ctx, page } = await open(browser, 390, 844);
-  await page.goto("/");
-  const region = page.locator("#compare [role='region']");
-  await expect(region).toBeVisible();
-  for (const c of ["MIEL+", "ENERGY GELS", "ENERGY DRINKS", "PRE-WORKOUT", "COFFEE"]) await expect(page.locator("#compare th", { hasText: c })).toBeVisible();
-  for (const r of ["Fits in a pocket", "No scoop or mixing", "Halal certified", "Stim-free option"]) await expect(page.locator("#compare")).toContainText(r);
-  expect(await page.locator("#compare").innerText()).not.toMatch(/\b(better|best|worse|worst|cheap|dangerous|unhealthy)\b/i);
-  const scroll = await region.evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth }));
-  expect(scroll.sw).toBeGreaterThan(scroll.cw);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
-  expect(await page.locator("#compare tbody th").first().evaluate((e) => getComputedStyle(e).position)).toBe("sticky");
-  await ctx.close();
+test("comparison on a phone: one card per row, no sideways swipe, the MIEL+ answer large in acid, a 2x2 grid of alternatives", async ({ browser }) => {
+  for (const w of [390, 360]) {
+    const { ctx, page } = await open(browser, w, 844);
+    await page.goto("/");
+    const sec = page.locator("#compare");
+    const cards = sec.locator("ul[data-compare-cards] > li");
+    await expect(cards).toHaveCount(4);
+    await expect(sec.locator("table")).toBeHidden(); // the table is for 640px and up
+    expect(await sec.evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth }))).toEqual({ sw: w, cw: w });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `no horizontal scroll at ${w}px`).toBe(w);
+    for (const r of ["Fits in a pocket", "No scoop or mixing", "Halal certified", "Stim-free option"]) await expect(sec.locator("h3", { hasText: r })).toBeVisible();
+    const first = cards.nth(0);
+    expect(await first.locator("h3").evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(16);
+    expect(await first.locator("h3").evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeLessThanOrEqual(17);
+    const big = first.locator("span.accent").first();
+    await expect(big).toHaveText("Yes");
+    expect(await big.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(24);
+    await expect(big).toHaveCSS("color", "rgb(218, 252, 105)");
+    // the four alternatives in a 2x2 grid with their labels
+    for (const [i, l] of ["GELS", "DRINKS", "PRE-WORKOUT", "COFFEE"].entries()) await expect(first.locator("dt").nth(i)).toHaveText(l);
+    const pos = await first.locator("dl > div").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)]; }));
+    expect(new Set(pos.map((p) => p[0])).size).toBe(2);
+    expect(new Set(pos.map((p) => p[1])).size).toBe(2);
+    for (const dt of await sec.locator("dt").all()) expect(await dt.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(13);
+    for (const dd of await sec.locator("dd").all()) expect(await dd.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(15);
+    // the four cards together stay compact
+    const list = (await sec.locator("ul[data-compare-cards]").boundingBox())!;
+    expect(list.height, `all four cards together at ${w}px`).toBeLessThanOrEqual(700);
+    expect(await sec.innerText()).not.toMatch(/\b(better|best|worse|worst|cheap|dangerous|unhealthy)\b/i);
+    await expect(sec).toContainText("A general comparison of product types. It names no brand.");
+    await ctx.close();
+  }
+});
+
+test("comparison from 640px up: the table with a sticky first column", async ({ browser }) => {
+  for (const w of [768, 1440]) {
+    const { ctx, page } = await open(browser, w, 900);
+    await page.goto("/");
+    const sec = page.locator("#compare");
+    await expect(sec.locator("ul[data-compare-cards]")).toBeHidden();
+    for (const c of ["MIEL+", "ENERGY GELS", "ENERGY DRINKS", "PRE-WORKOUT", "COFFEE"]) await expect(sec.locator("th", { hasText: c })).toBeVisible();
+    expect(await sec.locator("tbody th").first().evaluate((e) => getComputedStyle(e).position)).toBe("sticky");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+    await ctx.close();
+  }
 });
 
 test("FAQ: six to eight confirmed answers, nothing TBC, ASK US on WhatsApp", async ({ browser }) => {
@@ -339,13 +344,13 @@ test("FAQ: six to eight confirmed answers, nothing TBC, ASK US on WhatsApp", asy
   await ctx.close();
 });
 
-test("closing band mirrors the hero; footer has four columns, the halal badge, payment note, socials and no newsletter field", async ({ browser }) => {
+test("the page ends with the FAQ and the footer: four columns, the halal badge, payment note, socials, no newsletter field, no closing band", async ({ browser }) => {
   const { ctx, page } = await open(browser, 1440, 900);
   await page.goto("/");
-  const c = page.locator("#closing");
-  await expect(c.locator("h2")).toContainText(/Fuel the\s*grind/i);
-  await expect(c.locator(".tilt")).toHaveCount(3);
-  await expect(c.getByRole("link", { name: "SHOP THE LINEUP" })).toHaveAttribute("href", "/#shop");
+  await expect(page.locator("#closing")).toHaveCount(0);
+  const faqBottom = await page.locator("#faq").evaluate((e) => e.getBoundingClientRect().bottom + window.scrollY);
+  const footTop = await page.locator("footer").evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
+  expect(Math.abs(footTop - faqBottom), "the footer follows the FAQ directly").toBeLessThanOrEqual(2);
   const foot = page.locator("footer");
   for (const col of ["Shop", "Help", "Company", "Contact"]) await expect(foot.getByText(col, { exact: true })).toBeVisible();
   await expect(foot).toContainText("HALAL CERTIFIED");
@@ -354,6 +359,7 @@ test("closing band mirrors the hero; footer has four columns, the halal badge, p
   await expect(foot.locator("input")).toHaveCount(0);
   await expect(foot.getByRole("link", { name: "Join on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
   await expect(foot).toContainText(/check with your doctor first/);
+  for (const n of ["Shop by moment", "When to use"]) await expect(foot.getByRole("link", { name: n })).toHaveCount(0);
   await ctx.close();
 });
 
@@ -374,13 +380,13 @@ test("phone: the mini add-to-cart bar appears after the lineup scrolls out of vi
   await d.ctx.close();
 });
 
-test("page length on a phone: 7,000 to 9,000px", async ({ browser }) => {
+test("page length on a phone (was 9,007px before the three sections were removed)", async ({ browser }) => {
   const { ctx, page } = await open(browser, 390, 844);
   await page.goto("/");
   await scrollThrough(page);
   const h = await page.evaluate(() => document.documentElement.scrollHeight);
   const parts = await page.evaluate(() => [...document.querySelectorAll("main > [data-section] > *, footer")].map((e) => `${e.id || e.tagName.toLowerCase()}:${Math.round(e.getBoundingClientRect().height)}`).join(" "));
-  expect(h, `page height ${h}: ${parts}`).toBeGreaterThanOrEqual(7000);
+  expect(h, `page height ${h}: ${parts}`).toBeGreaterThanOrEqual(4500);
   expect(h, `page height ${h}: ${parts}`).toBeLessThanOrEqual(9000);
   await ctx.close();
 });
@@ -420,6 +426,40 @@ for (const w of [390, 768, 1440]) {
     const broken = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.currentSrc && i.naturalWidth === 0).map((i) => i.currentSrc));
     expect(broken).toEqual([]);
     await page.screenshot({ path: path.join(SHOTS, `home_${w}_full.png`), fullPage: true });
+    await ctx.close();
+  });
+}
+
+for (const [w, h] of [[390, 844], [1440, 900]]) {
+  test(`every link and button on the homepage leads somewhere real (no missing section) at ${w}px`, async ({ browser }) => {
+    const { ctx, page } = await open(browser, w, h);
+    await page.goto("/");
+    await page.getByRole("button", { name: "MENU" }).evaluate((e) => (e as HTMLElement).click());
+    await expect(page.locator("#site-menu")).toBeVisible();
+    const links = await page.evaluate(() => [...document.querySelectorAll("a[href]")].map((a) => ({ href: a.getAttribute("href")!, text: (a.textContent ?? "").trim().slice(0, 40) })));
+    const seen = new Set<string>();
+    for (const l of links) {
+      if (/^(mailto:|tel:|https?:\/\/(?!localhost))/.test(l.href) || seen.has(l.href)) continue;
+      seen.add(l.href);
+      const hash = l.href.includes("#") ? l.href.split("#")[1] : "";
+      if (hash) {
+        expect(await page.locator(`[id="${hash}"]`).count(), `"${l.text}" -> ${l.href} points at a missing section`).toBeGreaterThan(0);
+      } else {
+        const res = await page.request.get(l.href.startsWith("http") ? l.href : l.href);
+        expect(res.status(), `"${l.text}" -> ${l.href}`).toBeLessThan(400);
+      }
+    }
+    expect(seen.size).toBeGreaterThan(8);
+    // and clicking each same-page link really lands on its section
+    for (const hash of ["shop", "faq"]) {
+      await page.goto("/");
+      await page.getByRole("button", { name: "MENU" }).evaluate((e) => (e as HTMLElement).click());
+      await page.locator("#site-menu").getByRole("link", { name: hash === "shop" ? "SHOP" : "FAQ", exact: true }).evaluate((e) => (e as HTMLElement).click());
+      await page.waitForTimeout(1500);
+      const top = await page.evaluate((id) => Math.round(document.getElementById(id)!.getBoundingClientRect().top), hash);
+      expect(top, `#${hash} lands under the header`).toBeGreaterThanOrEqual(-4);
+      expect(top).toBeLessThanOrEqual(160);
+    }
     await ctx.close();
   });
 }

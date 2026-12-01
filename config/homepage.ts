@@ -4,7 +4,10 @@
  * ingredient cards, no approved copy) is hidden automatically by app/(store)/page.tsx, whatever its flag says: it is never rendered empty
  * and never filled with placeholders. NEVER add fake ratings, sales counts, press logos, testimonials, athlete names or customer photos.
  *
- * Anchors: #shop (lineup), #moments (when to use), #faq. The announcement strip and the floating header come from the store layout.
+ * Anchors on the page: #shop (lineup), #compare, #faq. The announcement strip and the floating header come from the store layout.
+ *
+ * SWITCHED OFF (components kept in components/HomeSections.tsx so they can come back): `ingredients` (WHAT GOES IN), `when-to-use` (the photo, the
+ * four moment cards and #moments) and `closing` (the FUEL THE GRIND band). The page ends with the FAQ, then the footer.
  */
 export type HomeSectionId =
   | "hero"
@@ -31,8 +34,8 @@ export const HOME_SECTIONS: HomeSection[] = [
   { id: "ticker", enabled: true },
   { id: "lineup", enabled: true },
   { id: "blocks", enabled: true },
-  { id: "ingredients", enabled: true },
-  { id: "when-to-use", enabled: true },
+  { id: "ingredients", enabled: false },
+  { id: "when-to-use", enabled: false },
   { id: "honey", enabled: true },
   { id: "compare", enabled: true },
   // social proof: built, wired and SHIPPED DISABLED. They also stay hidden until real entries exist, so enabling one with no entries shows nothing.
@@ -43,7 +46,7 @@ export const HOME_SECTIONS: HomeSection[] = [
   { id: "trusted", enabled: false },
   { id: "founder", enabled: false },
   { id: "faq", enabled: true },
-  { id: "closing", enabled: true },
+  { id: "closing", enabled: false },
 ];
 
 /** The section ids in render order (enabled ones only). */

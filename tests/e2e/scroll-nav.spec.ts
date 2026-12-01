@@ -136,12 +136,6 @@ for (const [w, h, vp] of [[1440, 900, "desktop"], [390, 844, "phone"]] as const)
       await page.locator("#block-red-burn").getByRole("link", { name: "SHOP RED BURN" }).click();
       await page.waitForURL(/\/products\/red-burn$/);
       await check(page, vp, "colour block SHOP RED BURN", "top");
-      // when to use card
-      await page.goto("/");
-      await page.locator("#moments").scrollIntoViewIfNeeded();
-      await page.locator("#moments").getByRole("link", { name: /THE LONG PUSH/ }).click();
-      await page.waitForURL(/\/products\/red-burn$/);
-      await check(page, vp, "when-to-use card -> product", "top");
       // the menu: shop-by-moment card, from far down the page
       await page.goto("/");
       await bottom(page);
@@ -150,7 +144,7 @@ for (const [w, h, vp] of [[1440, 900, "desktop"], [390, 844, "phone"]] as const)
       await page.waitForURL(/\/products\/creatine$/);
       await check(page, vp, "menu: shop-by-moment card", "top");
       // menu anchors on the home page
-      for (const [label, anchor] of [["SHOP", "#shop"], ["MOMENTS", "#moments"], ["FAQ", "#faq"]] as const) {
+      for (const [label, anchor] of [["SHOP", "#shop"], ["FAQ", "#faq"]] as const) {
         await page.goto("/");
         await scrollDown(page, 1200);
         await domClick(page.getByRole("button", { name: "MENU" }));

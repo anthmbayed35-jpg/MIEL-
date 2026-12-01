@@ -30,7 +30,7 @@ const PAGES = [
 
 const WORDS: Record<string, { on: RegExp[]; off: RegExp[] }> = {
   home: {
-    on: [/HALAL CERTIFIED · 12 SACHETS PER POUCH/i, /FUEL THE\s*GRIND/i, /quick carbs, the exact dose, nothing to mix/i, /THREE WAYS\s*TO FUEL/i, /BEFORE THE WORK/i, /THE LONG PUSH/i, /EVERY DAY/i, /NO SCOOP/i, /WHAT GOES\s*IN/i, /Honey first/i, /ON THE GO/i],
+    on: [/HALAL CERTIFIED · 12 SACHETS PER POUCH/i, /FUEL THE\s*GRIND/i, /quick carbs, the exact dose, nothing to mix/i, /THREE WAYS\s*TO FUEL/i, /BEFORE THE WORK/i, /THE LONG PUSH/i, /EVERY DAY/i, /NO SCOOP/i, /Honey first/i, /HOW IT COMPARES/i],
     off: [/HALAL CERTIFIED · 12 SACHETS PER POUCH/i, /FUEL THE\s*GRIND/i, /dose already set/i, /THREE WAYS\s*TO FUEL/i, /BEFORE THE WORK/i, /Honey for distance/i, /Honey for work/i, /Creatine, no scoop/i, /Honey first/i],
   },
   gold: { on: [/HONEY FOR ENERGY AND FOCUS/i, /TAKE IT BEFORE THE WORK/i, /Your next session is the reason\./i, /Car park/i, /Measure, mix, wait/i], off: [/HONEY FOR THE WORK/i, /150 mg caffeine and L-theanine in vanilla honey\. Rip it open in the car park\./i, /Your next session is the reason\./i] },
