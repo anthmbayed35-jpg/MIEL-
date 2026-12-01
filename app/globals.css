@@ -5,7 +5,7 @@
   --color-fg: #f2efe8;
   --color-acid: #dafc69;
   --color-line: #3a3631;
-  --color-muted: #8a857d;
+  --color-muted: #9c978f; /* was #8a857d: 4.4:1 on the base colour, now 5.5:1 (WCAG AA for small text) */
   --color-body: #cfccc4;
 }
 
@@ -450,3 +450,24 @@ html.grain body::after {
 .hs-fill { display: block; height: 100%; width: 100%; background: #dafc69; transform-origin: left; }
 .hs-fill[data-run] { animation-name: hs-run; animation-timing-function: linear; animation-fill-mode: forwards; }
 @keyframes hs-run { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- MOBILE (docs/MOBILE-AUDIT.md; enforced by tests/e2e/mobile.spec.ts) ---------- */
+/* Form fields are never below 16px (iOS zooms the page into smaller ones), labels never below 13px. */
+.a-input { font-size: 16px !important; }
+.a-label { font-size: 13px; }
+/* Standalone links and the ghost button are real tap targets; list items of links keep 8px between them. */
+.link { display: inline-flex; align-items: center; min-height: 48px; min-width: 48px; }
+.btn-ghost { min-height: 48px; }
+footer li + li { margin-top: 8px; }
+@media (max-width: 1023px) {
+  /* Tablets and phones: a touch screen gets 48px controls everywhere in the admin, tables included. */
+  .pill-btn { min-height: 48px !important; }
+  .a-table td a:not(.pill-btn) { display: inline-flex; align-items: center; min-height: 48px; }
+}
+@media (max-width: 1023px) {
+  /* Admin text that a Tailwind size class made smaller than 16px is 16px on phones (mono labels, badges and status pills keep their own sizes). */
+  .admin-root :is(p, li, dd, dt, span, label, small):is([class*="text-[11px]"], [class*="text-[12px]"], [class*="text-[13px]"], [class*="text-[14px]"], [class*="text-[15px]"]):not(.mono, .display, .status, .badge, .a-label, .tnum),
+  .admin-root :is([class*="text-[13px]"], [class*="text-[14px]"], [class*="text-[15px]"]):not(.mono, .status, .badge) :is(p, li, dd) { font-size: 16px; }
+}
+.a-table th { font-size: 13px; }
+.status { font-size: 13px; }

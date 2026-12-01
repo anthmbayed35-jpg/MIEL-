@@ -22,7 +22,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
   return (
     <>
       <PageHeader
-        eyebrow={<Link href="/admin/products" className="underline-offset-4 hover:underline">← All products</Link> as unknown as string}
+        eyebrow={<Link href="/admin/products" className="inline-flex min-h-12 items-center underline-offset-4 hover:underline">← All products</Link> as unknown as string}
         title={product.name}
         actions={product.status === "active" ? <PillLink href={`/products/${product.slug}`} variant="glass">View on store ↗</PillLink> : undefined}
       />

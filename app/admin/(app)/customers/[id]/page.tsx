@@ -24,7 +24,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   return (
     <>
       <PageHeader
-        eyebrow={<Link href="/admin/customers" className="underline-offset-4 hover:underline">← All customers</Link> as unknown as string}
+        eyebrow={<Link href="/admin/customers" className="inline-flex min-h-12 items-center underline-offset-4 hover:underline">← All customers</Link> as unknown as string}
         title={c.name}
         actions={<a href={waLink(c.phone, `Hi ${c.name.split(" ")[0]}, it's MIEL+.`)} target="_blank" rel="noopener noreferrer" className="pill-btn pill-glass">Message on WhatsApp</a>}
       >

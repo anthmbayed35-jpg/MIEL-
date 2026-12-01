@@ -25,7 +25,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
       <main className="relative isolate overflow-x-clip">
         <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "65%", y: "30%", delay: -9 }]} />
         <div className="mx-auto max-w-3xl px-5 pb-24 pt-[130px] md:px-8 md:pt-[150px]">
-          <Link href="/" className="mono !text-body">← HOME</Link>
+          <Link href="/" className="mono inline-flex min-h-12 min-w-12 items-center !text-body">← HOME</Link>
           <h1 className="display h-section mt-4">{TITLES[slug]}</h1>
           <div className="mt-8 space-y-5">
             {text.split(/\n\s*\n/).map((para, i) => (

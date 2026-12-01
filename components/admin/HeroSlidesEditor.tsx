@@ -75,7 +75,7 @@ function PreviewSlide({ s }: { s: Slide }) {
           </div>
         )}
         <div className={`absolute inset-x-5 bottom-[56px] z-30 flex flex-col items-center gap-3 text-center md:inset-x-auto md:bottom-[72px] md:max-w-[380px] ${textSide}`}>
-          {s.text && <p className="max-w-[34ch] text-[15px] leading-[1.4] text-[#E7E4DC] md:text-[18px]">{s.text}</p>}
+          {s.text && <p className="max-w-[34ch] text-[16px] leading-[1.4] text-[#E7E4DC] md:text-[18px]">{s.text}</p>}
           {s.buttonLabel && <span className="btn">{s.buttonLabel}</span>}
         </div>
       </div>
@@ -218,9 +218,9 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
                 <div className="flex items-center gap-2">
                   <span aria-hidden className="cursor-grab select-none text-body">⋮⋮</span>
                   <button type="button" className="min-h-12 min-w-0 flex-1 truncate text-left text-[16px] text-fg" onClick={() => setSel(s.id)}>{i + 1}. {s.name}</button>
-                  <label className="flex min-h-12 items-center gap-2 text-[14px]"><input type="checkbox" checked={s.enabled} onChange={(e) => setSlides((all) => all.map((x) => (x.id === s.id ? { ...x, enabled: e.target.checked } : x)))} className="h-6 w-6 accent-[#DAFC69]" aria-label={`Show ${s.name}`} /> On</label>
+                  <label className="flex min-h-12 items-center gap-2 text-[16px]"><input type="checkbox" checked={s.enabled} onChange={(e) => setSlides((all) => all.map((x) => (x.id === s.id ? { ...x, enabled: e.target.checked } : x)))} className="h-6 w-6 accent-[#DAFC69]" aria-label={`Show ${s.name}`} /> On</label>
                 </div>
-                <div className="mt-1 flex flex-wrap gap-2">
+                <div className="mt-2 flex flex-wrap gap-2">
                   <button type="button" className="pill-btn pill-glass" aria-label={`Move ${s.name} up`} disabled={i === 0} onClick={() => move(i, i - 1)}>Up</button>
                   <button type="button" className="pill-btn pill-glass" aria-label={`Move ${s.name} down`} disabled={i === slides.length - 1} onClick={() => move(i, i + 1)}>Down</button>
                   <button type="button" className="pill-btn pill-glass" onClick={() => dup(s)} disabled={slides.length >= MAX_SLIDES}>Duplicate</button>

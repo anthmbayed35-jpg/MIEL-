@@ -92,7 +92,7 @@ export default async function PayoutsPage() {
             { key: "note", label: "Note", render: (p) => p.note || "—" },
           ]}
         />
-        <p className="mt-4 text-[14px] text-body"><Link href="/admin/affiliates/list" className="underline underline-offset-4">Back to all affiliates</Link></p>
+        <p className="mt-4 text-[14px] text-body"><Link href="/admin/affiliates/list" className="inline-flex min-h-12 items-center underline underline-offset-4">Back to all affiliates</Link></p>
       </Card>
     </>
   );

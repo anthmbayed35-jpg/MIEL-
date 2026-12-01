@@ -108,7 +108,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
           {tree.map((g) => (
             <Card key={g.id}>
               <SectionTitle right={<span className="mono !text-[14px]">{g.regions} regions</span>}>{g.name_en} <span lang="ar" dir="rtl" className="text-body">{g.name_ar}</span></SectionTitle>
-              <ul className="space-y-1">
+              <ul className="space-y-2">
                 {g.districts.map((d) => (
                   <li key={d.id}>
                     <Link href={`/admin/settings/locations?district=${d.id}`} className="flex min-h-12 items-center justify-between gap-3 rounded-xl px-3 text-[17px] text-fg hover:bg-white/5">

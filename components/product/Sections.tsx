@@ -20,7 +20,7 @@ export function Tbc() {
 export function Breadcrumb({ product }: { product: Product }) {
   return (
     <nav aria-label="Breadcrumb" className="mono !text-body mb-6 flex flex-wrap items-center gap-x-2">
-      <Link href="/#shop" className="link !py-3 !text-body">SHOP</Link>
+      <Link href="/#shop" className="link !text-body">SHOP</Link>
       <span aria-hidden>/</span>
       <span aria-current="page" className="!text-acid py-3">{product.name}</span>
     </nav>
@@ -91,7 +91,7 @@ export function TrustRow() {
   return (
     <ul className="mt-5 grid grid-cols-3 gap-2">
       {items.map((t) => (
-        <li key={t} className="glass-flat mono flex min-h-14 items-center justify-center px-2 text-center !text-[11px] !text-fg sm:!text-[12px]">
+        <li key={t} className="glass-flat mono flex min-h-14 items-center justify-center px-2 text-center !text-[13px] !text-fg">
           {t}
         </li>
       ))}
@@ -249,7 +249,7 @@ export function HeadlineBlock({ product }: { product: Product }) {
 /** JOB: a reason to act now, without pressure, next to the price and the button. */
 export function WhyToday({ product }: { product: Product }) {
   if (!product.pageCopy?.whyToday) return null;
-  return <p className="mt-4 text-[17px] leading-snug text-fg" data-testid="why-today">{product.pageCopy.whyToday}</p>;
+  return <p className="mt-4 text-[17px] leading-[1.4] text-fg" data-testid="why-today">{product.pageCopy.whyToday}</p>;
 }
 
 /** JOB: make them picture the exact moment of use. Suggestions, not instructions. */

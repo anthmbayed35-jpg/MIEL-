@@ -138,7 +138,7 @@ export function Footer({ store, policies, products }: { store: StoreSettings; po
             <p className="mt-3 text-[15px] text-body">{f.joinLine}</p>
           </div>
         </div>
-        <p className="mt-8 max-w-3xl border-t border-white/10 pt-5 text-[15px] text-body">{f.disclaimer}</p>
+        <p className="mt-8 max-w-3xl border-t border-white/10 pt-5 text-[16px] text-body">{f.disclaimer}</p>
         <p className="mt-3 text-[16px] !text-body">
           © {new Date().getFullYear()} {SITE.name}. Made for Lebanon.
         </p>

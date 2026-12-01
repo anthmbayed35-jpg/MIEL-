@@ -30,7 +30,7 @@ export function BuildBox({ products }: { products: Product[] }) {
               <span className="display block text-[18px]">{p.name}</span>
               <span className="mono !text-[13px] !text-body">{money(p.price)}</span>
             </span>
-            <span className="glass-flat flex items-center" role="group" aria-label={`${p.name} ${b.pouches}`}>
+            <span className="glass-flat flex items-center gap-2 pr-2" role="group" aria-label={`${p.name} ${b.pouches}`}>
               <button type="button" className="h-12 w-12 text-[24px] text-fg disabled:opacity-40" onClick={() => set(p.id, (qty[p.id] ?? 0) - 1)} disabled={(qty[p.id] ?? 0) <= 0} aria-label={`Fewer ${p.name}`}>−</button>
               <span className="display w-9 text-center text-[18px]" aria-live="polite">{qty[p.id] ?? 0}</span>
               <button type="button" className="h-12 w-12 text-[24px] text-fg" onClick={() => set(p.id, (qty[p.id] ?? 0) + 1)} aria-label={`More ${p.name}`}>+</button>

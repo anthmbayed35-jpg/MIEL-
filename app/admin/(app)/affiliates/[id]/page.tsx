@@ -152,7 +152,7 @@ export default async function AffiliatePage({ params, searchParams }: { params: 
       <Card className="mt-5">
         <SectionTitle>Edit affiliate</SectionTitle>
         <AffiliateForm a={a} defaults={{ commission: DEFAULT_COMMISSION_PERCENT, discount: DEFAULT_CUSTOMER_DISCOUNT_PERCENT }} />
-        <p className="mt-4 text-[14px] text-body">Changing the code or rates only affects orders placed afterwards. <Link href="/admin/affiliates/list" className="underline underline-offset-4">Back to all affiliates</Link></p>
+        <p className="mt-4 text-[14px] text-body">Changing the code or rates only affects orders placed afterwards. <Link href="/admin/affiliates/list" className="inline-flex min-h-12 items-center underline underline-offset-4">Back to all affiliates</Link></p>
       </Card>
     </>
   );

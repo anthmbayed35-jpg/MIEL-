@@ -28,7 +28,7 @@ function Card({ p }: { p: Product }) {
       </Link>
       <div className="flex flex-1 flex-col p-4 md:p-6">
         <h3 className="display h-product">
-          <Link href={`/products/${p.slug}`} className="link !py-0">{p.name}</Link>
+          <Link href={`/products/${p.slug}`} className="link">{p.name}</Link>
         </h3>
         <p className="display mt-1 text-[17px] leading-tight text-fg">{p.pageCopy?.descriptor3 ?? p.descriptor}</p>
         <p className="mono mt-3">{p.spec}</p>
@@ -46,7 +46,7 @@ function Card({ p }: { p: Product }) {
           {p.soldOut ? (
             <button className="btn btn-block opacity-50" disabled aria-disabled="true" aria-label={`${p.name} is sold out`}>SOLD OUT</button>
           ) : (
-            <button className="btn btn-dark btn-block" onClick={() => add(p.id)} aria-label={`Add ${p.name} to cart`}>
+            <button className="btn btn-dark btn-block" onClick={() => add(p.id)} aria-label={`ADD TO CART, ${p.name}`}>
               {c.add}
             </button>
           )}
@@ -121,7 +121,6 @@ export function Lineup({ products, total, title = true, heading, children, id = 
         <ul
           ref={track}
           tabIndex={0}
-          role="group"
           aria-roledescription="carousel"
           aria-label={c.carousel}
           onKeyDown={(e) => {

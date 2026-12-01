@@ -113,7 +113,7 @@ export function SlideView({ slide, index }: { slide: Slide; index: number }) {
 
       {/* bottom: short line + the pill button */}
       <div className={`absolute inset-x-5 bottom-[56px] z-30 flex flex-col items-center gap-3 text-center md:inset-x-auto md:bottom-[72px] md:max-w-[380px] ${textSide}`}>
-        {slide.text && <p className="max-w-[34ch] text-[15px] leading-[1.4] text-[#E7E4DC] md:text-[18px]">{slide.text}</p>}
+        {slide.text && <p className="max-w-[34ch] text-[16px] leading-[1.4] text-[#E7E4DC] md:text-[18px]">{slide.text}</p>}
         {slide.buttonLabel && (
           <Link href={slide.buttonHref} className="btn" {...(/^https:/.test(slide.buttonHref) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
             {slide.buttonLabel}

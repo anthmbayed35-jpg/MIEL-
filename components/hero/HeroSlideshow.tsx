@@ -131,10 +131,10 @@ export function HeroSlideshow({ items, autoplay, seconds, transition, arrows, do
       )}
 
       {multi && (dots || auto) && (
-        <div className="absolute inset-x-0 bottom-0 z-30 flex h-12 items-center justify-center gap-1 px-16">
+        <div className="absolute inset-x-0 bottom-0 z-30 flex h-12 items-center justify-center gap-2 px-16">
           {dots &&
             items.map((it, k) => (
-              <button key={it.id} type="button" className="group flex h-12 min-w-10 items-center justify-center" aria-label={`Go to slide ${k + 1}: ${it.label}`} aria-current={k === i ? "true" : undefined} onClick={() => go(k)}>
+              <button key={it.id} type="button" className="group flex h-12 min-w-12 items-center justify-center" aria-label={`Go to slide ${k + 1}: ${it.label}`} aria-current={k === i ? "true" : undefined} onClick={() => go(k)}>
                 <span className="block h-1 w-8 overflow-hidden rounded-full bg-white/30 group-hover:bg-white/50">
                   {k === i ? (
                     <span

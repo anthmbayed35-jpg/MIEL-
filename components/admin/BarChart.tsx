@@ -68,7 +68,7 @@ export function BarChart({ series, title = "Overview", fileName = "sales" }: { s
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div role="tablist" aria-label="Period" className="flex rounded-full bg-white/8 p-1">
+          <div role="tablist" aria-label="Period" className="flex gap-2 rounded-full bg-white/8 p-1">
             {PERIODS.map((x) => (
               <button
                 key={x.id}

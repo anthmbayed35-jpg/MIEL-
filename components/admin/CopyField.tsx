@@ -9,7 +9,7 @@ export function CopyField({ label, value, note, button = "Copy link" }: { label:
     <div role="group" aria-label={label}>
       <p className="a-label">{label}</p>
       <div className="flex flex-col gap-2 sm:flex-row">
-        <input readOnly value={value} onFocus={(e) => e.currentTarget.select()} aria-label={label} className="a-input !text-[14px]" />
+        <input readOnly value={value} onFocus={(e) => e.currentTarget.select()} aria-label={label} className="a-input" />
         <button
           type="button"
           className="pill-btn pill-lime shrink-0"

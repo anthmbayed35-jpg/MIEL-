@@ -91,8 +91,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               {o.heard_from && <KV k="Heard about us from">{String(o.heard_from)}</KV>}
               <KV k={`Delivery ${o.region ? `(${o.region})` : ""}`}>{Number(o.shipping_fee) ? `$${Number(o.shipping_fee).toFixed(2)}` : "Free"}</KV>
               <div className="flex items-center justify-between border-t border-white/10 pt-3">
-                <span className="mono !text-fg">TOTAL · CASH ON DELIVERY</span>
-                <Money value={Number(o.total)} className="text-[30px] leading-none" />
+                <dt className="mono !text-fg">TOTAL · CASH ON DELIVERY</dt>
+                <dd><Money value={Number(o.total)} className="text-[30px] leading-none" /></dd>
               </div>
             </dl>
             {!["draft", "cancelled"].includes(status) && (

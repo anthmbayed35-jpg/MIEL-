@@ -80,7 +80,7 @@ export function HeaderBar({ panel, nav }: { panel: React.ReactNode; nav: Nav }) 
           <div id="site-menu" className="absolute inset-x-0 top-[calc(100%+8px)] max-h-[calc(100svh-120px)] overflow-y-auto rounded-3xl border border-white/15 bg-bg/95 p-5 backdrop-blur-md md:p-7">
             <div className="mx-auto max-w-[1100px]">
               <nav aria-label="Primary">
-                <ul className="md:grid md:grid-cols-2 md:gap-x-8">
+                <ul className="flex flex-col gap-2 md:grid md:grid-cols-2 md:gap-x-8">
                   <li><Link href="/#shop" className={item} onClick={close}>{nav.shop}</Link></li>
                   <li><Link href="/#faq" className={item} onClick={close}>{nav.faq}</Link></li>
                 </ul>

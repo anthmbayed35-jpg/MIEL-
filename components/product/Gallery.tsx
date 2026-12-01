@@ -98,7 +98,7 @@ export function Gallery({ product }: { product: Product }) {
 
         {/* Glass UI lives in the top corners only: the packaging and its label never sit there. */}
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between sm:inset-x-5 sm:top-5">
-          <span className="glass-flat mono flex min-h-9 items-center px-3 !text-[12px] !text-fg" aria-live="polite">
+          <span className="glass-flat mono flex min-h-9 items-center px-3 !text-[13px] !text-fg" aria-live="polite">
             {i + 1} / {slots.length}
           </span>
           {canZoom && (
@@ -114,7 +114,7 @@ export function Gallery({ product }: { product: Product }) {
       </div>
 
       {/* Dots (mobile) */}
-      <div className="mt-3 flex justify-center md:hidden" role="tablist" aria-label="Choose photo">
+      <div className="mt-3 flex justify-center gap-2 md:hidden" role="tablist" aria-label="Choose photo">
         {slots.map((s, n) => (
           <button
             key={s.label + n}
@@ -122,7 +122,7 @@ export function Gallery({ product }: { product: Product }) {
             aria-selected={i === n}
             aria-label={`Show ${s.label.toLowerCase()}`}
             onClick={() => go(n)}
-            className="flex h-12 w-8 items-center justify-center"
+            className="flex h-12 w-12 items-center justify-center"
           >
             <span className={`block h-2.5 rounded-full transition-all motion-reduce:transition-none ${i === n ? "w-6 bg-acid" : "w-2.5 bg-white/40"}`} />
           </button>
@@ -142,7 +142,7 @@ export function Gallery({ product }: { product: Product }) {
             {s.photo ? (
               <Photo src={s.photo.src} alt="" sizes="140px" className="h-full w-full rounded-[10px]" />
             ) : (
-              <span className="mono !text-body flex h-full items-center justify-center px-1 text-center !text-[11px] opacity-80">{s.label}</span>
+              <span className="mono !text-body flex h-full items-center justify-center px-1 text-center !text-[13px] opacity-80">{s.label}</span>
             )}
           </button>
         ))}
@@ -242,7 +242,7 @@ function Lightbox({ slots, start, onClose }: { slots: Slot[]; start: number; onC
       </ul>
 
       {/* UI in corners / edges only */}
-      <span className="glass-flat mono pointer-events-none absolute left-3 top-3 flex min-h-9 items-center px-3 !text-[12px] !text-fg sm:left-5 sm:top-5" aria-live="polite">
+      <span className="glass-flat mono pointer-events-none absolute left-3 top-3 flex min-h-9 items-center px-3 !text-[13px] !text-fg sm:left-5 sm:top-5" aria-live="polite">
         {i + 1} / {slots.length}
       </span>
       <button

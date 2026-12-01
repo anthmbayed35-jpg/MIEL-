@@ -150,7 +150,7 @@ export function NotificationBell() {
         <div className="glass-strong absolute right-0 top-14 z-50 w-[min(92vw,360px)] rounded-[24px] p-3">
           <div className="flex items-center justify-between px-2 pb-2">
             <p className="display text-[16px]">Alerts</p>
-            <button onClick={toggleMute} className="mono !text-body min-h-9 px-2" aria-pressed={muted}>
+            <button onClick={toggleMute} className="mono !text-body min-h-12 px-3" aria-pressed={muted}>
               {muted ? "🔇 SOUND OFF" : "🔔 SOUND ON"}
             </button>
           </div>

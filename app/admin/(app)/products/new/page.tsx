@@ -11,7 +11,7 @@ export default async function NewProduct() {
   const others = (must(await getDb().from("products").select("id, name, kind")) as Row[]).filter((p) => p.kind !== "bundle");
   return (
     <>
-      <PageHeader eyebrow={<Link href="/admin/products" className="underline-offset-4 hover:underline">← All products</Link> as unknown as string} title="Add product" />
+      <PageHeader eyebrow={<Link href="/admin/products" className="inline-flex min-h-12 items-center underline-offset-4 hover:underline">← All products</Link> as unknown as string} title="Add product" />
       <ProductForm others={others} />
     </>
   );

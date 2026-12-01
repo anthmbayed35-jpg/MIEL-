@@ -13,7 +13,7 @@ export default async function LoginPage() {
     <main className="relative isolate overflow-x-clip">
       <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "65%", y: "40%", delay: -9 }]} />
       <div className="mx-auto max-w-md px-5 pb-20 pt-10 md:pt-20">
-        <Link href="/ambassadors" className="mono">← MIEL+ AMBASSADORS</Link>
+        <Link href="/ambassadors" className="mono inline-flex min-h-12 items-center">← MIEL+ AMBASSADORS</Link>
         <p className="mono mb-3 mt-10">AMBASSADOR PORTAL</p>
         <h1 className="display h-section">Log in.</h1>
         <PortalForm action={loginAction} submit="LOG IN" className="glass mt-8 p-5 md:p-8">

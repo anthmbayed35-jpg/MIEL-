@@ -80,7 +80,7 @@ export function ProductForm({ product, others }: { product?: Row; others: Row[] 
         <SectionTitle>Nutrition, ingredients & warnings</SectionTitle>
         <p className="mb-4 text-[14px] text-body">Leave a value empty (or type TBC) and the store shows a clean &ldquo;TBC&rdquo;. Nothing is invented.</p>
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="Nutrition facts (one per line: Label: value)" className="md:col-span-2"><textarea name="facts" rows={9} defaultValue={toLines(p.facts, (x) => `${x.label}: ${x.value ?? ""}`)} className="a-input font-mono !text-[14px]" /></Field>
+          <Field label="Nutrition facts (one per line: Label: value)" className="md:col-span-2"><textarea name="facts" rows={9} defaultValue={toLines(p.facts, (x) => `${x.label}: ${x.value ?? ""}`)} className="a-input font-mono" /></Field>
           <Field label="Ingredients"><textarea name="ingredients" rows={3} defaultValue={p.ingredients ?? ""} className="a-input" /></Field>
           <Field label="Allergens"><textarea name="allergens" rows={3} defaultValue={p.allergens ?? ""} className="a-input" /></Field>
           <Field label="Warning / notice (shown near Add to cart)" className="md:col-span-2"><textarea name="warning" rows={2} defaultValue={p.warning ?? ""} className="a-input" placeholder="e.g. caffeine or creatine notice. Empty = none." /></Field>
