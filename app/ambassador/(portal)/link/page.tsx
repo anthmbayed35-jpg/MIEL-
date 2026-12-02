@@ -16,7 +16,7 @@ export default async function LinkPage() {
   return (
     <>
       <PageTitle kicker="SHARE" title="Your code and link.">Anyone who opens your link gets {pct}% off automatically. Anyone who types your code gets the same.</PageTitle>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Card>
           <p className="mono mb-2">CODE</p>
           <p className="display accent text-[40px] leading-none">{me.code}</p>

@@ -84,7 +84,7 @@ export function BottomTabs({ role, badges = {} }: { role: Role; badges?: Badges 
   const moreActive = rest.some((i) => active(path, i.href));
   return (
     <>
-      <nav aria-label="Admin sections" className="glass-strong fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 gap-2 rounded-[26px] p-1.5 pb-[max(6px,env(safe-area-inset-bottom))] lg:hidden">
+      <nav aria-label="Admin sections" className="glass-strong !bg-[#1c1a17]/95 fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 gap-2 rounded-[26px] p-1.5 pb-[max(6px,env(safe-area-inset-bottom))] lg:hidden">
         {tabs.map((i) => {
           const on = active(path, i.href);
           return (

@@ -67,7 +67,7 @@ export function BarChart({ series, title = "Overview", fileName = "sales" }: { s
             <span className="text-muted">.{td}</span>
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div role="tablist" aria-label="Period" className="flex gap-2 rounded-full bg-white/8 p-1">
             {PERIODS.map((x) => (
               <button
@@ -78,7 +78,7 @@ export function BarChart({ series, title = "Overview", fileName = "sales" }: { s
                   setPeriod(x.id);
                   setSel(null);
                 }}
-                className={`min-h-12 rounded-full px-4 text-[14px] font-medium ${period === x.id ? "bg-fg text-black" : "text-body"}`}
+                className={`min-h-12 rounded-full px-3 text-[14px] font-medium ${period === x.id ? "bg-fg text-black" : "text-body"}`}
               >
                 {x.label}
               </button>

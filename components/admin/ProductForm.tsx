@@ -17,7 +17,7 @@ export function ProductForm({ product, others }: { product?: Row; others: Row[] 
 
       <Card>
         <SectionTitle>Basics</SectionTitle>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field label="Title"><input name="name" required defaultValue={p.name} className="a-input" placeholder="RED BURN" /></Field>
           <Field label="Slug (URL)" hint="/products/your-slug"><input name="slug" required defaultValue={p.slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" className="a-input" placeholder="red-burn" /></Field>
           <Field label="Descriptor"><input name="descriptor" defaultValue={p.descriptor} className="a-input" placeholder="Endurance Honey" /></Field>
@@ -41,7 +41,7 @@ export function ProductForm({ product, others }: { product?: Row; others: Row[] 
 
       <Card>
         <SectionTitle>Pricing & sachets</SectionTitle>
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
           <Field label="Pouch price (USD)"><input name="price" type="number" step="0.01" min="0" required defaultValue={p.price} className="a-input" /></Field>
           <Field label="Compare-at price" hint="Optional crossed-out price"><input name="compare_at_price" type="number" step="0.01" min="0" defaultValue={p.compare_at_price ?? ""} className="a-input" /></Field>
           <Field label="Sachets per pouch"><input name="sachet_count" type="number" min="1" defaultValue={p.sachet_count} className="a-input" /></Field>
@@ -53,7 +53,7 @@ export function ProductForm({ product, others }: { product?: Row; others: Row[] 
       <Card>
         <SectionTitle>Bundle contents</SectionTitle>
         <p className="mb-3 text-[14px] text-body">Only used when Type is &ldquo;Bundle&rdquo;. Stock is taken from the products inside it (e.g. 1 of each).</p>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {others.map((o) => (
             <Field key={o.id} label={o.name}><input name={`bundle_${o.id}`} type="number" min="0" max="20" defaultValue={bundle.find((b) => b.product_id === o.id)?.qty ?? 0} className="a-input" /></Field>
           ))}
@@ -63,7 +63,7 @@ export function ProductForm({ product, others }: { product?: Row; others: Row[] 
 
       <Card>
         <SectionTitle>Storefront details</SectionTitle>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field label="Chips (one per line)" hint="e.g. 12 SACHETS / 22G EACH / STIM-FREE"><textarea name="chips" rows={4} defaultValue={(p.chips ?? []).join("\n")} className="a-input" /></Field>
           <div className="space-y-4">
             <Field label="Card spec line"><input name="spec" defaultValue={p.spec} className="a-input" placeholder="22G · CARBS 17G · STIM-FREE" /></Field>
@@ -79,7 +79,7 @@ export function ProductForm({ product, others }: { product?: Row; others: Row[] 
       <Card>
         <SectionTitle>Nutrition, ingredients & warnings</SectionTitle>
         <p className="mb-4 text-[14px] text-body">Leave a value empty (or type TBC) and the store shows a clean &ldquo;TBC&rdquo;. Nothing is invented.</p>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field label="Nutrition facts (one per line: Label: value)" className="md:col-span-2"><textarea name="facts" rows={9} defaultValue={toLines(p.facts, (x) => `${x.label}: ${x.value ?? ""}`)} className="a-input font-mono" /></Field>
           <Field label="Ingredients"><textarea name="ingredients" rows={3} defaultValue={p.ingredients ?? ""} className="a-input" /></Field>
           <Field label="Allergens"><textarea name="allergens" rows={3} defaultValue={p.allergens ?? ""} className="a-input" /></Field>
@@ -96,8 +96,8 @@ export function ProductForm({ product, others }: { product?: Row; others: Row[] 
       </Card>
 
       <div className="sticky bottom-24 z-30 flex justify-end lg:bottom-4">
-        <div className="glass-strong flex items-center gap-3 rounded-full p-2 pl-5">
-          <span className="text-[14px] text-body">{p.id ? "Changes go live on the store right after saving." : "Creates the product and its stock record."}</span>
+        <div className="glass-strong flex w-full items-center justify-between gap-3 rounded-3xl p-2 pl-5 sm:w-auto sm:rounded-full">
+          <span className="min-w-0 text-[14px] text-body">{p.id ? "Changes go live on the store right after saving." : "Creates the product and its stock record."}</span>
           <SubmitButton variant="lime">{p.id ? "Save product" : "Create product"}</SubmitButton>
         </div>
       </div>

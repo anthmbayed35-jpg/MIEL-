@@ -19,7 +19,7 @@ export function ImageManager({ productId, images, canDelete }: { productId: stri
               <Photo src={im.src} alt={im.alt} sizes="110px" className="h-full w-full" />
             </div>
             <div className="space-y-3">
-              <ActionForm action={updateImage} className="grid gap-3 md:grid-cols-[1fr_1fr_170px_auto] md:items-end">
+              <ActionForm action={updateImage} className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_1fr_170px_auto] md:items-end">
                 <input type="hidden" name="image_id" value={im.id} />
                 <label className="block"><span className="a-label">Alt text (describe the photo)</span><input name="alt" defaultValue={im.alt} required className="a-input" /></label>
                 <label className="block"><span className="a-label">Label</span><input name="label" defaultValue={im.label} className="a-input" /></label>

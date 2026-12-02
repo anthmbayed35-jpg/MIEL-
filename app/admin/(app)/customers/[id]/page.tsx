@@ -31,7 +31,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         <p className="mt-3 flex flex-wrap items-center gap-2"><span className="mono !text-body">{c.phone}</span>{c.blocked && <span className="status st-returned">Blocked</span>}</p>
       </PageHeader>
 
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
         <Card><p className="text-[16px] text-fg">Total spent</p><div className="mt-5"><Money value={spent} /></div></Card>
         <Card><p className="text-[16px] text-fg">Orders</p><div className="mt-5"><Num value={orders.length} /></div></Card>
         <Card><p className="text-[16px] text-fg">Average order</p><div className="mt-5"><Money value={sales.length ? spent / sales.length : 0} /></div></Card>

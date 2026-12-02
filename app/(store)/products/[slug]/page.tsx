@@ -88,7 +88,7 @@ export default async function ProductPage({ params }: Props) {
           <Blobs spots={[{ x: "-12%", y: "0%" }, { x: "60%", y: "50%", delay: -9 }]} />
           <div className="mx-auto max-w-7xl px-5 pb-14 pt-[calc(var(--header-h,72px)+32px)] md:px-8 md:pt-[calc(var(--header-h,88px)+40px)]">
             <Breadcrumb product={p} />
-            <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
               <div className="lg:sticky lg:top-[calc(var(--header-h,88px)+var(--preview-h,0px)+28px)] lg:self-start"><Gallery product={gallery} /></div>
               <div>
                 <h1 className="display text-[clamp(2.25rem,1.4rem+4vw,4.5rem)]">{p.name}</h1>

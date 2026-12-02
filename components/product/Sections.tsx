@@ -188,7 +188,7 @@ export function ProductHowTo({ product }: { product: Product }) {
       </Reveal>
       {photo ? (
         // Image beside the steps on desktop, stacked on mobile. Photo stays 4:5 so the sachet label is never cropped.
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-stretch lg:gap-10">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-stretch lg:gap-10">
           <Reveal className="glass mx-auto w-full max-w-[420px] self-start p-2 lg:mx-0">
             <Photo
               src={photo.src}
@@ -215,7 +215,7 @@ export function ProductHowTo({ product }: { product: Product }) {
           </ol>
         </div>
       ) : (
-        <ol className="grid gap-4 lg:grid-cols-3">
+        <ol className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {steps.map((st, n) => (
             <Reveal as="li" key={st.title} delay={n * 80} className="glass p-5 md:p-8">
               <span aria-hidden className="display accent block text-[88px] leading-none md:text-[120px]">
@@ -279,7 +279,7 @@ export function BenefitBlocks({ product }: { product: Product }) {
           <p className="eyebrow mb-3">{t.benefitsKicker}</p>
           <h2 className="display h-section mb-8">{t.benefitsTitle}</h2>
         </Reveal>
-        <ul className="grid gap-4 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {product.why.map((b, i) => (
             <Reveal as="li" key={b.title} delay={i * 80} className="glass p-5 md:p-8">
               <span aria-hidden className="display accent block text-[40px] leading-none">{String(i + 1).padStart(2, "0")}</span>
@@ -328,7 +328,7 @@ export function OldVsSachet({ product }: { product: Product }) {
         <p className="eyebrow mb-3">{t.compareKicker}</p>
         <h2 className="display h-section mb-8">{t.compareTitle}</h2>
       </Reveal>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Reveal className="glass-flat p-5 md:p-8">
           <p className="mono !text-body">{t.compareOld}</p>
           <p className="display mt-3 text-[22px] leading-tight text-body md:text-[28px]">{c.old}</p>

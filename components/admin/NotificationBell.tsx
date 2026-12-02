@@ -138,7 +138,7 @@ export function NotificationBell() {
   }
 
   return (
-    <div ref={box} className="relative">
+    <div ref={box} className="sm:relative">
       <button onClick={toggle} aria-label={`Notifications${unread ? `, ${unread} new` : ""}`} aria-expanded={open} className="icon-btn !border-white/20 bg-black/25">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7Zm4 10a2 2 0 0 0 4 0" />
@@ -147,7 +147,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="glass-strong absolute right-0 top-14 z-50 w-[min(92vw,360px)] rounded-[24px] p-3">
+        <div className="glass-strong !bg-[#1c1a17]/95 absolute inset-x-0 top-[calc(100%+8px)] z-50 max-h-[calc(100svh-200px)] overflow-y-auto rounded-[24px] p-3 sm:inset-x-auto sm:right-0 sm:top-14 sm:w-[360px]">
           <div className="flex items-center justify-between px-2 pb-2">
             <p className="display text-[16px]">Alerts</p>
             <button onClick={toggleMute} className="mono !text-body min-h-12 px-3" aria-pressed={muted}>
@@ -155,7 +155,7 @@ export function NotificationBell() {
             </button>
           </div>
           {apps.length > 0 && (
-            <ul aria-label="New applications" className="mb-2 border-b border-white/10 pb-2">
+            <ul aria-label="New applications" className="mb-2 space-y-2 border-b border-white/10 pb-2">
               {apps.map((a) => (
                 <li key={a.id}>
                   <Link href="/admin/affiliates/applications" onClick={() => setOpen(false)} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl px-3 py-2 hover:bg-white/8">
@@ -172,7 +172,7 @@ export function NotificationBell() {
           {notes.length === 0 ? (
             <p className="px-2 py-6 text-center text-[15px] text-body">No orders yet. They&apos;ll show up here.</p>
           ) : (
-            <ul className="max-h-[60vh] overflow-y-auto">
+            <ul className="space-y-2">
               {notes.map((n) => (
                 <li key={n.id}>
                   <Link href={`/admin/orders/${n.id}`} onClick={() => setOpen(false)} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl px-3 py-2 hover:bg-white/8">

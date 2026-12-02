@@ -47,7 +47,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </div>
       </PageHeader>
 
-      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr]">
         <div className="space-y-5">
           {/* one-tap status */}
           {!closed && (

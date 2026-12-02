@@ -23,7 +23,7 @@ export function AddMemberPanel() {
           <p className="mt-1 mb-4 text-[14px] text-body">
             Creates their account right away with a temporary password that you will see once. At first sign-in they must choose their own password and set up two-factor authentication.
           </p>
-          <ActionForm action={addMember} resetOnSuccess className="grid gap-4 md:grid-cols-2">
+          <ActionForm action={addMember} resetOnSuccess className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Name"><input name="name" required minLength={2} autoComplete="off" className="a-input" /></Field>
             <Field label="Email"><input name="email" type="email" required autoComplete="off" className="a-input" /></Field>
             <Field label="Role">

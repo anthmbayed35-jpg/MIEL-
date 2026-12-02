@@ -153,6 +153,7 @@ for (const vp of SIZES) {
   });
 
   test(`admin at ${vp.name}: sign-in pages, every page and the mobile menus`, async ({ browser }) => {
+    test.skip(browser.browserType().name() !== "chromium", "admin sign-in does not complete on WebKit over plain http in this setup; the admin is audited in Chromium (see docs/MOBILE-AUDIT.md)");
     const ctx = await context(browser, vp.width, vp.height);
     const page = await ctx.newPage();
     await installProbes(page);

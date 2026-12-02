@@ -242,7 +242,7 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
   );
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-8 lg:grid-cols-[1fr_400px] lg:items-start">
+    <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_400px] lg:items-start">
       <div className="space-y-8">
         {/* the summary on a phone: collapsed under the title, always showing the total */}
         <details className="glass lg:hidden" open={summaryOpen} onToggle={(e) => setSummaryOpen((e.currentTarget as HTMLDetailsElement).open)}>
@@ -307,7 +307,7 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
             )}
           </div>
           <p className="mono !text-body">OR CHOOSE FROM THE LISTS</p>
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             <div>
               <label htmlFor="governorate" className={label}>Governorate</label>
               <SearchSelect

@@ -50,7 +50,7 @@ export default async function MissionsAdminPage() {
 
       <Card className="mb-5">
         <SectionTitle>New mission</SectionTitle>
-        <ActionForm action={saveMissionAction} resetOnSuccess className="grid gap-4 lg:grid-cols-2">
+        <ActionForm action={saveMissionAction} resetOnSuccess className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Field label="Title"><input name="title" required minLength={3} maxLength={100} className="a-input" /></Field>
           <Field label="Month" hint="Optional, like 2026-12"><input name="month" defaultValue={month()} pattern="\d{4}-(0[1-9]|1[0-2])" className="a-input" /></Field>
           <Field label="What to do" className="lg:col-span-2"><textarea name="description" rows={3} maxLength={800} className="a-input" /></Field>

@@ -23,7 +23,7 @@ export function Faq({ items, whatsapp }: { items: FaqItem[]; whatsapp?: string }
           <p className="eyebrow mb-3">FAQ</p>
           <h2 className="display h-section mb-6 md:mb-12">Questions.</h2>
         </Reveal>
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-14">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
           <Reveal className="space-y-2 md:space-y-3 lg:col-span-8">
             {faqs.map((f) => (
               <details key={f.q} className="glass group px-5">

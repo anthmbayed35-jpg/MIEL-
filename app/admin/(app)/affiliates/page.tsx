@@ -31,7 +31,7 @@ export default async function AffiliatesOverviewPage() {
         {needs.total === 0 ? (
           <p className="text-[16px] text-body">Nothing waiting. All caught up.</p>
         ) : (
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {([
               [needs.applications, "new application", "/admin/affiliates/applications"],
               [needs.payoutRequests, "payout request", "/admin/affiliates/payouts"],
@@ -66,7 +66,7 @@ export default async function AffiliatesOverviewPage() {
           {top.length === 0 ? (
             <p className="text-[16px] text-body">No affiliate orders yet this month.</p>
           ) : (
-            <ol className="space-y-1">
+            <ol className="space-y-2">
               {top.map((t, i) => (
                 <li key={t.id}>
                   <Link href={`/admin/affiliates/${t.id}`} className="flex min-h-12 items-center justify-between gap-3 rounded-xl px-2 text-[16px] hover:bg-white/5">

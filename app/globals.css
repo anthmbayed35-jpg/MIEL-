@@ -5,7 +5,7 @@
   --color-fg: #f2efe8;
   --color-acid: #dafc69;
   --color-line: #3a3631;
-  --color-muted: #9c978f; /* was #8a857d: 4.4:1 on the base colour, now 5.5:1 (WCAG AA for small text) */
+  --color-muted: #aaa59d; /* was #8a857d (4.4:1 on the base colour, 3.3:1 on admin cards): now 4.8:1 on the lightest panel, WCAG AA */
   --color-body: #cfccc4;
 }
 
@@ -101,7 +101,7 @@ body {
 }
 .btn-ghost:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); }
 .btn-ghost:hover { background: rgba(218, 252, 105, 0.1); color: var(--color-fg); border-color: rgba(218, 252, 105, 0.45); }
-@media (min-width: 768px) { .btn { width: auto; min-width: 240px; } .btn-block { width: 100%; } }
+@media (min-width: 768px) { .btn { width: auto; min-width: 240px; } .btn-block { width: 100%; min-width: 0; } }
 .btn-sm { width: auto; min-height: 48px; min-width: 48px; padding: 0 18px; font-size: 14px; }
 
 /* Quick yellow underline on hover */
@@ -295,7 +295,7 @@ input, textarea { border-radius: 14px; }
 .st-packed { color: #fcd34d; border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.12); }
 .st-out_for_delivery { color: #c4b5fd; border-color: rgba(167, 139, 250, 0.5); background: rgba(167, 139, 250, 0.12); }
 .st-delivered { color: #4ade80; border-color: rgba(74, 222, 128, 0.5); background: rgba(74, 222, 128, 0.12); }
-.st-cancelled { color: #b4b0a8; border-color: rgba(180, 176, 168, 0.4); background: rgba(180, 176, 168, 0.1); }
+.st-cancelled { color: #d6d3cc; border-color: rgba(180, 176, 168, 0.4); background: rgba(180, 176, 168, 0.1); }
 .st-returned { color: #ff8aa0; border-color: rgba(255, 92, 122, 0.5); background: rgba(255, 92, 122, 0.12); }
 .st-refused { color: #ff8aa0; border-color: rgba(255, 92, 122, 0.5); background: rgba(255, 92, 122, 0.12); }
 .st-draft { color: #cfccc4; border-color: rgba(207, 204, 196, 0.4); border-style: dashed; }
@@ -462,12 +462,20 @@ footer li + li { margin-top: 8px; }
 @media (max-width: 1023px) {
   /* Tablets and phones: a touch screen gets 48px controls everywhere in the admin, tables included. */
   .pill-btn { min-height: 48px !important; }
-  .a-table td a:not(.pill-btn) { display: inline-flex; align-items: center; min-height: 48px; }
+  .a-table td { font-size: 16px; }
+  .a-table td a:not(.pill-btn) { display: inline-flex; align-items: center; min-height: 48px; min-width: 48px; }
 }
 @media (max-width: 1023px) {
   /* Admin text that a Tailwind size class made smaller than 16px is 16px on phones (mono labels, badges and status pills keep their own sizes). */
   .admin-root :is(p, li, dd, dt, span, label, small):is([class*="text-[11px]"], [class*="text-[12px]"], [class*="text-[13px]"], [class*="text-[14px]"], [class*="text-[15px]"]):not(.mono, .display, .status, .badge, .a-label, .tnum),
-  .admin-root :is([class*="text-[13px]"], [class*="text-[14px]"], [class*="text-[15px]"]):not(.mono, .status, .badge) :is(p, li, dd) { font-size: 16px; }
+  .admin-root :is([class*="text-[13px]"], [class*="text-[14px]"], [class*="text-[15px]"]):not(.mono, .status, .badge) :is(p, li, dd, span:not(.mono, .status, .badge, .tnum, .split-num)) { font-size: 16px; }
 }
 .a-table th { font-size: 13px; }
 .status { font-size: 13px; }
+/* Admin layout safety: a grid with no column template gets one shrinkable column (otherwise its widest child stretches it past the screen), fields may shrink inside flex rows, long words and addresses wrap. */
+.admin-root .grid:not([class*="grid-cols"]):not([class*="grid-template"]) { grid-template-columns: minmax(0, 1fr); }
+.a-input { min-width: 0; }
+.admin-root :is(p, li, dd, dt, span, td, h1, h2, h3, a, label) { overflow-wrap: anywhere; }
+.pill-btn { max-width: 100%; white-space: normal; text-align: center; }
+.admin-root .flex > span { min-width: 0; }
+.status { white-space: normal; max-width: 100%; }

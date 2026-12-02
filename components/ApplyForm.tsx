@@ -47,7 +47,7 @@ export function ApplyForm() {
         <label htmlFor="ap-name" className={label}>Your name</label>
         <input id="ap-name" name="name" required minLength={2} maxLength={80} autoComplete="name" className={field} />
       </div>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div>
           <label htmlFor="ap-ph" className={label}>WhatsApp number (with country code)</label>
           <input id="ap-ph" name="phone" required inputMode="tel" maxLength={30} autoComplete="tel" placeholder="+961 70 123 456" className={field} />

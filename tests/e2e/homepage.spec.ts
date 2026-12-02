@@ -93,7 +93,7 @@ test("announcement strip (40px, no offer) and the floating pill header with menu
 test("desktop: the pill, the menu and the slide-out cart drawer with line items, subtotal, delivery note and checkout", async ({ browser }) => {
   const { ctx, page } = await open(browser, 1440, 900);
   await page.goto("/");
-  await page.locator("#shop").getByRole("button", { name: /Add RED BURN to cart/ }).click();
+  await page.locator("#shop").getByRole("button", { name: /ADD TO CART.*RED BURN/ }).click();
   const drawer = page.getByRole("dialog");
   await expect(drawer).toBeVisible();
   await expect(drawer).toContainText("RED BURN");
@@ -164,7 +164,7 @@ test("lineup on a phone: a snap carousel with the next card peeking, keyboard, p
   const pouch = Number(txt.match(/\$(\d+(?:\.\d+)?)\s*per pouch/i)![1]);
   expect(Number(txt.match(/\$(\d+\.\d\d)\s*per sachet/i)![1])).toBeCloseTo(Math.round((pouch / 12) * 100) / 100, 2);
   expect(txt).toMatch(/12 SACHETS/i);
-  const add = first.getByRole("button", { name: /Add RED BURN to cart/ });
+  const add = first.getByRole("button", { name: /ADD TO CART.*RED BURN/ });
   await expect(add).toHaveCSS("background-color", "rgb(20, 18, 15)");
   expect(Number.parseFloat(await add.evaluate((e) => getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThanOrEqual(28);
   const y = await add.evaluate((e) => e.getBoundingClientRect().top + window.scrollY);

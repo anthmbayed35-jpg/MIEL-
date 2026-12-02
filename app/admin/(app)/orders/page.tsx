@@ -56,7 +56,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         ))}
       </nav>
       <Card>
-        <form className="mb-6 grid gap-3 md:grid-cols-2 xl:grid-cols-6" role="search">
+        <form className="mb-6 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6" role="search">
           <input name="q" defaultValue={sp.q} placeholder="Search MP-1001, name, phone" className="a-input xl:col-span-2" aria-label="Search orders" />
           <select name="status" defaultValue={sp.status ?? ""} className="a-input" aria-label="Status">
             <option value="">All statuses</option>
@@ -90,7 +90,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             <input type="date" name="from" defaultValue={sp.from} className="a-input" aria-label="From date" />
             <input type="date" name="to" defaultValue={sp.to} className="a-input" aria-label="To date" />
           </div>
-          <div className="flex gap-2 md:col-span-2 xl:col-span-6">
+          <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-6">
             <button className="pill-btn pill-light">Apply filters</button>
             <Link href="/admin/orders" className="pill-btn pill-glass">Reset</Link>
             <span className="ml-auto self-center text-[14px] text-body">{data.total} order{data.total === 1 ? "" : "s"}</span>

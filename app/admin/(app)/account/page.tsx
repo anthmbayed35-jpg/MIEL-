@@ -18,7 +18,7 @@ export default async function AccountPage() {
   return (
     <>
       <PageHeader eyebrow={`${admin.email} · ${admin.role}`} title="My account" />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>
           <SectionTitle>Change password</SectionTitle>
           <ActionForm action={changePassword} resetOnSuccess className="space-y-4">
@@ -57,7 +57,7 @@ export default async function AccountPage() {
                     <br /><span className="text-[13px] text-muted">{s.userAgent.slice(0, 90)}</span>
                   </span>
                   {!s.current && (
-                    <ActionForm action={revokeSession}><input type="hidden" name="id" value={s.id} /><SubmitButton variant="glass" className="!min-h-12 md:!min-h-9">Sign out</SubmitButton></ActionForm>
+                    <ActionForm action={revokeSession}><input type="hidden" name="id" value={s.id} /><SubmitButton variant="glass" className="!min-h-12 lg:!min-h-9">Sign out</SubmitButton></ActionForm>
                   )}
                 </li>
               ))}

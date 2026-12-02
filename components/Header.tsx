@@ -15,7 +15,7 @@ const rank = (slug: string) => {
 /** The "Shop by moment" cards (server-rendered, so no photo data reaches the client bundle). Each: a photo, the bold product name, its timing cue. */
 function MomentCards({ products }: { products: Product[] }) {
   return (
-    <ul className="grid gap-3 md:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
       {[...products].sort((a, b) => rank(a.slug) - rank(b.slug)).slice(0, 3).map((p) => {
         const shot = lifestyleFor(p)[0];
         return (

@@ -19,7 +19,7 @@ export default async function ContentPage() {
     <>
       <PageHeader eyebrow="Ambassador program" title="Content" />
       <SubNav items={affiliateTabs(newApplicationCount())} role={admin.role} />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>
           <SectionTitle>Add a resource</SectionTitle>
           <ActionForm action={addResourceAction} resetOnSuccess className="space-y-4">

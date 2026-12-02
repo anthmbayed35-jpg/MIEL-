@@ -38,7 +38,7 @@ export function AffiliateForm({ a, defaults }: { a?: A; defaults: { commission: 
           <input type="hidden" name="version" value={a.version} />
         </>
       )}
-      <div className="grid gap-4 md:grid-cols-2" ref={ref}>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2" ref={ref}>
         <Field label="Name"><input name="name" required maxLength={80} defaultValue={a?.name} className="a-input" autoComplete="off" /></Field>
         <Field label="Instagram handle"><input name="instagram_handle" maxLength={40} defaultValue={a?.instagram_handle} placeholder="rami.runs" className="a-input" autoComplete="off" /></Field>
         <Field label="Code (what their followers type)" hint={hint || "3 to 20 letters or numbers. Not case sensitive."}>

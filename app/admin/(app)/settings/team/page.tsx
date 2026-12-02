@@ -26,13 +26,13 @@ export default async function TeamPage() {
       <PageHeader eyebrow="Who can sign in" title="Team" />
       <SubNav items={SETTINGS_TABS} role={admin.role} />
       {admin.role === "owner" && <AddMemberPanel />}
-      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr]">
         <Card>
           <SectionTitle>Members</SectionTitle>
           <ul className="space-y-3">
             {members.map((m) => (
               <li key={m.id} className="admin-card-flat flex flex-wrap items-center justify-between gap-3 p-4">
-                <div>
+                <div className="min-w-0">
                   <p className="text-[16px] font-semibold text-fg">{m.name || m.email}{m.id === admin.id && <span className="mono !text-body ml-2">YOU</span>}{!m.active && <span className="status st-cancelled ml-2">Inactive</span>}{pending.has(m.id) && <span className="status st-new ml-2">Temporary password pending{pending.get(m.id)?.expiresAt ? ` · ${pending.get(m.id)!.expired ? "expired" : "expires " + new Date(pending.get(m.id)!.expiresAt!).toLocaleString("en-GB", { timeZone: "Asia/Beirut" })}` : ""}</span>}</p>
                   <p className="text-[13px] text-body">{m.email}</p>
                 </div>
@@ -40,16 +40,16 @@ export default async function TeamPage() {
                   <ActionForm action={setRole} className="flex gap-2">
                     <input type="hidden" name="id" value={m.id} />
                     <select name="role" defaultValue={m.role} className="a-input !w-36" aria-label={`Role for ${m.email}`}><option>owner</option><option>manager</option><option>staff</option></select>
-                    <SubmitButton variant="glass" className="!min-h-12 md:!min-h-10">Set</SubmitButton>
+                    <SubmitButton variant="glass" className="!min-h-12 lg:!min-h-10">Set</SubmitButton>
                   </ActionForm>
-                  {m.active && <ActionForm action={resetMfa}><input type="hidden" name="id" value={m.id} /><SubmitButton variant="glass" confirm={`Remove two-factor for ${m.email}? They set it up again at next sign-in.`} className="!min-h-12 md:!min-h-10">Reset 2FA</SubmitButton></ActionForm>}
+                  {m.active && <ActionForm action={resetMfa}><input type="hidden" name="id" value={m.id} /><SubmitButton variant="glass" confirm={`Remove two-factor for ${m.email}? They set it up again at next sign-in.`} className="!min-h-12 lg:!min-h-10">Reset 2FA</SubmitButton></ActionForm>}
                   {m.active && pending.has(m.id) && m.id !== admin.id && (
-                    <ActionForm action={regenerateTemporaryPasswordAction}><input type="hidden" name="id" value={m.id} /><SubmitButton variant="glass" confirm={`Make a new temporary password for ${m.email}? The old one stops working.`} className="!min-h-12 md:!min-h-10">Regenerate temporary password</SubmitButton></ActionForm>
+                    <ActionForm action={regenerateTemporaryPasswordAction}><input type="hidden" name="id" value={m.id} /><SubmitButton variant="glass" confirm={`Make a new temporary password for ${m.email}? The old one stops working.`} className="!min-h-12 lg:!min-h-10">Regenerate temporary password</SubmitButton></ActionForm>
                   )}
-                  {m.active && <ActionForm action={sendReset}><input type="hidden" name="id" value={m.id} /><SubmitButton variant="glass" className="!min-h-12 md:!min-h-10">Send reset link</SubmitButton></ActionForm>}
+                  {m.active && <ActionForm action={sendReset}><input type="hidden" name="id" value={m.id} /><SubmitButton variant="glass" className="!min-h-12 lg:!min-h-10">Send reset link</SubmitButton></ActionForm>}
                   <ActionForm action={setActive}>
                     <input type="hidden" name="id" value={m.id} /><input type="hidden" name="active" value={m.active ? "0" : "1"} />
-                    <SubmitButton variant={m.active ? "danger" : "lime"} confirm={m.active ? `Deactivate ${m.email}? They are locked out immediately.` : undefined} className="!min-h-12 md:!min-h-10">{m.active ? "Deactivate" : "Reactivate"}</SubmitButton>
+                    <SubmitButton variant={m.active ? "danger" : "lime"} confirm={m.active ? `Deactivate ${m.email}? They are locked out immediately.` : undefined} className="!min-h-12 lg:!min-h-10">{m.active ? "Deactivate" : "Reactivate"}</SubmitButton>
                   </ActionForm>
                 </div>
               </li>
@@ -62,7 +62,7 @@ export default async function TeamPage() {
                 {invites.map((i) => (
                   <li key={i.id} className="admin-card-flat flex flex-wrap items-center justify-between gap-3 p-3 text-[14px]">
                     <span className="text-body"><b className="text-fg">{i.email}</b> · {i.role} · expires {new Date(i.expires_at).toLocaleString("en-GB", { timeZone: "Asia/Beirut" })}</span>
-                    <ActionForm action={cancelInvite}><input type="hidden" name="id" value={i.id} /><SubmitButton variant="danger" className="!min-h-12 md:!min-h-9">Cancel</SubmitButton></ActionForm>
+                    <ActionForm action={cancelInvite}><input type="hidden" name="id" value={i.id} /><SubmitButton variant="danger" className="!min-h-12 lg:!min-h-9">Cancel</SubmitButton></ActionForm>
                   </li>
                 ))}
               </ul>

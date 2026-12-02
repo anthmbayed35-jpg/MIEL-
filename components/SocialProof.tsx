@@ -70,7 +70,7 @@ export function AthletesSection({ athletes }: { athletes: AthleteVideo[] }) {
   const p = copy().proof.athletes;
   return (
     <Shell id="athletes" kicker={p.kicker} title1={p.title1} title2={p.title2} panel>
-      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {athletes.slice(0, 6).map((a) => (
           <li key={a.id}>
             <StoryPlayer mp4={a.video} poster={a.poster} label={`${p.play} ${a.name}`} />

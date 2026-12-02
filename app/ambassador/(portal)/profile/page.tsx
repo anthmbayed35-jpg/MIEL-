@@ -22,7 +22,7 @@ export default async function ProfilePage() {
               <p className="text-[18px] text-fg">{me.name} · {me.email}</p>
               <p className="mt-1 text-[14px] text-muted">To change your name or email, message the team.</p>
             </div>
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <div>
                 <label htmlFor="ph" className={label}>Phone / WhatsApp</label>
                 <input id="ph" name="phone" defaultValue={me.phone} inputMode="tel" maxLength={30} className={field} />
@@ -32,7 +32,7 @@ export default async function ProfilePage() {
                 <input id="ig" name="instagram" defaultValue={me.instagram_handle} maxLength={40} autoCapitalize="none" placeholder="yourhandle" className={field} />
               </div>
             </div>
-            <div id="payout" className="grid gap-5 md:grid-cols-2">
+            <div id="payout" className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <div>
                 <label htmlFor="pm" className={label}>Payout method</label>
                 <input id="pm" name="payout_method" defaultValue={me.payout_method} maxLength={80} placeholder="Whish, OMT, bank, cash…" className={field} />

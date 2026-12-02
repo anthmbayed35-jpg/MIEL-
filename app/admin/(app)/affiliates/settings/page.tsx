@@ -23,7 +23,7 @@ export default async function ProgramSettingsPage() {
         <input type="hidden" name="version" value={programVersion()} />
         <Card>
           <SectionTitle>Levels</SectionTitle>
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {AFFILIATE_TIERS.map((t) => (
               <div key={t} className="space-y-3 rounded-2xl bg-white/5 p-4">
                 <Field label="Name"><input name={`${t}_label`} defaultValue={p.tiers[t].label} maxLength={30} required className="a-input" /></Field>
@@ -41,7 +41,7 @@ export default async function ProgramSettingsPage() {
 
         <Card>
           <SectionTitle>Money</SectionTitle>
-          <div className="grid gap-5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             <Field label="Follower discount %" hint="Applies to new ambassadors from now on."><input name="discount" type="number" min={0} max={100} step="0.5" defaultValue={p.customerDiscountPercent} required className="a-input" /></Field>
             <Field label="Hold period (days)" hint="Days after delivery before a commission is approved."><input name="hold" type="number" min={0} max={365} defaultValue={p.holdDays} required className="a-input" /></Field>
             <Field label="Minimum payout ($)"><input name="min_payout" type="number" min={1} step="0.5" defaultValue={p.minPayoutCents / 100} required className="a-input" /></Field>

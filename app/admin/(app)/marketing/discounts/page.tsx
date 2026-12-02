@@ -17,7 +17,7 @@ function DiscountForm({ d, products }: { d?: Row; products: Row[] }) {
   return (
     <ActionForm action={saveDiscount} className="space-y-4">
       {d && <><input type="hidden" name="id" value={d.id} /><input type="hidden" name="version" value={d.version} /></>}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         <Field label="Code"><input name="code" required defaultValue={d?.code} placeholder="WELCOME10" className="a-input uppercase" /></Field>
         <Field label="Type"><select name="type" defaultValue={d?.type ?? "percent"} className="a-input"><option value="percent">Percent off</option><option value="fixed">Amount off ($)</option><option value="free_delivery">Free delivery</option></select></Field>
         <Field label="Value" hint="% or $ (ignored for free delivery)"><input name="value" type="number" step="0.01" min="0" defaultValue={d?.value ?? 10} className="a-input" /></Field>
@@ -75,7 +75,7 @@ export default async function DiscountsPage({ searchParams }: { searchParams: Pr
               render: (d) => (
                 <ActionForm action={toggleDiscount} className="contents">
                   <input type="hidden" name="id" value={d.id} /><input type="hidden" name="active" value={d.active ? "0" : "1"} />
-                  <SubmitButton variant={d.active ? "glass" : "lime"} className="!min-h-12 md:!min-h-10">{d.active ? "Active · disable" : "Disabled · enable"}</SubmitButton>
+                  <SubmitButton variant={d.active ? "glass" : "lime"} className="!min-h-12 lg:!min-h-10">{d.active ? "Active · disable" : "Disabled · enable"}</SubmitButton>
                 </ActionForm>
               ),
             },

@@ -91,16 +91,22 @@ export async function auditDom(page: Page, fonts = true): Promise<Raw[]> {
       const cs = getComputedStyle(el);
       return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && Number(cs.opacity) > 0.02;
     };
-    // an element that is clipped or scrolled on purpose by an ancestor does not make the page wider
-    const contained = (el: Element) => {
+    // Overflow is judged per element. A real scroller (overflow auto or scroll: carousels, the status tabs) may hold wider content. A box that
+    // only CLIPS (overflow hidden or clip: the admin root, cards) hides whatever sticks out, which is still a defect for fields and text.
+    const scroller = (el: Element) => {
+      for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) if (/(auto|scroll)/.test(getComputedStyle(p).overflowX)) return true;
+      return false;
+    };
+    const clipper = (el: Element, r: DOMRect) => {
       for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
-        const cs = getComputedStyle(p);
-        if (/(auto|scroll|hidden|clip)/.test(cs.overflowX)) {
-          const r = p.getBoundingClientRect();
-          if (r.right <= vw + 1 && r.left >= -1) return true;
+        const ox = getComputedStyle(p).overflowX;
+        if (/(auto|scroll)/.test(ox)) return null;
+        if (/(hidden|clip)/.test(ox)) {
+          const pr = p.getBoundingClientRect();
+          if (r.right > pr.right + 1.5 || r.left < pr.left - 1.5) return p;
         }
       }
-      return false;
+      return null;
     };
 
     // viewport meta
@@ -112,15 +118,24 @@ export async function auditDom(page: Page, fonts = true): Promise<Raw[]> {
     const over = document.documentElement.scrollWidth - vw;
     if (over > 1) add("overflow", `document is ${over}px wider than the screen`);
     let n = 0;
+    const flagged = new Set<Element>();
     for (const el of document.querySelectorAll("body *")) {
-      if (n >= 6) break;
-      if (!shown(el) || hiddenAncestor(el) || contained(el)) continue;
-      const cs = getComputedStyle(el);
-      if (cs.position === "fixed" && el.closest("[data-drawer-closed],[aria-hidden='true']")) continue;
+      if (n >= 8) break;
+      if (!shown(el) || hiddenAncestor(el) || el.closest(".ticker,.ticker-track,.marquee-track,svg,picture")) continue;
+      if (el.tagName === "SOURCE" || el.tagName === "PATH") continue;
+      const pos = getComputedStyle(el).position;
+      if (pos === "fixed" && !el.closest("main,form")) continue;
+      let skip = false;
+      for (let p = el.parentElement; p; p = p.parentElement) if (flagged.has(p)) skip = true;
+      if (skip) continue;
       const r = el.getBoundingClientRect();
-      if (r.right > vw + 1 || r.left < -1) {
-        // a child of an already reported element is noise
-        if (el.parentElement && (el.parentElement.getBoundingClientRect().right > vw + 1 || el.parentElement.getBoundingClientRect().left < -1) && !contained(el.parentElement) && shown(el.parentElement)) continue;
+      const clip = clipper(el, r);
+      if (clip) {
+        flagged.add(el);
+        add("clipped-by-container", `${sel(el)} sticks out of ${sel(clip)} (${Math.round(r.left)}..${Math.round(r.right)} in ${Math.round(clip.getBoundingClientRect().left)}..${Math.round(clip.getBoundingClientRect().right)})`);
+        n++;
+      } else if ((r.right > vw + 1 || r.left < -1) && !scroller(el)) {
+        flagged.add(el);
         add("element-overflow", `${sel(el)} spans ${Math.round(r.left)}..${Math.round(r.right)} of ${vw}`);
         n++;
       }
@@ -201,6 +216,7 @@ export async function auditDom(page: Page, fonts = true): Promise<Raw[]> {
         const a = targets[i];
         const b = targets[j];
         if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+        if (a.el.closest('[aria-roledescription="slide"]') || b.el.closest('[aria-roledescription="slide"]')) continue; // carousel slides sit edge to edge on purpose (they have dots and arrows)
         if (pinned(a.el) !== pinned(b.el)) continue; // a fixed bar over scrolling content is covered by the bar-covers-content check
         const within = (x: DOMRect, y: DOMRect) => x.left >= y.left - 1 && x.right <= y.right + 1 && x.top >= y.top - 1 && x.bottom <= y.bottom + 1;
         if (within(a.r, b.r) || within(b.r, a.r)) continue; // a control on top of a stretched link or button

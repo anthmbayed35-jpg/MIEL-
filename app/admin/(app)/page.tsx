@@ -91,7 +91,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </Card>
       )}
 
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
         <Card className="md:col-span-2 xl:row-span-2">
           <BarChart series={d.series} title="Sales overview" />
         </Card>
@@ -189,13 +189,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <Card>
           <SectionTitle right={<Link href="/admin/orders" className="inline-flex min-h-12 min-w-12 items-center justify-center text-[14px] text-body underline-offset-4 hover:underline">View all</Link>}>Recent orders</SectionTitle>
           {d.recent.length === 0 ? <Empty title="Nothing yet." hint="New orders will appear here." /> : (
-            <ul className="divide-y divide-white/8">
+            <ul className="space-y-2">
               {d.recent.map((o) => (
                 <li key={o.id}>
                   <Link href={`/admin/orders/${o.id}`} className="flex min-h-16 items-center justify-between gap-3 rounded-2xl px-1 py-2 hover:bg-white/5">
                     <span className="min-w-0">
                       <span className="mono !text-body block">#{o.number}</span>
-                      <span className="block truncate text-[16px] font-medium text-fg">{o.customer}</span>
+                      <span className="block truncate text-[16px] font-medium text-fg" title={o.customer}>{o.customer}</span>
                     </span>
                     <span className="hidden sm:block"><StatusBadge status={o.status} /></span>
                     <Money value={o.total} className="text-[20px]" />

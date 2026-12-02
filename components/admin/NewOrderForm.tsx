@@ -15,13 +15,13 @@ export function NewOrderForm({ products, zones, fee }: { products: P[]; zones: Z
   const sub = products.reduce((n, p) => n + (qty[p.id] ?? 0) * p.price, 0);
 
   return (
-    <ActionForm action={createManualOrder} className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+    <ActionForm action={createManualOrder} className="grid grid-cols-1 gap-5 lg:grid-cols-[1.4fr_1fr]">
       <div className="admin-card space-y-5">
         <h2 className="text-[18px] font-semibold text-fg">Items</h2>
         <ul className="space-y-3">
           {products.map((p) => (
             <li key={p.id} className="flex min-h-16 items-center justify-between gap-3 rounded-2xl bg-white/5 px-4 py-2">
-              <div>
+              <div className="min-w-0">
                 <p className="display text-[16px]">{p.name}</p>
                 <p className="text-[13px] text-body">{p.descriptor} · ${p.price}</p>
               </div>

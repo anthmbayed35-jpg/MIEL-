@@ -115,7 +115,7 @@ function FileField({ label, kind, value, accept, onSet, hint, busy, upload }: { 
       <div className="flex flex-wrap items-center gap-2">
         <label className="pill-btn pill-glass relative min-h-12 cursor-pointer">
           {busy === kind ? "Uploading..." : value ? "Replace" : "Upload"}
-          <input type="file" accept={accept} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" disabled={busy !== null} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) upload(kind, f, onSet); }} />
+          <input type="file" accept={accept} className="absolute -inset-px h-[calc(100%+2px)] w-[calc(100%+2px)] cursor-pointer opacity-0" disabled={busy !== null} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) upload(kind, f, onSet); }} />
         </label>
         {value && <button type="button" className="pill-btn pill-glass" onClick={() => onSet(null)}>Remove</button>}
         <span className="min-w-0 truncate text-[13px] text-body">{value ? value.split("/").pop() : hint ?? "None"}</span>
@@ -199,7 +199,7 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
       <input type="hidden" name="payload" value={JSON.stringify({ settings, slides })} />
       {usingDefaults && <p className="rounded-2xl border border-acid/40 bg-acid/5 p-3 text-[14px]">These are the three default slides. Nothing is saved yet: the home page shows them as they are. Edit, then save to make your version live.</p>}
 
-      <div className="grid gap-5 lg:grid-cols-[340px_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_1fr]">
         <Card className="min-w-0">
           <div className="mb-3 flex items-center justify-between">
             <p className="display text-[16px]">Slides ({slides.length}/{MAX_SLIDES})</p>
@@ -243,7 +243,7 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
         {cur ? (
           <Card className="min-w-0">
             <p className="display mb-3 text-[16px]">Edit: {cur.name}</p>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Field label="Internal name (admin only)"><input value={cur.name} maxLength={LIMITS.name} onChange={(e) => patch({ name: e.target.value })} className="a-input" /></Field>
               <Field label={`Headline, up to 2 lines (${cur.headline.replace(/\n/g, "").length} characters, line ${Math.min(lineCount, 2)} of 2)`}>
                 <textarea

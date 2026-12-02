@@ -30,23 +30,23 @@ export default async function SettingsPage() {
     <>
       <PageHeader eyebrow="Store configuration" title="Settings" />
       <SubNav items={SETTINGS_TABS} role={admin.role} />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>
           <SectionTitle>Store details</SectionTitle>
           {lock(
             <ActionForm action={saveStore} className="space-y-4">
               <input type="hidden" name="version" value={versionIn(rows as never, "store")} />
               <Field label="Store name"><input name="name" defaultValue={store.name} className="a-input" /></Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Contact email"><input name="email" type="email" defaultValue={store.email} className="a-input" /></Field>
                 <Field label="Contact phone"><input name="phone" defaultValue={store.phone} className="a-input" /></Field>
               </div>
               <Field label="WhatsApp number for orders" hint="Digits with country code, no +. Customers' order messages go here."><input name="whatsapp" defaultValue={store.whatsapp} inputMode="numeric" className="a-input" /></Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Instagram handle"><input name="instagram_handle" defaultValue={store.instagram_handle} className="a-input" /></Field>
                 <Field label="Instagram URL"><input name="instagram_url" defaultValue={store.instagram_url} className="a-input" /></Field>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Currency"><input value="USD ($)" readOnly className="a-input opacity-70" /></Field>
                 <Field label="Store timezone"><input value={store.timezone} readOnly className="a-input opacity-70" /></Field>
               </div>
@@ -101,7 +101,7 @@ export default async function SettingsPage() {
           <SectionTitle>Policy pages</SectionTitle>
           <p className="mb-4 text-[14px] text-body">Plain text (blank lines make paragraphs). Published at <span className="mono">/policies/shipping</span>, <span className="mono">/returns</span>, <span className="mono">/privacy</span>, <span className="mono">/terms</span> once they have text.</p>
           {lock(
-            <ActionForm action={savePolicies} className="grid gap-4 md:grid-cols-2">
+            <ActionForm action={savePolicies} className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <input type="hidden" name="version" value={versionIn(rows as never, "policies")} />
               <Field label="Shipping policy"><textarea name="shipping" rows={5} defaultValue={pol.shipping} className="a-input" /></Field>
               <Field label="Returns & refunds"><textarea name="returns" rows={5} defaultValue={pol.returns} className="a-input" /></Field>
