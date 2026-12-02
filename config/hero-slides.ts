@@ -47,6 +47,8 @@ export type Slide = {
   second: string | null;
   secondKind: "cutout" | "photo";
   position: Position;
+  /** Where the background keeps its focus when it is cropped (percent from the left and from the top), on every screen size. */
+  focal: { x: number; y: number };
   /** Degrees, -15 to 15. */
   tilt: number;
   text: string;
@@ -66,7 +68,7 @@ export const newSlideId = () => `s${Math.random().toString(36).slice(2, 8)}${Dat
 export const blankSlide = (over: Partial<Slide> = {}): Slide => ({
   id: newSlideId(), name: "New slide", enabled: false, bg: null, bgPhone: null, video: null, poster: null, overlay: "dark", opacity: 60,
   headline: "", headlineColor: "off-white", product: null, productKind: "cutout", productAlt: "", second: null, secondKind: "cutout",
-  position: "center", tilt: -8, text: "", buttonLabel: "", buttonHref: "/#shop", pill: "", ...over,
+  position: "center", focal: { x: 50, y: 50 }, tilt: -8, text: "", buttonLabel: "", buttonHref: "/#shop", pill: "", ...over,
 });
 
 const DEFAULT_ORDER: { slug: string; overlay: OverlayKey; name: string; short: string }[] = [
@@ -146,6 +148,7 @@ export function sanitizeRecord(raw: unknown): SlideshowRecord {
       product: src(x.product), productKind: x.productKind === "photo" ? "photo" : "cutout", productAlt: str(x.productAlt, 140),
       second: src(x.second), secondKind: x.secondKind === "photo" ? "photo" : "cutout",
       position: (POSITIONS as readonly unknown[]).includes(x.position) ? (x.position as Position) : "center",
+      focal: { x: clamp((x.focal as { x?: unknown } | undefined)?.x, 0, 100, 50), y: clamp((x.focal as { y?: unknown } | undefined)?.y, 0, 100, 50) },
       tilt: clamp(x.tilt, -15, 15, -8),
       text: str(x.text, LIMITS.text),
       buttonLabel: str(x.buttonLabel, LIMITS.button),

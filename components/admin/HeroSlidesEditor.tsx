@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ActionForm, SubmitButton, type ActionState } from "./ActionForm";
+import { SlideLayout } from "../hero/SlideLayout";
+import type { Pic, SlidePics } from "../hero/pics";
 import { Card, Field } from "./ui";
 import {
   blankSlide, HEADLINE_COLORS, LIMITS, MAX_SLIDES, newSlideId, OVERLAYS, POSITIONS, validateRecord,
@@ -18,69 +20,123 @@ type Props = {
   usingDefaults: boolean;
 };
 
-/** A plain image URL for the preview (no photo metadata in the browser bundle): uploads and built-in photos at 1080 wide. */
-function imgUrl(src: string | null): string | null {
+/** Pictures in the browser (no photo metadata in the bundle): uploads use their real widths, built-in photos the three standard widths. */
+function clientPic(src: string | null, sizes: string, media?: string): Pic | null {
   if (!src) return null;
-  const up = src.match(/^\/uploads\/([0-9a-f-]{36})@([\d-]+)@/);
+  const up = src.match(/^\/uploads\/([0-9a-f-]{36})@([\d-]+)@(\d+)x(\d+)$/);
   if (up) {
     const w = up[2].split("-").map(Number);
-    return `/uploads/${up[1]}-${w.includes(1080) ? 1080 : w[w.length - 1]}.webp`;
+    const set = (ext: string) => w.map((x) => `/uploads/${up[1]}-${x}.${ext} ${x}w`).join(", ");
+    return { sources: [{ type: "image/avif", srcSet: set("avif"), sizes, media }, { type: "image/webp", srcSet: set("webp"), sizes, media }], src: `/uploads/${up[1]}-${w.includes(1080) ? 1080 : w[w.length - 1]}.webp`, width: Number(up[3]), height: Number(up[4]) };
   }
-  return src.startsWith("/images/") ? `${src}-1080.webp` : src;
+  if (src.startsWith("/images/")) return { sources: [{ type: "image/webp", srcSet: [480, 768, 1080].map((x) => `${src}-${x}.webp ${x}w`).join(", "), sizes, media }], src: `${src}-1080.webp` };
+  return { sources: [], src };
 }
 
-/** The slide drawn with the same CSS classes as the storefront (components/hero/SlideView.tsx), inside an iframe of the exact preview width. */
+function clientPics(s: Slide): SlidePics {
+  const usePoster = !!(s.video && s.poster);
+  const desk = usePoster ? s.poster : s.bg ?? s.bgPhone;
+  const phone = !usePoster && s.bg ? s.bgPhone : null;
+  const d = clientPic(desk, "100vw");
+  const p = clientPic(phone, "100vw", "(max-width: 1023px) and (orientation: portrait)");
+  return { bg: d ? { ...d, sources: [...(p?.sources ?? []), ...d.sources] } : null, product: clientPic(s.product, "(max-width: 639px) 80vw, 560px"), second: clientPic(s.second, "40vw") };
+}
+
+/** The REAL slide component (components/hero/SlideLayout.tsx) inside the real slideshow markup and CSS, in an iframe of the device width. */
 function PreviewSlide({ s }: { s: Slide }) {
-  const ov = OVERLAYS[s.overlay];
-  const lines = s.headline.split("\n").filter(Boolean);
-  const color = s.headlineColor === "acid" ? "#DAFC69" : s.headlineColor === "flavour" ? ov.tint : "#F2EFE8";
-  const pos = s.position;
-  const side = pos === "left" ? "md:left-[10%] left-[6%]" : pos === "right" ? "md:right-[10%] right-[6%]" : "left-1/2 -translate-x-1/2";
-  const textSide = pos === "left" ? "md:right-[5%] md:items-end md:text-right" : "md:left-[5%] md:items-start md:text-left";
-  const bg = imgUrl(s.video && s.poster ? s.poster : s.bg ?? s.bgPhone);
-  const phone = imgUrl(s.video && s.poster ? null : s.bg ? s.bgPhone : null);
-  const ratio = (k: "cutout" | "photo") => (k === "photo" ? 4 / 5 : 4 / 5);
   return (
-    <section className="hs" style={{ height: "var(--pv-h)" }}>
-      <div className="absolute inset-0 overflow-hidden text-fg" style={{ background: `radial-gradient(120% 90% at 50% 15%, color-mix(in srgb, ${ov.color} 55%, #23201C) 0%, #23201C 78%)` }}>
-        {bg && (
-          <picture>
-            {phone && <source media="(max-width: 767px)" srcSet={phone} />}
-            { }
-            <img src={bg} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          </picture>
-        )}
-        <div className="absolute inset-0" style={{ background: `color-mix(in srgb, ${ov.color} ${s.opacity}%, transparent)` }} />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#14120f]/90 via-[#14120f]/10 to-[#14120f]/45" />
-        <div className="absolute inset-x-0 top-[78px] z-10 flex flex-col items-center px-4 text-center md:top-[88px]">
-          {s.pill && <p className="mono mb-3 inline-flex min-h-10 items-center rounded-full border border-acid/60 bg-bg/50 px-3 !text-[13px]">{s.pill}</p>}
-          <p className="display hs-head" style={{ color }}>
-            {lines.map((l, k) => (
-              <span key={k} className={`hs-line block hs-l${k}`} style={{ ["--n" as string]: l.length }}>{l}</span>
-            ))}
-          </p>
-        </div>
-        {s.product && (
-          <div className={`hs-product absolute z-20 ${side}`} style={{ aspectRatio: ratio(s.productKind) }}>
-            <div className={`${s.productKind === "photo" ? "tilt" : "hs-cutout"} h-full w-full`} style={{ ["--tilt" as string]: `${s.tilt}deg` }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imgUrl(s.product)!} alt="" className={`h-full w-full ${s.productKind === "photo" ? "object-cover" : "object-contain"}`} />
-            </div>
-            {s.second && (
-              <div className={`${s.secondKind === "photo" ? "tilt" : "hs-cutout"} absolute -bottom-[3%] -left-[24%] z-[25] w-[46%]`} style={{ ["--tilt" as string]: `${Math.round(s.tilt * -1.5) || 10}deg`, aspectRatio: 4 / 5 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={imgUrl(s.second)!} alt="" className={`h-full w-full ${s.secondKind === "photo" ? "object-cover" : "object-contain"}`} />
-              </div>
-            )}
-          </div>
-        )}
-        <div className={`absolute inset-x-5 bottom-[56px] z-30 flex flex-col items-center gap-3 text-center md:inset-x-auto md:bottom-[72px] md:max-w-[380px] ${textSide}`}>
-          {s.text && <p className="max-w-[34ch] text-[16px] leading-[1.4] text-[#E7E4DC] md:text-[18px]">{s.text}</p>}
-          {s.buttonLabel && <span className="btn">{s.buttonLabel}</span>}
+    <section className="hs" data-mode="fade" style={{ ["--a" as string]: 0 }}>
+      <div className="hs-stage">
+        <div className="hs-slide" data-active="" data-near="">
+          <SlideLayout slide={s} pics={clientPics(s)} index={1} heading="p" eager />
         </div>
       </div>
     </section>
   );
+}
+
+/** Click or drag on the picture to choose what a crop keeps; the arrow keys and the sliders do the same. */
+function FocalPicker({ src, value, onChange }: { src: string; value: { x: number; y: number }; onChange: (v: { x: number; y: number }) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const set = (e: React.PointerEvent) => {
+    const r = box.current?.getBoundingClientRect();
+    if (!r) return;
+    onChange({ x: Math.round(Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100))), y: Math.round(Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100))) });
+  };
+  const nudge = (e: React.KeyboardEvent) => {
+    const d = e.shiftKey ? 10 : 2;
+    const k: Record<string, [number, number]> = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] };
+    if (!k[e.key]) return;
+    e.preventDefault();
+    onChange({ x: Math.min(100, Math.max(0, value.x + k[e.key][0])), y: Math.min(100, Math.max(0, value.y + k[e.key][1])) });
+  };
+  return (
+    <div className="space-y-2">
+      <p className="a-label">Focal point of the background (what a crop keeps on phones and desktops): {value.x}% from the left, {value.y}% from the top</p>
+      <div
+        ref={box}
+        role="group"
+        aria-label="Focal point picker"
+        className="relative w-full max-w-[420px] cursor-crosshair touch-none overflow-hidden rounded-2xl border border-white/15"
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); set(e); }}
+        onPointerMove={(e) => { if (e.buttons) set(e); }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" className="block h-auto w-full select-none" draggable={false} />
+        <button
+          type="button"
+          aria-label={`Focal point, ${value.x} percent across, ${value.y} percent down. Use the arrow keys.`}
+          onKeyDown={nudge}
+          className="absolute h-12 w-12 -translate-x-1/2 -translate-y-1/2"
+          style={{ left: `${value.x}%`, top: `${value.y}%` }}
+        >
+          <span className="absolute left-1/2 top-1/2 block h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-black bg-acid shadow-[0_0_0_2px_#fff]" />
+        </button>
+      </div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <label className="block"><span className="a-label">Across: {value.x}%</span><input type="range" min={0} max={100} value={value.x} onChange={(e) => onChange({ ...value, x: Number(e.target.value) })} className="h-12 w-full accent-[#DAFC69]" /></label>
+        <label className="block"><span className="a-label">Down: {value.y}%</span><input type="range" min={0} max={100} value={value.y} onChange={(e) => onChange({ ...value, y: Number(e.target.value) })} className="h-12 w-full accent-[#DAFC69]" /></label>
+      </div>
+    </div>
+  );
+}
+
+/** What is wrong with a picture before it is uploaded: size, shape and (for cut-outs) transparency. A warning never blocks the upload. */
+async function checkImage(kind: "bg" | "phone" | "cutout" | "second" | "poster", file: File): Promise<string[]> {
+  const out: string[] = [];
+  let bmp: ImageBitmap;
+  try {
+    bmp = await createImageBitmap(file);
+  } catch {
+    return out;
+  }
+  const { width: w, height: h } = bmp;
+  const ratio = w / h;
+  if (kind === "phone") {
+    if (Math.abs(ratio - 0.8) > 0.06) out.push(`This is ${w}x${h} (${ratio.toFixed(2)}). A phone background should be 4:5 (1080x1350); it will be cropped to 4:5 around the focal point.`);
+    if (w < 1080 || h < 1350) out.push(`Smaller than the recommended 1080x1350: it can look soft on high-resolution phones.`);
+  } else if (kind === "bg" || kind === "poster") {
+    if (ratio < 1.3) out.push(`This is ${w}x${h}, a tall picture. A desktop background should be wide (16:9, 1920x1080); on a desktop it will be cropped around the focal point.`);
+    if (w < 1600) out.push(`Only ${w}px wide: below 1600px a desktop background looks soft. Recommended 1920x1080.`);
+  } else {
+    if (!/image\/(png|webp)/.test(file.type)) out.push("Use a PNG or WebP with a transparent background; a JPG cannot be transparent, so the pouch would sit in a box.");
+    else {
+      const c = document.createElement("canvas");
+      c.width = Math.min(w, 200);
+      c.height = Math.min(h, 200);
+      const g = c.getContext("2d");
+      if (g) {
+        g.drawImage(bmp, 0, 0, c.width, c.height);
+        const px = (x: number, y: number) => g.getImageData(x, y, 1, 1).data[3];
+        const corners = [px(0, 0), px(c.width - 1, 0), px(0, c.height - 1), px(c.width - 1, c.height - 1)];
+        if (corners.every((a) => a > 250)) out.push("This picture has no transparent background (all four corners are solid). Use a cut-out so the pouch floats; otherwise it is shown as a rectangle.");
+      }
+    }
+    if (w < 800) out.push(`Only ${w}px wide: a pouch under 800px wide looks soft on big phones. Recommended about 1200x1500 (4:5).`);
+    if (Math.abs(ratio - 0.8) > 0.25) out.push(`The shape is ${w}x${h}. Pouch cut-outs work best at about 4:5.`);
+  }
+  bmp.close();
+  return out;
 }
 
 /** A real iframe of the chosen width, so the storefront's viewport-based CSS behaves exactly as on that device. Styles are copied from this page. */
@@ -109,7 +165,7 @@ function Frame({ width, height, scale, children, label }: { width: number; heigh
 }
 
 type UpKind = "bg" | "phone" | "cutout" | "second" | "poster" | "video";
-function FileField({ label, kind, value, accept, onSet, hint, busy, upload }: { label: string; kind: UpKind; value: string | null; accept: string; onSet: (v: string | null) => void; hint?: string; busy: string | null; upload: (k: UpKind, f: File, apply: (s: string) => void) => void }) {
+function FileField({ label, kind, value, accept, onSet, hint, busy, upload, notes }: { notes?: string[]; label: string; kind: UpKind; value: string | null; accept: string; onSet: (v: string | null) => void; hint?: string; busy: string | null; upload: (k: UpKind, f: File, apply: (s: string) => void) => void }) {
   return (
     <Field label={label}>
       <div className="flex flex-wrap items-center gap-2">
@@ -120,6 +176,11 @@ function FileField({ label, kind, value, accept, onSet, hint, busy, upload }: { 
         {value && <button type="button" className="pill-btn pill-glass" onClick={() => onSet(null)}>Remove</button>}
         <span className="min-w-0 truncate text-[13px] text-body">{value ? value.split("/").pop() : hint ?? "None"}</span>
       </div>
+      {notes && notes.length > 0 && (
+        <ul className="mt-2 space-y-1 rounded-xl border border-amber-300/40 bg-amber-300/5 p-2 text-[14px] text-amber-100" aria-label="Picture warnings">
+          {notes.map((n) => <li key={n}>{n}</li>)}
+        </ul>
+      )}
     </Field>
   );
 }
@@ -130,6 +191,7 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
   const [sel, setSel] = useState(initial.slides[0]?.id ?? "");
   const [busy, setBusy] = useState<string | null>(null);
   const [upErr, setUpErr] = useState("");
+  const [notes, setNotes] = useState<Record<string, string[]>>({});
   const [drag, setDrag] = useState<number | null>(null);
   const pvRef = useRef<HTMLDivElement>(null);
   const [pvW, setPvW] = useState(700);
@@ -176,7 +238,12 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
   async function upload(kind: UpKind, file: File, apply: (src: string) => void) {
     setBusy(kind);
     setUpErr("");
+    if (kind !== "video") setNotes((n) => ({ ...n, [kind]: [] }));
     try {
+      if (kind !== "video") {
+        const w = await checkImage(kind, file);
+        setNotes((n) => ({ ...n, [kind]: w }));
+      }
       const fd = new FormData();
       fd.set("kind", kind);
       fd.set("file", file);
@@ -283,13 +350,18 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
             </div>
 
             <div className="mt-5 grid gap-4 md:grid-cols-2">
-              <FileField busy={busy} upload={upload} label="Background image (desktop, 1920 px)" kind="bg" value={cur.bg} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ bg: v })} />
-              <FileField busy={busy} upload={upload} label="Background image for phones (optional, 4:5)" kind="phone" value={cur.bgPhone} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ bgPhone: v })} />
+              <FileField busy={busy} upload={upload} notes={notes.bg} label="Background image, desktop (recommended 1920x1080, wide)" kind="bg" value={cur.bg} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ bg: v })} />
+              <FileField busy={busy} upload={upload} notes={notes.phone} label="Background image, phones (optional; 4:5, recommended 1080x1350)" kind="phone" value={cur.bgPhone} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ bgPhone: v })} />
               <FileField busy={busy} upload={upload} label="Background video (optional, MP4 or WebM, 12 MB max)" kind="video" value={cur.video} accept="video/mp4,video/webm" onSet={(v) => patch({ video: v })} />
-              <FileField busy={busy} upload={upload} label="Video poster (shown before it plays)" kind="poster" value={cur.poster} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ poster: v })} />
-              <FileField busy={busy} upload={upload} label="Product image (PNG or WebP cut-out)" kind="cutout" value={cur.product} accept="image/png,image/webp,image/jpeg" onSet={(v) => patch({ product: v, productKind: "cutout" })} hint="Upload a transparent cut-out" />
-              <FileField busy={busy} upload={upload} label="Second image (optional, a sachet)" kind="second" value={cur.second} accept="image/png,image/webp,image/jpeg" onSet={(v) => patch({ second: v, secondKind: "cutout" })} />
+              <FileField busy={busy} upload={upload} notes={notes.poster} label="Video poster (shown before it plays; 1920x1080)" kind="poster" value={cur.poster} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ poster: v })} />
+              <FileField busy={busy} upload={upload} notes={notes.cutout} label="Product image (transparent PNG or WebP cut-out, about 1200x1500)" kind="cutout" value={cur.product} accept="image/png,image/webp,image/jpeg" onSet={(v) => patch({ product: v, productKind: "cutout" })} hint="Upload a transparent cut-out" />
+              <FileField busy={busy} upload={upload} notes={notes.second} label="Second image (optional sachet, transparent PNG or WebP)" kind="second" value={cur.second} accept="image/png,image/webp,image/jpeg" onSet={(v) => patch({ second: v, secondKind: "cutout" })} />
             </div>
+            {(cur.bg || cur.bgPhone) && (
+              <div className="mt-5">
+                <FocalPicker src={clientPic(cur.bg ?? cur.bgPhone, "420px")!.src} value={cur.focal} onChange={(v) => patch({ focal: v })} />
+              </div>
+            )}
             {upErr && <p role="alert" className="mt-3 text-[14px] text-red-300">{upErr}</p>}
           </Card>
         ) : (
@@ -307,7 +379,7 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
             </div>
             <div>
               <p className="mono mb-2">Phone 390</p>
-              <Frame width={390} height={658} scale={Math.min(0.6, pvW / 390)} label="Phone preview"><PreviewSlide s={cur} /></Frame>
+              <Frame width={390} height={844} scale={Math.min(0.5, pvW / 390)} label="Phone preview"><PreviewSlide s={cur} /></Frame>
             </div>
           </div>
         </Card>

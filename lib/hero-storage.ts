@@ -12,7 +12,7 @@ import { deleteUpload, ImageError, MAX_BYTES, MAX_SIDE, parseUpload } from "./st
  */
 export type HeroKind = "bg" | "phone" | "cutout";
 export const HERO_SPEC: Record<HeroKind, { widths: number[]; crop?: [number, number]; max: number; budget: number; minSide: number }> = {
-  bg: { widths: [768, 1080, 1600, 1920], max: 1920, budget: 300_000, minSide: 600 },
+  bg: { widths: [480, 768, 1080, 1440, 1920], max: 1920, budget: 300_000, minSide: 600 },
   phone: { widths: [480, 768, 1080], crop: [1080, 1350], max: 1080, budget: 250_000, minSide: 600 },
   cutout: { widths: [480, 768, 1080], max: 1080, budget: 300_000, minSide: 480 },
 };
@@ -41,7 +41,7 @@ export async function saveHeroImage(file: File, kind: HeroKind): Promise<string>
   if (Math.min(w0, h0) < spec.minSide) throw new ImageError(`The image is too small. Use at least ${spec.minSide}px on the short side.`);
   if (Math.max(w0, h0) > MAX_SIDE) throw new ImageError(`The image is too large. Use at most ${MAX_SIDE}px on the long side.`);
 
-  const widths = spec.widths.filter((w) => w <= w0); // only the widths the uploads route serves (480/768/1080/1600/1920), never upscaled
+  const widths = spec.widths.filter((w) => w <= w0); // only the widths the uploads route serves (480/768/1080/1440/1600/1920), never upscaled
   const top = widths[widths.length - 1];
   const outH = spec.crop ? Math.round((top * spec.crop[1]) / spec.crop[0]) : Math.round((top * h0) / w0);
   const make = (w: number) => {

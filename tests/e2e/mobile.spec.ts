@@ -169,6 +169,11 @@ for (const vp of SIZES) {
 
     for (const url of adminPages()) await visit(page, vp.name, url);
     await visit(page, vp.name, "/admin/storefront/hero", "hero editor");
+    if (vp.width >= 1024) {
+      // the desktop menu keeps every label on one line (a word-wrap rule once broke "Dashboard" into two lines)
+      const wrapped = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('nav[aria-label="Admin"] a')].filter((a) => a.getBoundingClientRect().height > 50).map((a) => a.textContent));
+      if (wrapped.length) findings.push({ page: "/admin/storefront/hero", viewport: vp.name, state: "top menu", kind: "menu-wraps", detail: wrapped.join(", ") });
+    }
 
     // menus and overlays that only exist on some widths
     await page.goto("/admin");

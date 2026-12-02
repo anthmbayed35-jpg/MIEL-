@@ -139,7 +139,7 @@ export function NotificationBell() {
 
   return (
     <div ref={box} className="sm:relative">
-      <button onClick={toggle} aria-label={`Notifications${unread ? `, ${unread} new` : ""}`} aria-expanded={open} className="icon-btn !border-white/20 bg-black/25">
+      <button onClick={toggle} aria-label={`Notifications${unread ? `, ${unread > 9 ? "9+" : unread} new` : ""}`} aria-expanded={open} className="icon-btn !border-white/20 bg-black/25">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7Zm4 10a2 2 0 0 0 4 0" />
         </svg>
@@ -147,7 +147,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="glass-strong !bg-[#1c1a17]/95 absolute inset-x-0 top-[calc(100%+8px)] z-50 max-h-[calc(100svh-200px)] overflow-y-auto rounded-[24px] p-3 sm:inset-x-auto sm:right-0 sm:top-14 sm:w-[360px]">
+        <div className="glass-strong !bg-[#1c1a17]/95 absolute inset-x-0 top-[calc(100%+8px)] z-50 max-h-[calc(100svh-230px)] overflow-y-auto rounded-[24px] p-3 sm:inset-x-auto sm:right-0 sm:top-14 sm:w-[360px]">
           <div className="flex items-center justify-between px-2 pb-2">
             <p className="display text-[16px]">Alerts</p>
             <button onClick={toggleMute} className="mono !text-body min-h-12 px-3" aria-pressed={muted}>

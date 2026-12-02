@@ -44,6 +44,12 @@ describe("validation and sanitising", () => {
     expect(validHref("javascript:alert(1)")).toBe(false);
     expect(validHref("//evil.com")).toBe(false);
   });
+  it("the focal point defaults to the centre and is clamped to 0 to 100", () => {
+    expect(blankSlide().focal).toEqual({ x: 50, y: 50 });
+    const r = sanitizeRecord({ slides: [{ ...blankSlide(), focal: { x: 140, y: -20 } }, { ...blankSlide(), focal: "junk" }] });
+    expect(r.slides[0].focal).toEqual({ x: 100, y: 0 });
+    expect(r.slides[1].focal).toEqual({ x: 50, y: 50 });
+  });
   it("sanitize clamps numbers, trims headline to two lines and drops unknown media paths", () => {
     const r = sanitizeRecord({ settings: { seconds: 99, autoplay: false }, slides: [{ ...blankSlide(), headline: "A\nB\nC", tilt: 90, opacity: -4, bg: "https://evil/x.png", product: "/uploads/hero-1.mp4" }] });
     expect(r.settings.seconds).toBe(12);

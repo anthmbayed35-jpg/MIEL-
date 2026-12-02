@@ -43,3 +43,6 @@ data-src
 
 # raw media drop folder (the processed files live in public/media)
 media-incoming/
+
+# temporary files of a task (scripts, logs, screenshots); emptied when the task is done
+.scratch/

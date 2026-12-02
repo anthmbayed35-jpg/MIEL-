@@ -17,8 +17,8 @@ function preloadFirst(s: Slide) {
   };
   if (s.bg || s.bgPhone) {
     if (s.bg && s.bgPhone) {
-      one(s.bgPhone, "100vw", "(max-width: 767px)");
-      one(s.bg, "100vw", "(min-width: 768px)");
+      one(s.bgPhone, "100vw", "(max-width: 1023px) and (orientation: portrait)");
+      one(s.bg, "100vw", "(min-width: 1024px), (orientation: landscape)");
     } else one((s.bg ?? s.bgPhone)!, "100vw");
   } else if (s.product) one(s.product, "(min-width: 768px) 560px, 66vw");
 }

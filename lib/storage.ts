@@ -16,7 +16,7 @@ export const UPLOAD_WIDTHS = [480, 768, 1080, 1600] as const;
 export const MAX_BYTES = 8 * 1024 * 1024;
 export const MIN_SIDE = 600;
 export const MAX_SIDE = 8000;
-export const FILE_RE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})-(480|768|1080|1600|1920)\.(avif|webp)$/;
+export const FILE_RE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})-(480|768|1080|1440|1600|1920)\.(avif|webp)$/;
 /** Hero slideshow background videos: hero-<uuid>.mp4|webm (lib/hero-storage.ts). */
 export const VIDEO_RE = /^hero-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp4|webm)$/;
 
@@ -67,5 +67,5 @@ export function parseUpload(src: string): { id: string; widths: number[]; width:
 export function deleteUpload(src: string) {
   const u = parseUpload(src);
   if (!u) return;
-  for (const w of [...UPLOAD_WIDTHS, 1920]) for (const ext of ["avif", "webp"]) fs.rmSync(path.join(/* turbopackIgnore: true */ uploadsDir(), `${u.id}-${w}.${ext}`), { force: true });
+  for (const w of [...UPLOAD_WIDTHS, 1440, 1920]) for (const ext of ["avif", "webp"]) fs.rmSync(path.join(/* turbopackIgnore: true */ uploadsDir(), `${u.id}-${w}.${ext}`), { force: true });
 }

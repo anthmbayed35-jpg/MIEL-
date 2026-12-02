@@ -425,9 +425,10 @@ html.grain body::after {
 @media (min-width: 768px) { .badge-round { width: 104px; height: 104px; } }
 
 /* ---------- HERO SLIDESHOW (components/hero) ---------- */
-/* Height: phones about 78% of the screen (the lineup peeks under it), larger screens the screen minus the strip, 620 to 900px. */
-.hs { position: relative; isolation: isolate; overflow: hidden; height: clamp(540px, 78svh, 760px); background: #23201c; touch-action: pan-y; }
-@media (min-width: 768px) { .hs { height: clamp(620px, calc(100svh - var(--strip-h, 40px)), 900px); } }
+/* Height: desktop = the screen minus the strip (620 to 900px). 640 to 767px: about 78% of the screen. Phones below 640px: about 78% (520 to 760px) but never shorter
+   than their content (top bar, headline, a pouch about 72% of the width wide, text, button, dots), so the pouch is never squeezed; on a short screen (640px high) the pouch gives way to 57% so the button still fits. Landscape phones: the screen. */
+.hs { position: relative; isolation: isolate; overflow: hidden; background: #23201c; touch-action: pan-y; --hs-top: 84px; --hs-head: 104px; --hs-foot: 189px; --hs-h: clamp(540px, 78svh, 760px); height: var(--hs-h); }
+@media (min-width: 768px) { .hs { --hs-h: clamp(620px, calc(100svh - var(--strip-h, 40px)), 900px); } }
 .hs-stage, .hs-slide { position: absolute; inset: 0; }
 .hs-slide:not([data-near]) { display: none; }
 .hs[data-mode="fade"] .hs-slide { opacity: 0; visibility: hidden; transition: opacity 600ms ease, visibility 0s linear 600ms; }
@@ -435,17 +436,88 @@ html.grain body::after {
 .hs[data-mode="slide"] .hs-slide { visibility: hidden; transform: translate3d(calc((var(--i) - var(--a)) * 100%), 0, 0); transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 600ms; }
 .hs[data-mode="slide"] .hs-slide[data-active] { visibility: visible; transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) { .hs-slide { transition: none !important; } }
+
+/* One slide (components/hero/SlideLayout.tsx, also used by the admin previews): background, colour tint, scrim, then the layout. */
+.hs-root { position: absolute; inset: 0; overflow: hidden; color: var(--color-fg); }
+.hs-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hs-tint { position: absolute; inset: 0; }
+.hs-scrim { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(20, 18, 15, 0.6) 0%, rgba(20, 18, 15, 0) 38%, rgba(20, 18, 15, 0) 50%, rgba(20, 18, 15, 0.92) 100%); }
+.hs-layout { display: contents; }
+.hs-headwrap { position: absolute; left: 0; right: 0; z-index: 10; top: calc(var(--header-h, 56px) + 22px); display: flex; flex-direction: column; align-items: center; padding: 0 16px; text-align: center; }
+@media (min-width: 768px) { .hs-headwrap { top: calc(var(--header-h, 56px) + 32px); } }
+.hs-pill { margin-bottom: 12px; display: inline-flex; min-height: 40px; align-items: center; border-radius: 999px; border: 1px solid rgba(218, 252, 105, 0.6); background: rgba(35, 32, 28, 0.5); padding: 0 12px; font-size: 13px !important; letter-spacing: 0.03em !important; }
 /* Giant two-line headline: each line is sized to fit the width (about 1.02em per letter), never below 30px, never above its own cap; a long line wraps instead of overflowing. */
 .hs-head { line-height: 1; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35); text-wrap: balance; }
 .hs-line { --w: calc(100vw - 32px); font-size: max(30px, min(var(--cap), calc(var(--w) / (var(--n) * 1.02)))); line-height: 1.02; }
 .hs-l0 { --cap: 150px; }
 .hs-l1 { --cap: 96px; }
 @media (min-width: 768px) { .hs-line { --w: min(100vw - 220px, 1200px); } .hs-l0 { --cap: 200px; } .hs-l1 { --cap: 100px; } }
-/* The product box: sized from the hero height so it always overlaps the headline and clears the text block. */
-.hs-product { bottom: 190px; height: calc(100% - 430px); min-height: 190px; max-width: 66vw; }
-@media (min-width: 768px) { .hs-product { bottom: 60px; height: calc(100% - 430px); max-width: 44vw; } }
+/* The product: a box sized from the hero height so it overlaps the headline and clears the text block (desktop and 640 to 767px). */
+.hs-product { position: absolute; z-index: 20; bottom: 190px; height: calc(100% - 430px); min-height: 190px; max-width: 66vw; aspect-ratio: var(--r); }
+@media (min-width: 768px) { .hs-product { bottom: 60px; max-width: 44vw; } }
+.hs-pos-center { left: 50%; transform: translateX(-50%); }
+.hs-pos-left { left: 6%; }
+.hs-pos-right { right: 6%; }
+@media (min-width: 768px) { .hs-pos-left { left: 10%; } .hs-pos-right { right: 10%; } }
+.hs-pouch { position: relative; width: 100%; height: 100%; }
+.hs-main { position: absolute; inset: 0; }
+.hs-pic { display: block; width: 100%; height: 100%; }
+.hs-fit-cover { object-fit: cover; }
+.hs-fit-contain { object-fit: contain; }
 .hs-cutout { transform: rotate(var(--tilt, -8deg)); filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.5)); }
-.hs-product > .tilt, .hs-product > .hs-cutout { max-height: 100%; }
+.hs-second { position: absolute; z-index: 25; bottom: -3%; left: -24%; width: 46%; aspect-ratio: var(--r2); }
+.hs-bottom { position: absolute; z-index: 30; left: 20px; right: 20px; bottom: 56px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.hs-bottom p { max-width: 34ch; font-size: 16px; line-height: 1.4; color: #e7e4dc; }
+@media (min-width: 768px) {
+  .hs-bottom { left: 5%; right: auto; bottom: 72px; max-width: 380px; align-items: flex-start; text-align: left; }
+  .hs-bottom p { font-size: 18px; }
+  .hs-bottom.hs-text-right { left: auto; right: 5%; align-items: flex-end; text-align: right; }
+}
+.hs-arrow { position: absolute; z-index: 30; top: 44%; display: inline-flex; width: 48px; height: 48px; align-items: center; justify-content: center; color: var(--color-fg); }
+.hs-arrow > span { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(20, 18, 15, 0.55); transition: border-color 150ms, color 150ms; }
+.hs-arrow:hover > span, .hs-arrow:focus-visible > span { border-color: #dafc69; color: #dafc69; }
+.hs-arrow-l { left: 10px; }
+.hs-arrow-r { right: 10px; }
+@media (min-width: 768px) { .hs-arrow-l { left: 24px; } .hs-arrow-r { right: 24px; } }
+.hs-btn { background: rgba(20, 18, 15, 0.55); transition: border-color 150ms, color 150ms; }
+
+/* PHONES AND PORTRAIT TABLETS (below 1024px wide, taller than 500px): art-directed, not a scaled desktop. Top to bottom: top bar, headline (never behind the pouch), the pouch large and
+   centred in its own box (object-fit contain, never cropped, 72 to 80% of the width), then the text, the full-width button and the dots. */
+@media (max-width: 1023px) and (orientation: portrait) and (min-height: 501px) {
+  .hs { --hs-h: max(clamp(520px, 78svh, 760px), calc(var(--hs-top) + var(--hs-head) + var(--hs-foot) + min(90vw, max(72vw, calc(100svh - var(--strip-h, 40px) - var(--hs-top) - var(--hs-head) - var(--hs-foot) - 4px))))); }
+  .hs-layout { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; padding: var(--hs-top) 16px calc(52px + env(safe-area-inset-bottom, 0px)); }
+  .hs-main { transform: rotate(calc(var(--tilt, -8deg) * 0.5)); }
+  .hs-headwrap { position: static; min-height: var(--hs-head); padding: 0; flex: none; }
+  .hs-l0 { font-size: max(30px, min(clamp(44px, 9vw, 84px), calc(var(--w) / (var(--n) * 1.02)))); }
+  .hs-l1 { font-size: max(22px, min(clamp(30px, 5vw, 48px), calc(var(--w) / (var(--n) * 1.02)))); }
+  .hs-line { --w: calc(100vw - 32px); }
+  .hs-bottom { position: static; flex: none; width: 100%; padding: 0; }
+  .hs-arrow { top: calc(var(--hs-top) + var(--hs-head) + 8px + (var(--hs-h) - var(--hs-top) - var(--hs-head) - var(--hs-foot) - 8px) / 2 - 24px); }
+  .hs-arrow-l { left: 0; }
+  .hs-arrow-r { right: 0; }
+}
+/* LANDSCAPE phones (500px high or less): two columns, text on the left, the pouch on the right, the slide is the screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hs { --hs-h: max(360px, calc(100svh - var(--strip-h, 40px))); }
+  .hs-layout { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; column-gap: 24px; padding: 76px 64px calc(52px + env(safe-area-inset-bottom, 0px)); }
+  .hs-headwrap { position: static; align-self: center; align-items: flex-start; padding: 0; text-align: left; }
+  .hs-l0 { font-size: max(28px, min(52px, calc(46vw / (var(--n) * 1.02)))); }
+  .hs-l1 { font-size: max(20px, min(28px, calc(46vw / (var(--n) * 1.02)))); }
+  .hs-bottom { position: static; align-items: flex-start; text-align: left; max-width: none; padding: 0; }
+  .hs-bottom p { font-size: 16px; }
+  .hs-arrow { top: 50%; }
+  .hs-arrow-l { left: 4px; }
+  .hs-arrow-r { right: 4px; }
+}
+/* Shared by phones and landscape phones: the product box is a flex or grid cell; the pouch inside is as tall as the cell allows (container units), never wider than its share. */
+@media (max-width: 1023px) and (orientation: portrait) and (min-height: 501px), (max-height: 500px) and (orientation: landscape) {
+  .hs-product { position: static; transform: none; left: auto; right: auto; bottom: auto; flex: 1 1 0; min-height: 0; height: auto; max-width: none; width: 100%; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; container-type: size; }
+  .hs-pouch { width: auto; height: min(100cqh, calc(var(--hs-pw, 80vw) / var(--r))); aspect-ratio: var(--r); }
+}
+@media (max-width: 1023px) and (orientation: portrait) and (min-height: 501px) { .hs-pouch { --hs-pw: min(80vw, 460px); } }
+@media (max-height: 500px) and (orientation: landscape) { .hs-product { grid-column: 2; grid-row: 1 / span 2; } .hs-pouch { --hs-pw: 40vw; } }
+/* the sachet overlaps a corner of the pouch but stays on the screen */
+@media (max-width: 1023px) and (orientation: portrait) and (min-height: 501px), (max-height: 500px) and (orientation: landscape) { .hs-second { left: -14%; width: 42%; } }
 .hs-btn { background: rgba(20, 18, 15, 0.55); transition: border-color 150ms, color 150ms; }
 .hs-fill { display: block; height: 100%; width: 100%; background: #dafc69; transform-origin: left; }
 .hs-fill[data-run] { animation-name: hs-run; animation-timing-function: linear; animation-fill-mode: forwards; }
@@ -475,7 +547,7 @@ footer li + li { margin-top: 8px; }
 /* Admin layout safety: a grid with no column template gets one shrinkable column (otherwise its widest child stretches it past the screen), fields may shrink inside flex rows, long words and addresses wrap. */
 .admin-root .grid:not([class*="grid-cols"]):not([class*="grid-template"]) { grid-template-columns: minmax(0, 1fr); }
 .a-input { min-width: 0; }
-.admin-root :is(p, li, dd, dt, span, td, h1, h2, h3, a, label) { overflow-wrap: anywhere; }
+.admin-root :is(p, li, dd, dt, span, td, h1, h2, h3, a, label):not(nav, nav *) { overflow-wrap: anywhere; }
 .pill-btn { max-width: 100%; white-space: normal; text-align: center; }
 .admin-root .flex > span { min-width: 0; }
 .status { white-space: normal; max-width: 100%; }

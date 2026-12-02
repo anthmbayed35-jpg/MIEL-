@@ -177,7 +177,7 @@ test("admin editor: defaults shown, edit + upload a cut-out + save, live on the 
 
   // upload a transparent cut-out to the selected slide (RED BURN)
   const png = await sharp({ create: { width: 900, height: 1100, channels: 4, background: { r: 200, g: 20, b: 60, alpha: 0.6 } } }).png().toBuffer();
-  const field = page.locator("label", { hasText: "Product image (PNG or WebP cut-out)" }).locator("input[type=file]");
+  const field = page.locator("label", { hasText: "Product image (transparent PNG or WebP cut-out" }).locator("input[type=file]");
   const up = page.waitForResponse((r) => r.url().includes("/admin/api/hero-upload"));
   await field.setInputFiles({ name: "cutout.png", mimeType: "image/png", buffer: png });
   const res = await up;

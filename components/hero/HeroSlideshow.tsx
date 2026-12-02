@@ -121,11 +121,15 @@ export function HeroSlideshow({ items, autoplay, seconds, transition, arrows, do
 
       {multi && arrows && (
         <>
-          <button type="button" className={`${btn} absolute left-3 top-[58%] z-30 md:left-6 md:top-[44%]`} aria-label="Previous slide" onClick={() => go(i - 1)}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m15 5-7 7 7 7" /></svg>
+          <button type="button" className="hs-arrow hs-arrow-l" aria-label="Previous slide" onClick={() => go(i - 1)}>
+            <span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m15 5-7 7 7 7" /></svg>
+            </span>
           </button>
-          <button type="button" className={`${btn} absolute right-3 top-[58%] z-30 md:right-6 md:top-[44%]`} aria-label="Next slide" onClick={() => go(i + 1)}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 5 7 7-7 7" /></svg>
+          <button type="button" className="hs-arrow hs-arrow-r" aria-label="Next slide" onClick={() => go(i + 1)}>
+            <span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 5 7 7-7 7" /></svg>
+            </span>
           </button>
         </>
       )}
