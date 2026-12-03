@@ -78,7 +78,7 @@ test("announcement strip (40px, no offer) and the floating pill header with menu
   for (const n of ["SHOP", "FAQ"]) await expect(panel.getByRole("link", { name: n, exact: true })).toBeVisible();
   await expect(panel.getByRole("link", { name: "MOMENTS", exact: true })).toHaveCount(0); // that section is gone
   await expect(panel.getByText("SHOP BY MOMENT")).toBeVisible();
-  for (const [name, cue] of [["GOLD", "BEFORE THE WORK"], ["RED BURN", "THE LONG PUSH"], ["CREATINE", "EVERY DAY"]]) await expect(panel.getByRole("link", { name: new RegExp(`${name}.*${cue}`, "i") }), name).toBeVisible();
+  for (const [name, cue] of [["RED BURN", "HONEY FOR ENDURANCE"], ["GOLD", "ENERGY AND FOCUS"], ["CREATINE", "HONEY FOR STRENGTH"]]) await expect(panel.getByRole("link", { name: new RegExp(`${name}.*${cue}`, "i") }), name).toBeVisible();
   for (const l of await panel.getByRole("link").all()) expect((await l.boundingBox())!.height, "tap target").toBeGreaterThanOrEqual(47.5);
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);

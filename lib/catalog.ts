@@ -7,6 +7,7 @@ import {
   type Policies, type GalleryItem, type Announcement, type FaqItem, type HeroContent, type StoreSettings, type Testimonial, type TrackingSettings,
 } from "@/config/content";
 import { sanitizeRecord, type SlideshowRecord } from "@/config/hero-slides";
+import { sanitizeNavLinks, type NavLink } from "@/config/nav-links";
 import { DEFAULT_DELIVERY_FEE, deliveryFee } from "./delivery";
 import { money } from "./format";
 import { getDb, usesDb, type Row } from "./db";
@@ -26,6 +27,8 @@ export type Catalog = {
   gallery: GalleryItem[];
   /** The saved hero slideshow (admin), or null until someone saves it: the page then uses the default slides. */
   heroSlides: SlideshowRecord | null;
+  /** The saved side-menu and footer links (admin), or null until someone saves them: the defaults in config/nav-links.ts are used then. */
+  navLinks: NavLink[] | null;
   store: StoreSettings;
   tracking: TrackingSettings;
   policies: Policies;
@@ -57,7 +60,7 @@ const configCatalog = (): Catalog => ({
   products: configProducts.map((p) => applyCopy(p)),
   zones: DEFAULT_ZONES.map((z, i) => ({ id: `z${i}`, active: true, ...z })),
   deliveryFee: DEFAULT_DELIVERY_FEE,
-  faq: withFee(DEFAULT_FAQ, DEFAULT_DELIVERY_FEE), announcement: DEFAULT_ANNOUNCEMENT, hero: defaultHero(), testimonials: [], gallery: [], heroSlides: null,
+  faq: withFee(DEFAULT_FAQ, DEFAULT_DELIVERY_FEE), announcement: DEFAULT_ANNOUNCEMENT, hero: defaultHero(), testimonials: [], gallery: [], heroSlides: null, navLinks: null,
   store: DEFAULT_STORE, tracking: DEFAULT_TRACKING, policies: DEFAULT_POLICIES, live: false,
 });
 
@@ -95,6 +98,7 @@ export async function getCatalog(): Promise<Catalog> {
       testimonials: (c("testimonials") ?? []).filter((t: Testimonial) => t.approved),
       gallery: ((c("gallery") ?? []) as GalleryItem[]).filter((g) => g.approved && g.src && g.alt),
       heroSlides: c("hero_slides") ? sanitizeRecord(c("hero_slides")) : null,
+      navLinks: Array.isArray(c("nav_links")) ? sanitizeNavLinks(c("nav_links")) : null,
       store: { ...DEFAULT_STORE, ...(s("store") ?? {}) },
       tracking: { ...DEFAULT_TRACKING, ...(s("tracking") ?? {}) },
       policies: { ...DEFAULT_POLICIES, ...(s("policies") ?? {}) },

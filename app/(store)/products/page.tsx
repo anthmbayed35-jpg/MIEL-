@@ -19,7 +19,7 @@ export default async function AllProducts({ searchParams }: { searchParams: Prom
   const slice = cat.products.slice((page - 1) * PAGE, page * PAGE);
   return (
     <>
-      <Header products={cat.products} />
+      <Header products={cat.products} links={cat.navLinks} />
       <main className="pt-[104px] md:pt-[120px]">
         <Lineup
           id="lineup"
@@ -40,7 +40,7 @@ export default async function AllProducts({ searchParams }: { searchParams: Prom
           )}
         </Lineup>
       </main>
-      <Footer store={cat.store} policies={cat.policies} />
+      <Footer store={cat.store} navLinks={cat.navLinks} policies={cat.policies} />
     </>
   );
 }

@@ -4,14 +4,15 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "./CartProvider";
 
-type Nav = { shop: string; faq: string; menu: string; close: string; panelTitle: string; panelAll: string };
+type Nav = { menu: string; close: string; panelTitle: string; panelAll: string };
+type MenuLink = { id: string; label: string; href: string };
 
 /**
  * The floating pill header: a rounded, translucent, blurred bar 12px from the screen edges with the menu button on the left, the logo in
  * the middle and the cart (with its count) on the right. The menu opens a panel under the pill: SHOP, MOMENTS, FAQ and the "Shop by moment"
  * cards (server-rendered, passed in as `panel`). Escape and a click outside close it. The pill stays in view while scrolling.
  */
-export function HeaderBar({ panel, nav }: { panel: React.ReactNode; nav: Nav }) {
+export function HeaderBar({ panel, nav, links, preload = [] }: { panel: React.ReactNode; nav: Nav; links: MenuLink[]; preload?: string[] }) {
   const { count, setOpen } = useCart();
   const [menu, setMenu] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -32,6 +33,30 @@ export function HeaderBar({ panel, nav }: { panel: React.ReactNode; nav: Nav }) 
     };
   }, []);
 
+  // The menu's product pictures are fetched at the first idle moment after the page has hydrated (after the first paint), at low priority so the
+  // hero image keeps the bandwidth. They are in the cache, or already on their way, when the menu opens.
+  useEffect(() => {
+    if (!preload.length) return;
+    let cancelled = false;
+    const run = () => {
+      if (cancelled) return;
+      for (const u of preload) {
+        const img = new Image();
+        img.decoding = "async";
+        (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = "low";
+        img.src = u;
+      }
+    };
+    const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (h: number) => void };
+    const handle = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 2000 }) : window.setTimeout(run, 400);
+    return () => {
+      cancelled = true;
+      if (w.requestIdleCallback && w.cancelIdleCallback) w.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (!menu) return;
     const key = (e: KeyboardEvent) => {
@@ -50,8 +75,12 @@ export function HeaderBar({ panel, nav }: { panel: React.ReactNode; nav: Nav }) 
     };
   }, [menu]);
 
-  const close = () => setMenu(false);
-  const item = "display flex min-h-14 items-center border-b border-white/10 text-[22px] hover:text-acid";
+  // Choosing a link closes the menu and puts focus back on the menu button without scrolling (the new page opens at its top).
+  const close = () => {
+    setMenu(false);
+    menuBtn.current?.focus({ preventScroll: true });
+  };
+  const item = "display flex min-h-14 items-center border-b border-white/10 py-2 text-[22px] leading-[1.1] hover:text-acid focus-visible:text-acid";
 
   return (
     <div ref={root} className="site-header sticky z-40">
@@ -77,16 +106,17 @@ export function HeaderBar({ panel, nav }: { panel: React.ReactNode; nav: Nav }) 
         </div>
 
         {menu && (
-          <div id="site-menu" className="absolute inset-x-0 top-[calc(100%+8px)] max-h-[calc(100svh-120px)] overflow-y-auto rounded-3xl border border-white/15 bg-bg/95 p-5 backdrop-blur-md md:p-7">
+          <div id="site-menu" className="absolute inset-x-0 top-[calc(100%+8px)] max-h-[calc(100svh-120px)] overflow-y-auto rounded-3xl border border-white/15 bg-[#1c1a17]/[0.98] p-5 backdrop-blur-md md:p-7">
             <div className="mx-auto max-w-[1100px]">
               <nav aria-label="Primary">
                 <ul className="flex flex-col gap-2 md:grid md:grid-cols-2 md:gap-x-8">
-                  <li><Link href="/#shop" className={item} onClick={close}>{nav.shop}</Link></li>
-                  <li><Link href="/#faq" className={item} onClick={close}>{nav.faq}</Link></li>
+                  {links.map((l) => (
+                    <li key={l.id}><Link href={l.href} className={item} onClick={close}>{l.label}</Link></li>
+                  ))}
                 </ul>
               </nav>
               <p className="eyebrow mb-3 mt-6">{nav.panelTitle}</p>
-              {panel}
+              <div onClick={(e) => { if ((e.target as HTMLElement).closest("a")) close(); }}>{panel}</div>
               <p className="mt-3">
                 <Link href="/products" className="link inline-flex min-h-12 items-center text-[15px]" onClick={close}>{nav.panelAll}</Link>
               </p>

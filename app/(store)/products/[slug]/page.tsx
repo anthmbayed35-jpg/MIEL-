@@ -81,7 +81,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
-      <Header products={cat.products} />
+      <Header products={cat.products} links={cat.navLinks} />
       {/* Bottom padding on mobile so the sticky bar never covers content */}
       <main className="pb-24 md:pb-0">
         <section className="relative isolate overflow-x-clip">
@@ -119,7 +119,7 @@ export default async function ProductPage({ params }: Props) {
         <ProductFaq product={p} />
         <ClosingCta media={closingMedia(cat.products)} action={<AddOneButton product={p} />} />
       </main>
-      <Footer store={cat.store} policies={cat.policies} products={cat.products} />
+      <Footer store={cat.store} navLinks={cat.navLinks} policies={cat.policies} products={cat.products} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );

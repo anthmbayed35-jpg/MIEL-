@@ -5,7 +5,10 @@ import { DEFAULT_ANNOUNCEMENT, DEFAULT_FAQ, DEFAULT_HERO } from "@/config/conten
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { Card, Field, PageHeader, SectionTitle } from "@/components/admin/ui";
 import { MARKETING_TABS, SubNav } from "@/components/admin/SubNav";
-import { addTestimonial, saveAnnouncement, saveFaq, saveHero, setTestimonial } from "../actions";
+import { NavLinksEditor } from "@/components/admin/NavLinksEditor";
+import { defaultNavLinks, sanitizeNavLinks } from "@/config/nav-links";
+import { copy } from "@/config/copy";
+import { addTestimonial, saveAnnouncement, saveFaq, saveHero, saveNavLinks, setTestimonial } from "../actions";
 
 export const metadata = { title: "Content" };
 
@@ -17,6 +20,8 @@ export default async function ContentPage() {
   const hero = { ...DEFAULT_HERO, ...(c("hero") ?? {}) };
   const faq = (c("faq") ?? DEFAULT_FAQ) as { q: string; a: string }[];
   const tests = (c("testimonials") ?? []) as Row[];
+  const savedNav = Array.isArray(c("nav_links"));
+  const navLinks = savedNav ? sanitizeNavLinks(c("nav_links")) : defaultNavLinks(copy().nav);
 
   return (
     <>
@@ -45,6 +50,12 @@ export default async function ContentPage() {
             <Field label="Subhead"><textarea name="sub" rows={2} defaultValue={hero.sub} maxLength={200} className="a-input" /></Field>
             <SubmitButton variant="lime">Save</SubmitButton>
           </ActionForm>
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <SectionTitle>Menu and footer links</SectionTitle>
+          <p className="mb-4 text-[16px] text-body">The links in the side menu (the hamburger button) and in the footer&apos;s Company column. Rename, point somewhere else, reorder, hide or add; the product cards under them follow the products.</p>
+          <NavLinksEditor action={saveNavLinks} initial={navLinks} version={versionIn(rows as never, "nav_links")} usingDefaults={!savedNav} />
         </Card>
 
         <Card className="lg:col-span-2">

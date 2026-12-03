@@ -1,32 +1,54 @@
 import Link from "next/link";
 import type { Product } from "@/config/products";
-import { lifestyleFor } from "@/lib/media";
+import { findPhoto } from "@/config/products";
+import { defaultNavLinks, menuLinks, type NavLink } from "@/config/nav-links";
 import { copy } from "@/config/copy";
+import { money } from "@/lib/format";
 import { HeaderBar } from "./HeaderBar";
-import { PicView } from "./media/PicView";
+import { photoSet } from "./Photo";
 
-/** The moments read in the order of a day: before the work, the long push, every day. */
-const ORDER = ["gold", "red-burn", "creatine"];
-const rank = (slug: string) => {
-  const i = ORDER.indexOf(slug);
-  return i < 0 ? ORDER.length : i;
-};
+/** The menu thumbnail of a product photo: one small WebP (480 px wide) so the browser has one URL to preload and to show. */
+function thumb(src: string): string | null {
+  const s = photoSet(src);
+  if (s) return s.src.replace(/-\d+\.webp$/, "-480.webp");
+  return /^(https:\/\/|\/media\/)/.test(src) ? src : null;
+}
 
-/** The "Shop by moment" cards (server-rendered, so no photo data reaches the client bundle). Each: a photo, the bold product name, its timing cue. */
-function MomentCards({ products }: { products: Product[] }) {
+/** The product image the product page shows first: the pouch packshot of its own gallery (database or config), else its first gallery image. */
+function packshot(p: Product) {
+  return findPhoto(p, "pouch-hero") ?? p.images[0] ?? null;
+}
+
+/**
+ * The product cards of the menu (server-rendered, so no photo data reaches the client bundle). Each: the pouch packshot of the product record on a panel
+ * tinted with the flavour colour (object-fit contain with padding, fixed 4:5 box so nothing shifts, a dark gradient while it loads), the name, the
+ * three-word descriptor and the price. The images are lazy but inside the open menu (so they load at once when it opens); HeaderBar fetches the same URLs when the page is idle, so they are usually cached. Not eager: React would turn eager images into preload hints that compete with the hero.
+ */
+function MenuProducts({ products }: { products: Product[] }) {
   return (
-    <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
-      {[...products].sort((a, b) => rank(a.slug) - rank(b.slug)).slice(0, 3).map((p) => {
-        const shot = lifestyleFor(p)[0];
+    <ul className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
+      {products.map((p) => {
+        const photo = packshot(p);
+        const src = photo ? thumb(photo.src) : null;
         return (
           <li key={p.id}>
-            <Link href={`/products/${p.slug}`} className="group relative isolate flex min-h-28 items-end overflow-hidden rounded-2xl border border-white/15 p-4 transition-colors md:aspect-[4/3]" style={{ ["--tint" as string]: p.glow }}>
-              {shot && <PicView pic={shot.wide} sizes="(min-width: 768px) 380px, 100vw" className="absolute inset-0 -z-20 h-full w-full" position="50% 40%" />}
-              <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(20,18,15,0.92),rgba(20,18,15,0.35)_70%,rgba(20,18,15,0.15))]" />
-              <span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" style={{ background: "var(--tint)" }} />
-              <span>
+            <Link
+              href={`/products/${p.slug}`}
+              className="group flex min-h-[132px] items-center gap-4 rounded-2xl border border-white/15 bg-white/5 p-3 transition-colors hover:border-acid focus-visible:border-acid md:min-h-0 md:flex-col md:items-stretch md:p-4"
+            >
+              <span
+                className="relative block aspect-[4/5] w-24 shrink-0 overflow-hidden rounded-xl md:w-full"
+                style={{ background: `radial-gradient(90% 75% at 50% 35%, ${p.glow}, #1c1a17 92%)` }}
+              >
+                {src && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={src} alt={`${p.name} honey pouch`} width={480} height={600} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-2" />
+                )}
+              </span>
+              <span className="min-w-0">
                 <span className="display block text-[22px] leading-none">{p.name}</span>
-                <span className="mono mt-1 block !text-[13px]">{p.pageCopy?.moment.label ?? p.descriptor}</span>
+                <span className="mono mt-2 block !text-[13px]">{p.pageCopy?.descriptor3 ?? p.descriptor}</span>
+                <span className="mt-2 block text-[17px] text-fg">{money(p.price)}</span>
               </span>
             </Link>
           </li>
@@ -37,10 +59,16 @@ function MomentCards({ products }: { products: Product[] }) {
 }
 
 /**
- * JOB: the way around the site. A 56px header that hides when you scroll down and returns when you scroll up: logo, SHOP / MOMENTS /
- * HOW IT WORKS / FAQ, the cart and a phone menu. SHOP opens a "Shop by moment" panel of three photo cards.
+ * JOB: the way around the site. The floating pill with a menu button, the logo and the cart. The menu holds the links of config/nav-links.ts
+ * (SHOP, FAQ, BECOME AN AMBASSADOR; editable in the admin) and the product cards (RED BURN, GOLD, CREATINE in the lineup order).
  */
-export function Header({ products }: { products: Product[] }) {
+export function Header({ products, links }: { products: Product[]; links?: NavLink[] | null }) {
   const n = copy().nav;
-  return <HeaderBar panel={<MomentCards products={products.filter((p) => p.kind !== "bundle")} />} nav={n} />;
+  const shown = products.filter((p) => p.kind !== "bundle").slice(0, 3);
+  const preload = shown.map((p) => {
+    const photo = packshot(p);
+    return photo ? thumb(photo.src) : null;
+  }).filter((u): u is string => !!u);
+  const items = menuLinks(links ?? defaultNavLinks(n)).map((l) => ({ id: l.id, label: l.label, href: l.href }));
+  return <HeaderBar panel={<MenuProducts products={shown} />} nav={n} links={items} preload={preload} />;
 }

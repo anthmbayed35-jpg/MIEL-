@@ -5,6 +5,7 @@ import type { FaqItem, Policies, StoreSettings } from "@/config/content";
 import type { Product } from "@/config/products";
 import { Blobs } from "./Blobs";
 import { Reveal } from "./Reveal";
+import { defaultNavLinks, footerCompanyLinks, type NavLink } from "@/config/nav-links";
 
 const wrap = "mx-auto max-w-[1280px] px-5 md:px-8";
 
@@ -72,7 +73,7 @@ const WhatsApp = () => (
  * JOB (footer): the slogan, four columns (Shop, Help, Company, Contact), the policies that are written, the halal badge, how we get paid,
  * where to follow and the doctor line. Mail is optional, so there is no newsletter field: a WhatsApp link replaces it.
  */
-export function Footer({ store, policies, products }: { store: StoreSettings; policies?: Policies; products?: Product[] }) {
+export function Footer({ store, policies, products, navLinks }: { store: StoreSettings; policies?: Policies; products?: Product[]; navLinks?: NavLink[] | null }) {
   const f = copy().footer;
   const links = (["shipping", "returns", "privacy", "terms"] as const).filter((k) => policies?.[k]?.trim());
   const col = "text-[14px] font-bold uppercase tracking-[0.14em] text-acid font-[family-name:var(--font-space-mono)]";
@@ -81,8 +82,8 @@ export function Footer({ store, policies, products }: { store: StoreSettings; po
     <footer className="panel relative isolate overflow-x-clip border-t border-white/10">
       <Blobs spots={[{ x: "65%", y: "-40%" }]} />
       <div className={`${wrap} py-8 md:py-16`}>
-        <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-12 md:gap-10">
-          <div className="col-span-2 md:col-span-4">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4 md:gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="col-span-2 md:col-span-4 lg:col-span-4">
             {/* 220px wide logo is ~48px tall, so 24px padding keeps the half-height clear zone. */}
             <div className="w-[180px] py-5 md:w-[220px] md:py-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -94,7 +95,7 @@ export function Footer({ store, policies, products }: { store: StoreSettings; po
               <span className="text-[16px] text-body">{f.payments}</span>
             </p>
           </div>
-          <nav aria-label="Shop" className="md:col-span-2">
+          <nav aria-label="Shop" className="md:col-span-1 lg:col-span-2">
             <p className={col}>{f.shop}</p>
             <ul className="mt-2">
               <li><Link href="/#shop" className={item}>The lineup</Link></li>
@@ -103,7 +104,7 @@ export function Footer({ store, policies, products }: { store: StoreSettings; po
               ))}
             </ul>
           </nav>
-          <nav aria-label="Help" className="md:col-span-2">
+          <nav aria-label="Help" className="md:col-span-1 lg:col-span-2">
             <p className={col}>{f.help}</p>
             <ul className="mt-2">
               <li><Link href="/#faq" className={item}>Questions</Link></li>
@@ -112,14 +113,16 @@ export function Footer({ store, policies, products }: { store: StoreSettings; po
               ))}
             </ul>
           </nav>
-          <nav aria-label="Company" className="md:col-span-2">
+          <nav aria-label="Company" className="md:col-span-1 lg:col-span-2">
             <p className={col}>{f.company}</p>
             <ul className="mt-2">
-              <li><Link href="/ambassadors" className={item}>Ambassadors</Link></li>
+              {footerCompanyLinks(navLinks ?? defaultNavLinks(copy().nav)).map((l) => (
+                <li key={l.id}><Link href={l.href} className={item}>{l.label}</Link></li>
+              ))}
               <li><Link href="/credits" className={item}>Credits</Link></li>
             </ul>
           </nav>
-          <div className="md:col-span-2">
+          <div className="md:col-span-1 lg:col-span-2">
             <p className={col}>{f.contact}</p>
             <ul className="mt-2">
               <li><a href={`https://wa.me/${store.whatsapp}`} target="_blank" rel="noopener noreferrer" className={item}>WhatsApp us</a></li>

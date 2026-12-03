@@ -7,6 +7,7 @@ import { audit } from "@/lib/audit";
 import { requirePerm } from "@/lib/auth";
 import { getDb, must, type Row } from "@/lib/db";
 import type { ActionState } from "@/components/admin/ActionForm";
+import { sanitizeNavLinks, validateNavLinks } from "@/config/nav-links";
 
 const store = () => revalidatePath("/", "layout");
 
@@ -107,6 +108,28 @@ async function saveHeroImpl(_p: ActionState, fd: FormData): Promise<ActionState>
   await audit(admin, "content_hero", "content", "hero");
   store();
   return { ok: "Home hero text saved." };
+}
+
+export async function saveNavLinks(_p: ActionState, fd: FormData): Promise<ActionState> {
+  return orFail(() => saveNavLinksImpl(fd));
+}
+
+/** The links of the storefront side menu and the footer (config/nav-links.ts has the defaults): one list, stale-save protected, audited. */
+async function saveNavLinksImpl(fd: FormData): Promise<ActionState> {
+  const admin = await requirePerm("content.manage");
+  let raw: unknown;
+  try {
+    raw = JSON.parse(String(fd.get("payload") ?? ""));
+  } catch {
+    return { error: "Nothing to save." };
+  }
+  const list = sanitizeNavLinks(raw);
+  const errors = validateNavLinks(list, Array.isArray(raw) ? raw.length : 0);
+  if (errors.length) return { error: errors.join(" ") };
+  putContent("nav_links", list, fd);
+  await audit(admin, "content_nav_links", "content", "nav_links", { count: list.length, shown: list.filter((l) => l.enabled).length });
+  store();
+  return { ok: "Menu and footer links saved." };
 }
 
 export async function saveFaq(_p: ActionState, fd: FormData): Promise<ActionState> {

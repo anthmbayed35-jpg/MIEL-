@@ -66,7 +66,7 @@ export default async function Home() {
   };
   return (
     <>
-      <Header products={cat.products} />
+      <Header products={cat.products} links={cat.navLinks} />
       <main>
         {enabledSections(HOME_SECTIONS).map((id) => {
           const node = sections[id];
@@ -79,7 +79,7 @@ export default async function Home() {
         })}
       </main>
       <MiniCartBar />
-      <Footer store={cat.store} policies={cat.policies} products={products} />
+      <Footer store={cat.store} navLinks={cat.navLinks} policies={cat.policies} products={products} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );
