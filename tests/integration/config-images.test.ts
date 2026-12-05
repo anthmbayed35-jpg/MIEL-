@@ -1,73 +1,101 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { getEngine } from "../../lib/db/core";
 import { products as configProducts } from "@/config/products";
-import { syncConfigImages } from "@/lib/seed";
+import { syncCartonPackaging, syncConfigImages } from "@/lib/seed";
 import { resetState } from "../support/state";
 
 const sql = () => getEngine().sqlite;
 const images = (slug: string) => sql().prepare("SELECT kind, src, label, sort FROM product_images WHERE product_id = (SELECT id FROM products WHERE slug = ?) ORDER BY sort").all(slug) as { kind: string; src: string; label: string; sort: number }[];
+const product = (slug: string) => sql().prepare("SELECT * FROM products WHERE slug = ?").get(slug) as Record<string, any>;
 const cfg = (slug: string) => configProducts.find((p) => p.slug === slug)!;
+const OLD_KINDS = ["pouch-hero", "flat-lay", "sachet-open", "ingredients"];
 
-/** A database created before the GOLD/CREATINE photos existed: products with no images and the old glow colours. */
-function legacyDb() {
+/** A live database as it was before the carton packaging: the three products with the four pouch photos the config seeded, and the old RED BURN text. */
+function pouchDb() {
   const e = getEngine().sqlite;
-  const ins = e.prepare("INSERT INTO products (id, slug, name, status, glow) VALUES (?, ?, ?, 'active', ?)");
-  ins.run("p-red", "red-burn", "RED BURN", "rgba(190, 30, 60, 0.45)");
-  ins.run("p-gold", "gold", "GOLD", "rgba(236, 178, 60, 0.4)");
-  ins.run("p-cre", "creatine", "CREATINE", "rgba(205, 212, 224, 0.32)");
-  e.prepare("INSERT INTO product_images (id, product_id, kind, src, alt, label, sort) VALUES ('i1', 'p-red', 'pouch-hero', '/images/products/red-burn/red-burn-pouch-hero', 'kept as is', 'POUCH', 0)").run();
+  const ins = e.prepare("INSERT INTO products (id, slug, name, status, glow, flavor, description, facts, faqs) VALUES (?, ?, ?, 'active', ?, ?, ?, ?, ?)");
+  const facts = (flavor: string) => JSON.stringify([{ label: "Flavor", value: flavor }, { label: "Sachets per pouch", value: "12" }]);
+  ins.run("p-red", "red-burn", "RED BURN", cfg("red-burn").glow, "Pomegranate + beet", "Pomegranate and beet in real honey. Built for the long run, the long ride, the long grind.", facts("POMEGRANATE + BEET"), JSON.stringify([{ q: "What's in it?", a: "Honey with pomegranate and beet. Full ingredient list in the section above. [PLACEHOLDER]" }]));
+  ins.run("p-gold", "gold", "GOLD", cfg("gold").glow, "Vanilla + 150mg caffeine", "Smooth vanilla honey.", facts("VANILLA"), "[]");
+  ins.run("p-cre", "creatine", "CREATINE", cfg("creatine").glow, "5g creatine", "Creatine honey.", facts("x"), "[]");
+  const img = e.prepare("INSERT INTO product_images (id, product_id, kind, src, alt, label, sort) VALUES (?, ?, ?, ?, 'old alt', 'OLD', ?)");
+  for (const [pid, slug] of [["p-red", "red-burn"], ["p-gold", "gold"], ["p-cre", "creatine"]] as const) OLD_KINDS.forEach((k, n) => img.run(`${pid}-${n}`, pid, k, `/images/products/${slug}/${slug}-${k}`, n));
 }
 
 beforeEach(() => resetState());
 
-describe("an existing database picks up the new photos and colours once", () => {
-  it("adds the configured photos to products that have none, and replaces an untouched old glow", async () => {
-    legacyDb();
-    const added = await syncConfigImages();
-    expect(added).toBe(8);
-    expect(images("gold").map((i) => i.kind)).toEqual(["pouch-hero", "flat-lay", "sachet-open", "ingredients"]);
-    expect(images("creatine").map((i) => i.src)).toEqual(cfg("creatine").images.map((i) => i.src));
+describe("an existing database picks up the carton packaging once", () => {
+  it("replaces the untouched pouch photos by the carton photos of the config, in config order", async () => {
+    pouchDb();
+    await syncConfigImages();
+    for (const slug of ["red-burn", "gold", "creatine"]) {
+      expect(images(slug).map((i) => i.src), slug).toEqual(cfg(slug).images.map((i) => i.src));
+      expect(images(slug).map((i) => i.kind), slug).not.toEqual(expect.arrayContaining(OLD_KINDS));
+    }
+    expect(images("red-burn")[0]).toMatchObject({ kind: "carton", sort: 0 });
+  });
+
+  it("keeps a photo the admin uploaded, after the carton photos", async () => {
+    pouchDb();
+    sql().prepare("INSERT INTO product_images (id, product_id, kind, src, alt, label, sort) VALUES ('mine', 'p-gold', 'extra', '/uploads/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa@480-768@900x1125', 'mine', 'MINE', 9)").run();
+    await syncConfigImages();
     const gold = images("gold");
-    expect(gold[1].src).toBe(gold[0].src); // the pouch hero in the GOLD flat-lay slot
-    expect(gold[1].label).toBe("POUCH");
-    expect(gold.some((i) => i.src.includes("gold-flat-lay"))).toBe(false);
-    const glow = (slug: string) => (sql().prepare("SELECT glow FROM products WHERE slug = ?").get(slug) as { glow: string }).glow;
-    expect(glow("gold")).toBe(cfg("gold").glow);
-    expect(glow("creatine")).toBe(cfg("creatine").glow);
-    expect(glow("red-burn")).toBe(cfg("red-burn").glow);
+    expect(gold.map((i) => i.src).slice(0, cfg("gold").images.length)).toEqual(cfg("gold").images.map((i) => i.src));
+    expect(gold[gold.length - 1].src).toContain("/uploads/");
+    expect(gold).toHaveLength(cfg("gold").images.length + 1);
   });
 
-  it("RED BURN keeps the photos it already has", async () => {
-    legacyDb();
+  it("a product whose pouch photos the admin already replaced is not touched", async () => {
+    pouchDb();
+    sql().prepare("DELETE FROM product_images WHERE product_id = 'p-cre'").run();
+    sql().prepare("INSERT INTO product_images (id, product_id, kind, src, alt, label, sort) VALUES ('own', 'p-cre', 'extra', '/uploads/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb@480-768@900x1125', 'own', 'OWN', 0)").run();
+    sql().prepare("INSERT INTO settings (key, value) VALUES ('config_sync', ?)").run(JSON.stringify({ images: ["creatine"] })); // the first-photo sync already ran for it
     await syncConfigImages();
-    expect(images("red-burn")).toEqual([{ kind: "pouch-hero", src: "/images/products/red-burn/red-burn-pouch-hero", label: "POUCH", sort: 0 }]);
+    expect(images("creatine").map((i) => i.kind)).toEqual(["extra"]);
   });
 
-  it("is idempotent, and a photo an admin deleted never comes back", async () => {
-    legacyDb();
+  it("updates text only where it still equals the old seeded value: pomegranate goes, ingredients fill only while empty, fact labels say box", async () => {
+    pouchDb();
+    sql().prepare("UPDATE products SET description = 'My own words about GOLD.' WHERE slug = 'gold'").run();
     await syncConfigImages();
-    expect(await syncConfigImages()).toBe(0);
-    sql().prepare("DELETE FROM product_images WHERE product_id = 'p-gold' AND kind = 'ingredients'").run();
-    sql().prepare("DELETE FROM product_images WHERE product_id = 'p-cre'").run(); // even all of them
-    await syncConfigImages();
-    expect(images("gold").map((i) => i.kind)).toEqual(["pouch-hero", "flat-lay", "sachet-open"]);
-    expect(images("creatine")).toEqual([]);
-    expect(sql().prepare("SELECT value FROM settings WHERE key = 'config_sync'").get()).toEqual({ value: expect.stringContaining("creatine") });
+    const red = product("red-burn");
+    expect(red.flavor).toBe("Beetroot");
+    expect(red.description).toBe(cfg("red-burn").description);
+    expect(JSON.parse(red.facts)).toEqual([{ label: "Flavor", value: "BEETROOT" }, { label: "Sachets per box", value: "12" }]);
+    expect(JSON.parse(red.faqs)[0].a).toBe(cfg("red-burn").faqs[0].a);
+    expect(red.ingredients).toBe("Raw Honey, Beetroot Powder, Potassium Citrate, Sea Salt, Citric Acid");
+    expect(JSON.stringify(red)).not.toMatch(/pomegranate/i);
+    const gold = product("gold");
+    expect(gold.description).toBe("My own words about GOLD."); // edited in the admin: left alone
+    expect(gold.flavor).toBe("Vanilla + 150mg caffeine");
+    expect(gold.ingredients).toBeNull();
+    expect(JSON.parse(gold.facts)[1].label).toBe("Sachets per box");
+    expect(gold.og_image).toBe("/images/og/gold.png");
   });
 
-  it("a glow the owner already customised is left alone", async () => {
-    legacyDb();
-    sql().prepare("UPDATE products SET glow = 'rgba(1, 2, 3, 0.5)' WHERE slug = 'gold'").run();
+  it("ingredients the owner already typed are not replaced", async () => {
+    pouchDb();
+    sql().prepare("UPDATE products SET ingredients = 'Whatever the owner typed' WHERE slug = 'red-burn'").run();
     await syncConfigImages();
-    expect((sql().prepare("SELECT glow FROM products WHERE slug = 'gold'").get() as { glow: string }).glow).toBe("rgba(1, 2, 3, 0.5)");
-    expect(images("gold")).toHaveLength(4); // photos still arrive
+    expect(product("red-burn").ingredients).toBe("Whatever the owner typed");
   });
 
-  it("a brand-new database seeded from the config gets everything at once", async () => {
+  it("is idempotent: the second run changes nothing, and a photo the admin deletes afterwards never comes back", async () => {
+    pouchDb();
+    await syncConfigImages();
+    expect(await syncCartonPackaging()).toEqual([]);
+    sql().prepare("DELETE FROM product_images WHERE product_id = 'p-gold' AND kind = 'sachets'").run();
+    await syncConfigImages();
+    expect(images("gold").map((i) => i.kind)).not.toContain("sachets");
+    expect(sql().prepare("SELECT value FROM settings WHERE key = 'config_sync_cartons'").get()).toEqual({ value: expect.stringContaining("creatine") });
+  });
+
+  it("a brand-new database seeded from the config gets the carton set at once and has nothing left to migrate", async () => {
     const { seedBase } = await import("@/lib/seed");
     await seedBase();
-    expect(images("gold")).toHaveLength(4);
-    expect(images("creatine")).toHaveLength(4);
     expect(images("red-burn")).toHaveLength(4);
+    expect(images("gold")).toHaveLength(6);
+    expect(images("creatine")).toHaveLength(6);
+    expect(await syncCartonPackaging()).toEqual([]);
   });
 });

@@ -61,7 +61,7 @@ export type ProductCopy = {
 const SAFE_FAQ = "If you have a medical condition, are pregnant or breastfeeding, or are under 18, check with your doctor first.";
 const common = (): Qa[] => [
   { q: "Is it halal certified?", a: "Every pack carries the HALAL CERTIFIED mark." },
-  { q: "How many sachets are in a pouch?", a: "12 sachets in every pouch." },
+  { q: "How many sachets are in a box?", a: "12 sachets in every box." },
   { q: "Do I need water with it?", a: TBC_NOTE },
   { q: "How do I store it?", a: TBC_NOTE },
   { q: "Who should check with a doctor first?", a: SAFE_FAQ },
@@ -73,7 +73,7 @@ const SHARED = {
   deliveryFact: (fee: string) => `${fee} DELIVERY ACROSS LEBANON`,
   deliveryNote: (fee: string) => `+ ${fee} delivery across Lebanon`,
   /** JOB (facts ticker): the true facts that make it feel safe to tap, always moving, in one line. */
-  ticker: ["HALAL CERTIFIED", "STIM-FREE (RED BURN)", "RAW HONEY", "NO MIXING", "NO SCOOP", "12 SACHETS PER POUCH"],
+  ticker: ["HALAL CERTIFIED", "STIM-FREE (RED BURN)", "RAW HONEY", "NO MIXING", "NO SCOOP", "12 SACHETS PER BOX"],
   /** JOB (hero chips): the three facts that matter before scrolling. */
   heroChips: ["12 SACHETS", "HALAL CERTIFIED", "REAL HONEY"],
   /** JOB (hero): say what it is and who it is for in 3 seconds, then one button. */
@@ -88,33 +88,33 @@ const SHARED = {
   collection: {
     title: "THE LINEUP",
     line: "Three honeys. One job: fuel the grind.",
-    facts: "HALAL CERTIFIED · 12 SACHETS PER POUCH · DELIVERY ACROSS LEBANON",
+    facts: "HALAL CERTIFIED · 12 SACHETS PER BOX · DELIVERY ACROSS LEBANON",
     seoTitle: "The Lineup | MIEL+",
-    seoDescription: "The full MIEL+ lineup of honey sports-nutrition sachets. 12 sachets per pouch, halal certified, delivered across Lebanon.",
+    seoDescription: "The full MIEL+ lineup of honey sports-nutrition sachets. 12 sachets per box, halal certified, delivered across Lebanon.",
     home: "HOME",
     notify: "ASK ON WHATSAPP",
     notifyText: "Hi MIEL+, please tell me when {name} is back.",
   },
   /** JOB (hero fact pill): where other sites show ratings, we show two confirmed facts. Never a rating, a count of sales or of athletes. */
-  heroPill: "HALAL CERTIFIED · 12 SACHETS PER POUCH",
+  heroPill: "HALAL CERTIFIED · 12 SACHETS PER BOX",
   /** JOB (lineup): three ways to fuel, side by side, with the price and ADD TO CART in reach. */
   lineup: {
     kicker: "THE LINEUP",
     title1: "Three ways",
     title2: "to fuel.",
     twelve: "12 SACHETS",
-    perPouch: "per pouch",
+    perPouch: "per box",
     perSachet: "per sachet",
     add: "ADD TO CART",
     carousel: "Flavours",
     badges: ["12 SACHETS", "NO MIXING", "HALAL CERTIFIED", "POCKET-SIZE"],
     inside: { title: "WHAT'S IN IT?", items: [
-      { name: "RED BURN", line: "Pomegranate and beet honey. Stim-free." },
+      { name: "RED BURN", line: "Beetroot honey. Stim-free." },
       { name: "GOLD", line: "Vanilla honey with 150 mg of caffeine and L-theanine." },
       { name: "CREATINE", line: "5 g of creatine in every honey sachet." },
     ] },
     use: { title: "HOW DO I USE IT?" },
-    box: { title: "BUILD YOUR BOX", line: "Pick how many pouches of each flavour.", total: "Total", add: "ADD BOX TO CART", pouches: "pouches" },
+    box: { title: "BUILD YOUR BOX", line: "Pick how many boxes of each flavour.", total: "Total", add: "ADD BOX TO CART", pouches: "boxes" },
   },
   /** JOB (colour blocks): one full-bleed block per product in its flavour colour: a huge three-word headline and four confirmed callouts. */
   blocks: { shop: "SHOP", statsLabel: "THE FACTS" },
@@ -125,8 +125,7 @@ const SHARED = {
     title2: "in.",
     cards: [
       { key: "honey", name: "Honey", line: "Real honey is the base of every sachet.", tag: "" },
-      { key: "pomegranate", name: "Pomegranate", line: "Pomegranate and beet: the flavour of RED BURN.", tag: "RED BURN" },
-      { key: "beetroot", name: "Beetroot", line: "Beet with pomegranate in real honey. Stim-free.", tag: "RED BURN" },
+      { key: "beetroot", name: "Beetroot", line: "Beetroot in raw honey. Stim-free.", tag: "RED BURN" },
       { key: "caffeine", name: "Caffeine + L-theanine", line: "150 mg of caffeine with L-theanine in every GOLD sachet.", tag: "GOLD" },
       { key: "creatine", name: "Creatine", line: "5 g of creatine in every CREATINE sachet.", tag: "CREATINE" },
     ],
@@ -182,7 +181,7 @@ const SHARED = {
   },
   /** JOB (mini add-to-cart bar, phones): buying stays one tap after the lineup scrolls away. */
   miniBar: { add: "ADD TO CART", choose: "Choose a flavour" },
-  /** JOB (closing band): mirrors the hero: the three pouches, FUEL THE GRIND and one pill button. */
+  /** JOB (closing band): mirrors the hero: the three boxes, FUEL THE GRIND and one pill button. */
   closing: { title1: "Fuel the", title2: "grind.", cta: "SHOP THE LINEUP" },
   /** JOB (closing section): one last clear action. */
   finalCta: { title1: "Pick your moment.", title2: "Rip. Sip. Go.", cta: "SHOP THE LINEUP" },
@@ -210,8 +209,8 @@ const SHARED = {
     compareNew: "THE SACHET",
     /** JOB: make the value clear and soften the price. */
     getKicker: "WHAT YOU GET",
-    getTitle: "In every pouch.",
-    getLine: "12 sachets in one stand-up pouch.",
+    getTitle: "In every box.",
+    getLine: "12 sachets in one box.",
     /** JOB: the facts table, honest about what is not confirmed. */
     /** JOB: a full-bleed moment of flavour before the facts: what is in it (details TBC until supplied). */
     bannerKicker: "WHAT IS IN IT",
@@ -225,7 +224,7 @@ const SHARED = {
   /** JOB (home FAQ): remove the last doubts about delivery and the basics. */
   homeFaq: [
     { q: "What is MIEL+?", a: "Honey fuel in single-serve sachets: real honey, the dose already set, nothing to mix." },
-    { q: "How many sachets are in a pouch?", a: "12 sachets in every pouch." },
+    { q: "How many sachets are in a box?", a: "12 sachets in every box." },
     { q: "How much caffeine is in GOLD?", a: "150 mg of caffeine per sachet, with L-theanine." },
     { q: "Is it halal certified?", a: "Every pack carries the HALAL CERTIFIED mark." },
     { q: "Do you deliver in Lebanon?", a: "Yes. We deliver across Lebanon for a flat {fee} delivery fee. We confirm delivery details with you on WhatsApp." },
@@ -273,7 +272,7 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
     stats: [
       { value: "150", unit: "mg", caption: "caffeine + L-theanine" },
       { value: "~21", unit: "g", caption: "per sachet" },
-      { value: "12", unit: "", caption: "sachets per pouch" },
+      { value: "12", unit: "", caption: "sachets per box" },
       { value: "0", unit: "", caption: "mixing" },
     ],
     tagline: "HONEY FOR ENERGY AND FOCUS",
@@ -300,14 +299,14 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
     stat: { value: "22", unit: "g", caption: "per sachet" },
     stats: [
       { value: "22", unit: "g", caption: "per sachet" },
-      { value: "12", unit: "", caption: "sachets per pouch" },
+      { value: "12", unit: "", caption: "sachets per box" },
       { value: "0", unit: "", caption: "caffeine: stim-free" },
       { value: "0", unit: "", caption: "mixing" },
     ],
     tagline: "HONEY FOR ENDURANCE",
     taglineShort: "ENDURANCE",
     headline: "Built for the long push.",
-    body: "Honey is fast-digesting carbohydrate your muscles can use while you move, past the hour mark when the tank runs low. Pomegranate and beet. No caffeine, so it fits any time of day.",
+    body: "Honey is fast-digesting carbohydrate your muscles can use while you move, past the hour mark when the tank runs low. Beetroot and sea salt in raw honey. No caffeine, so it fits any time of day.",
     whyToday: "Try it on a training day, not on race day.",
     takeWhen: ["Long run", "Long ride", "Hour two"],
     benefits: [
@@ -316,7 +315,7 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
       { title: "Nothing to mix, nothing to carry but the sachet", text: "Tear it, take it, keep going." },
     ],
     compare: { old: "Bottle, powder, mixing", now: "A sachet in your pocket" },
-    description: "Fast-digesting honey carbs in pomegranate and beet. Stim-free.",
+    description: "Fast-digesting honey carbs with beetroot. Stim-free.",
     moment: { label: "THE LONG PUSH", category: "ENDURANCE", line: "Fast-digesting honey carbs for past the hour mark. Stim-free." },
     chips: ["12 SACHETS", "22 G EACH", "STIM-FREE"],
     spec: "22G · STIM-FREE",
@@ -329,7 +328,7 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
     stats: [
       { value: "5", unit: "g", caption: "creatine per sachet" },
       { value: "20", unit: "g", caption: "per sachet" },
-      { value: "12", unit: "", caption: "sachets per pouch" },
+      { value: "12", unit: "", caption: "sachets per box" },
       { value: "0", unit: "", caption: "scoops" },
     ],
     tagline: "HONEY FOR STRENGTH",
@@ -374,14 +373,14 @@ const PRODUCTS_OFF: Record<string, ProductCopy> = {
     descriptor3: "Honey for distance",
     tagline: "HONEY FOR DISTANCE",
     taglineShort: "HONEY FOR DISTANCE",
-    body: "Stim-free pomegranate-and-beet honey. No caffeine. No mixing.",
+    body: "Stim-free beetroot honey. No caffeine. No mixing.",
     benefits: [
-      { title: "Pomegranate and beet honey", text: "Made with real honey, 22 g in every sachet." },
+      { title: "Beetroot honey", text: "Made with real honey, 22 g in every sachet." },
       { title: "Stim-free", text: "No caffeine, so it fits any time of day." },
       { title: "Nothing to mix, nothing to carry but the sachet", text: "Tear it, take it, keep going." },
     ],
-    description: "Stim-free pomegranate-and-beet honey.",
-    moment: { label: "THE LONG PUSH", category: "HONEY FOR DISTANCE", line: "Stim-free pomegranate-and-beet honey. No caffeine. No mixing." },
+    description: "Stim-free beetroot honey.",
+    moment: { label: "THE LONG PUSH", category: "HONEY FOR DISTANCE", line: "Stim-free beetroot honey. No caffeine. No mixing." },
   },
   creatine: {
     ...PRODUCTS_ON.creatine,

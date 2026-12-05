@@ -72,7 +72,7 @@ export function HeroMedia({ mp4, webm, poster, posterSet, fallback }: { mp4: str
         <img src={poster} alt="" width={1920} height={1080} srcSet={posterSet ?? undefined} sizes="100vw" decoding="async" fetchPriority="high" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${still ? "opacity-100" : "opacity-0"}`} />
       ) : fallback ? (
         <div className="hidden md:block">
-          {/* not on phones: a hidden lazy image is never fetched, so the pouch (LCP) has the whole connection */}
+          {/* not on phones: a hidden lazy image is never fetched, so the carton (LCP) has the whole connection */}
           <Photo src={fallback.src} alt="" sizes="100vw" position="50% 52%" className="absolute inset-0 h-full w-full opacity-60" />
         </div>
       ) : null}

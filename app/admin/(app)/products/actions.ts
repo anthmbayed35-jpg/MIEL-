@@ -125,7 +125,7 @@ export async function updateImage(_p: ActionState, fd: FormData): Promise<Action
 async function updateImageImpl(_p: ActionState, fd: FormData): Promise<ActionState> {
   const admin = await requirePerm("products.write");
   const imgId = String(fd.get("image_id"));
-  const kinds = ["pouch-hero", "flat-lay", "sachet-open", "ingredients", "extra"];
+  const kinds = ["carton", "carton-angle", "sachets", "extra", "pouch-hero", "flat-lay", "sachet-open", "ingredients"];
   const kind = kinds.includes(String(fd.get("kind"))) ? String(fd.get("kind")) : "extra";
   const img = must(await getDb().from("product_images").update({ alt: String(fd.get("alt") ?? "").trim(), label: String(fd.get("label") ?? "").trim().toUpperCase().slice(0, 24), kind }).eq("id", imgId).select().single()) as Row;
   await audit(admin, "image_update", "product", img.product_id);

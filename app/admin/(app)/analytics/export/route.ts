@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   const a = await analytics();
   let head: string[] = [];
   let rows: unknown[][] = [];
-  if (kind === "products") { head = ["product", "pouches", "revenue_usd"]; rows = a.products.map((p) => [p.product, p.qty, p.revenue]); }
+  if (kind === "products") { head = ["product", "cartones", "revenue_usd"]; rows = a.products.map((p) => [p.product, p.qty, p.revenue]); }
   else if (kind === "regions") { head = ["region", "orders", "revenue_usd"]; rows = a.regions.map((r) => [r.region, r.orders, r.revenue]); }
   else if (kind === "discounts") { head = ["code", "orders", "discount_given_usd", "revenue_usd"]; rows = a.discounts.map((d) => [d.code, d.orders, d.discount, d.revenue]); }
   else if (kind === "funnel") { head = ["step", "unique_sessions"]; rows = a.funnel.map((f) => [f.step, f.count]); }

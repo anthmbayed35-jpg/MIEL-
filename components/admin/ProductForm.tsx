@@ -21,7 +21,7 @@ export function ProductForm({ product, others }: { product?: Row; others: Row[] 
           <Field label="Title"><input name="name" required defaultValue={p.name} className="a-input" placeholder="RED BURN" /></Field>
           <Field label="Slug (URL)" hint="/products/your-slug"><input name="slug" required defaultValue={p.slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" className="a-input" placeholder="red-burn" /></Field>
           <Field label="Descriptor"><input name="descriptor" defaultValue={p.descriptor} className="a-input" placeholder="Endurance Honey" /></Field>
-          <Field label="Flavor"><input name="flavor" defaultValue={p.flavor} className="a-input" placeholder="Pomegranate + beet" /></Field>
+          <Field label="Flavor"><input name="flavor" defaultValue={p.flavor} className="a-input" placeholder="Beetroot" /></Field>
           <Field label="Status">
             <select name="status" defaultValue={p.status} className="a-input">
               <option value="active">Active (visible in the store)</option>
@@ -31,7 +31,7 @@ export function ProductForm({ product, others }: { product?: Row; others: Row[] 
           </Field>
           <Field label="Type">
             <select name="kind" defaultValue={p.kind} className="a-input">
-              <option value="single">Single pouch</option>
+              <option value="single">Single carton</option>
               <option value="bundle">Bundle (made of other products)</option>
             </select>
           </Field>
@@ -42,12 +42,12 @@ export function ProductForm({ product, others }: { product?: Row; others: Row[] 
       <Card>
         <SectionTitle>Pricing & sachets</SectionTitle>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-          <Field label="Pouch price (USD)"><input name="price" type="number" step="0.01" min="0" required defaultValue={p.price} className="a-input" /></Field>
+          <Field label="Carton price (USD)"><input name="price" type="number" step="0.01" min="0" required defaultValue={p.price} className="a-input" /></Field>
           <Field label="Compare-at price" hint="Optional crossed-out price"><input name="compare_at_price" type="number" step="0.01" min="0" defaultValue={p.compare_at_price ?? ""} className="a-input" /></Field>
-          <Field label="Sachets per pouch"><input name="sachet_count" type="number" min="1" defaultValue={p.sachet_count} className="a-input" /></Field>
+          <Field label="Sachets per carton"><input name="sachet_count" type="number" min="1" defaultValue={p.sachet_count} className="a-input" /></Field>
           <Field label="Sachet weight (g)"><input name="sachet_weight_g" type="number" step="0.1" min="0" defaultValue={p.sachet_weight_g ?? ""} className="a-input" /></Field>
         </div>
-        <p className="mt-3 text-[14px] text-body">Per-sachet price is automatic: pouch price ÷ sachets, currently <span className="mono">${perSachet(Number(p.price) || 0).toFixed(2)}</span> at 12 sachets.</p>
+        <p className="mt-3 text-[14px] text-body">Per-sachet price is automatic: carton price ÷ sachets, currently <span className="mono">${perSachet(Number(p.price) || 0).toFixed(2)}</span> at 12 sachets.</p>
       </Card>
 
       <Card>

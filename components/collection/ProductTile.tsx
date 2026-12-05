@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { findPhoto, type Product } from "@/config/products";
+import { packshot, type Product } from "@/config/products";
 import { copy } from "@/config/copy";
 import { money, perSachet } from "@/lib/format";
 import { Photo } from "../Photo";
@@ -9,14 +9,14 @@ import { AddToCart } from "./AddToCart";
 const solid = (rgba: string) => rgba.replace(/rgba\(([^)]+),\s*[\d.]+\)/, "rgb($1)");
 
 /**
- * One product on a collection page: the pouch packshot of the product record (its pouch photo, else its first gallery image) on a panel in the
+ * One product on a collection page: the carton packshot of the product record (its carton photo, else its first gallery image) on a panel in the
  * flavour colour (object-fit contain with padding: never cropped, a fixed aspect ratio so nothing shifts), the name, the three-word descriptor, the spec
- * line, "12 SACHETS", the price per pouch with the price per sachet under it, ADD TO CART (a SOLD OUT state with a WhatsApp question instead when
+ * line, "12 SACHETS", the price per box with the price per sachet under it, ADD TO CART (a SOLD OUT state with a WhatsApp question instead when
  * there is nothing to sell) and a link to the product page. No urgency wording anywhere.
  */
 export function ProductTile({ p, priority, whatsapp }: { p: Product; priority: boolean; whatsapp: string }) {
   const c = copy();
-  const photo = findPhoto(p, "pouch-hero") ?? p.images[0];
+  const photo = packshot(p);
   const href = `/products/${p.slug}`;
   const wa = `https://wa.me/${whatsapp}?text=${encodeURIComponent(c.collection.notifyText.replace("{name}", p.name))}`;
   return (
@@ -24,7 +24,7 @@ export function ProductTile({ p, priority, whatsapp }: { p: Product; priority: b
       <Link href={href} aria-label={`${p.name} product page`} className="relative block aspect-square overflow-hidden md:aspect-[4/5]" style={{ background: solid(p.glow) }}>
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/25 to-transparent" />
         {photo ? (
-          <Photo src={photo.src} alt={`${p.name} honey pouch`} sizes="(min-width: 1024px) 320px, (min-width: 768px) 38vw, 68vw" priority={priority} fit="contain" className="absolute inset-0 h-full w-full p-5 md:p-6" />
+          <span className="packshot absolute inset-[6%] block"><Photo src={photo.src} alt={photo.alt} sizes="(min-width: 1024px) 320px, (min-width: 768px) 38vw, 68vw" priority={priority} fit="contain" className="h-full w-full" /></span>
         ) : (
           <span role="img" aria-label={`${p.name} (image placeholder)`} className="absolute inset-0 flex items-center justify-center">
             <span className="mono !text-body opacity-70">{p.name}</span>

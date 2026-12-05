@@ -256,7 +256,7 @@ test("flavour switcher, quantity, add to cart across all three flavours, cart dr
   await ctx.close();
 });
 
-test("product pages: every gallery loads, GOLD's flat-lay slot shows the pouch, the sticky bar appears on a phone, FAQ and prices are there", async ({ browser }) => {
+test("product pages: every gallery loads, the sticky bar appears on a phone, FAQ and prices are there", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
   const page = await ctx.newPage();
   for (const slug of ["red-burn", "gold", "creatine"]) {

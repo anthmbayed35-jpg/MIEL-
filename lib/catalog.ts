@@ -49,7 +49,7 @@ export function rowToProduct(r: Row, imgs: Row[]): Product {
     .map((i) => ({ kind: i.kind, src: i.src, alt: i.alt || `${r.name} photo`, label: i.label || String(i.kind).toUpperCase() }));
   return {
     id: r.id, slug: r.slug, name: r.name, descriptor: r.descriptor, flavor: r.flavor, spec: r.spec,
-    price: Number(r.price), glow: r.glow, imageAlt: `${r.name} ${r.descriptor} pouch`, images: photos,
+    price: Number(r.price), glow: r.glow, imageAlt: `${r.name} ${r.descriptor} carton, 12 sachets`, images: photos,
     ogImage: r.og_image ?? undefined, description: r.description, chips: r.chips ?? [], compareSpec: r.compare_spec || r.spec,
     facts: r.facts ?? [], ingredients: r.ingredients ?? null, allergens: r.allergens ?? null, warning: r.warning ?? null,
     howTo: r.how_to ?? [], why: r.why ?? [], faqs: r.faqs ?? [],

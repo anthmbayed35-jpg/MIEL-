@@ -411,11 +411,13 @@ html.grain body::after {
 
 /* ---------- CODENUTRA-STYLE LOOK ---------- */
 /* Tilted product photo: a rounded 4:5 card rotated about -8 degrees with a soft, deep shadow. Set --tilt (deg). */
+.packshot { transform: rotate(var(--tilt, 0deg)); filter: drop-shadow(0 22px 24px rgba(0, 0, 0, 0.5)); }
 .tilt { transform: rotate(var(--tilt, -8deg)); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45), 0 10px 20px rgba(0, 0, 0, 0.3); border-radius: 22px; overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) { .tilt-live { transition: transform 300ms ease-out; } .tilt-live:hover { transform: rotate(calc(var(--tilt, -8deg) + 2deg)) translateY(-6px); } }
 
 /* Colour blocks: full-bleed, one per flavour. --block (background) and --ink (text) are set inline. */
-.block { background: var(--block); color: var(--ink); }
+/* section.block only: the Tailwind utility class "block" (display: block) is used on spans inside the blocks and must not pick this up */
+section.block { background: var(--block); color: var(--ink); }
 .block .mono, .block .eyebrow { color: var(--ink); }
 .block .eyebrow::before { background: var(--ink); }
 
@@ -465,7 +467,7 @@ html.grain body::after {
 .hs-fit-cover { object-fit: cover; }
 .hs-fit-contain { object-fit: contain; }
 .hs-cutout { transform: rotate(var(--tilt, -8deg)); filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.5)); }
-.hs-second { position: absolute; z-index: 25; bottom: -3%; left: -24%; width: 46%; aspect-ratio: var(--r2); }
+.hs-second { position: absolute; z-index: 25; bottom: -3%; left: -40%; width: 46%; aspect-ratio: var(--r2); }
 .hs-bottom { position: absolute; z-index: 30; left: 20px; right: 20px; bottom: 56px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .hs-bottom p { max-width: 34ch; font-size: 16px; line-height: 1.4; color: #e7e4dc; }
 @media (min-width: 768px) {
@@ -514,10 +516,10 @@ html.grain body::after {
   .hs-product { position: static; transform: none; left: auto; right: auto; bottom: auto; flex: 1 1 0; min-height: 0; height: auto; max-width: none; width: 100%; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; container-type: size; }
   .hs-pouch { width: auto; height: min(100cqh, calc(var(--hs-pw, 80vw) / var(--r))); aspect-ratio: var(--r); }
 }
-@media (max-width: 1023px) and (orientation: portrait) and (min-height: 501px) { .hs-pouch { --hs-pw: min(80vw, 460px); } }
+@media (max-width: 1023px) and (orientation: portrait) and (min-height: 501px) { .hs-pouch { --hs-pw: min(76vw, 440px); } }
 @media (max-height: 500px) and (orientation: landscape) { .hs-product { grid-column: 2; grid-row: 1 / span 2; } .hs-pouch { --hs-pw: 40vw; } }
-/* the sachet overlaps a corner of the pouch but stays on the screen */
-@media (max-width: 1023px) and (orientation: portrait) and (min-height: 501px), (max-height: 500px) and (orientation: landscape) { .hs-second { left: -14%; width: 42%; } }
+/* the sachets lean beside the carton (they touch its edge only) and stay on the screen */
+@media (max-width: 1023px) and (orientation: portrait) and (min-height: 501px), (max-height: 500px) and (orientation: landscape) { .hs-second { left: -11%; width: 34%; } }
 .hs-btn { background: rgba(20, 18, 15, 0.55); transition: border-color 150ms, color 150ms; }
 .hs-fill { display: block; height: 100%; width: 100%; background: #dafc69; transform-origin: left; }
 .hs-fill[data-run] { animation-name: hs-run; animation-timing-function: linear; animation-fill-mode: forwards; }

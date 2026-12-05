@@ -8,6 +8,8 @@ import { Blobs } from "@/components/Blobs";
 import { Footer } from "@/components/Sections";
 import { ClosingCta } from "@/components/HomeSections";
 import { closingMedia, lifestyleFor } from "@/lib/media";
+import { galleryPhotos, packshot } from "@/config/products";
+import { photoSet } from "@/components/Photo";
 import { primaryOf } from "@/lib/collections";
 import { Gallery } from "@/components/product/Gallery";
 import { AddOneButton, BuyBox } from "@/components/product/BuyBox";
@@ -40,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return {};
   const tag = p.pageCopy?.tagline;
   const title = p.seoTitle || (tag ? `${p.name} | ${tag}` : `${p.name} ${p.descriptor}`);
-  const description = p.seoDescription || `${tag ? `${sentence(tag)}. ` : ""}${p.description} ${p.sachetCount ?? 12} sachets per pouch. Delivered across Lebanon.`;
+  const description = p.seoDescription || `${tag ? `${sentence(tag)}. ` : ""}${p.description} ${p.sachetCount ?? 12} sachets per box. Delivered across Lebanon.`;
   return {
     title,
     description,
@@ -59,7 +61,10 @@ export default async function ProductPage({ params }: Props) {
 
   // richer gallery: the supplied lifestyle pictures (4:5) follow the product photos; none are added while the files are missing
   const shots = lifestyleFor(p).flatMap((x, i) => (x.tall.kind === "file" ? [{ kind: "extra" as const, src: x.tall.slot.path, alt: `${p.name} lifestyle image ${i + 1}`, label: "LIFESTYLE" }] : []));
-  const gallery = shots.length ? { ...p, images: [...p.images, ...shots] } : p;
+  const gallery = shots.length ? { ...p, images: [...galleryPhotos(p), ...shots] } : { ...p, images: galleryPhotos(p) };
+  // structured data: the carton first, then the gallery, as absolute URLs of a 1080 px WebP
+  const imageUrl = (src: string) => (photoSet(src)?.src ?? src).replace(/^\//, "");
+  const ldImages = [...new Set([packshot(p), ...galleryPhotos(p)].filter((x): x is NonNullable<typeof x> => !!x).map((i) => `${SITE.url}/${imageUrl(i.src)}`))];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -67,9 +72,7 @@ export default async function ProductPage({ params }: Props) {
     name: `${p.name} ${p.descriptor}`,
     description: p.description,
     brand: { "@type": "Brand", name: SITE.name },
-    image: p.images.length
-      ? p.images.map((i) => `${SITE.url}${i.src}-1080.webp`)
-      : `${SITE.url}/products/${p.slug}/opengraph-image`,
+    image: ldImages.length ? ldImages : `${SITE.url}/products/${p.slug}/opengraph-image`,
     url: `${SITE.url}/products/${p.slug}`,
     offers: {
       "@type": "Offer",

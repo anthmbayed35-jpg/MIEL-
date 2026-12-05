@@ -6,11 +6,11 @@ export const dynamic = "force-dynamic";
 /**
  * Serves /public/media at request time (the media slots of config/media.ts). Next serves the files that existed when the server
  * started; this route also serves a file that was added afterwards, and supports Range requests (iOS Safari needs them for video).
- * Only the three media folders and plain file names with a media extension are served: no path can leave /public/media.
+ * Only the media folders listed below and plain file names with a media extension are served: no path can leave /public/media.
  */
 const TYPES: Record<string, string> = { ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".mp4": "video/mp4", ".webm": "video/webm" };
 const NAME = /^[a-z0-9][a-z0-9._-]{0,80}$/;
-const FOLDERS = new Set(["hero", "lifestyle", "cta", "proof"]);
+const FOLDERS = new Set(["hero", "lifestyle", "cta", "proof", "slides", "products"]);
 
 export async function GET(req: Request, ctx: { params: Promise<{ path: string[] }> }) {
   const { path: parts } = await ctx.params;

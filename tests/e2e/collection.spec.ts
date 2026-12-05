@@ -41,7 +41,7 @@ test("the page: breadcrumb, H1, line, facts, the three products in order with pi
   await expect(page.locator("h1")).toHaveText("THE LINEUP");
   await expect(page.getByText("Three honeys. One job: fuel the grind.")).toBeVisible();
   const facts = await page.getByRole("list", { name: "Facts" }).locator("li").allInnerTexts();
-  expect(facts).toEqual(["HALAL CERTIFIED", "12 SACHETS PER POUCH", "DELIVERY ACROSS LEBANON"]);
+  expect(facts).toEqual(["HALAL CERTIFIED", "12 SACHETS PER BOX", "DELIVERY ACROSS LEBANON"]);
 
   const tiles = page.locator("article[data-product]");
   await expect(tiles).toHaveCount(3);
@@ -149,7 +149,7 @@ test("SEO: title, description, canonical, Open Graph, CollectionPage with an Ite
   expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toMatch(/\/collections\/the-lineup$/);
   expect(await page.locator('meta[property="og:title"]').getAttribute("content")).toBe("The Lineup | MIEL+");
   expect(await page.locator('meta[property="og:description"]').getAttribute("content")).toBeTruthy();
-  expect(await page.locator('meta[property="og:image"]').getAttribute("content")).toMatch(/\/images\//); // the first product's picture
+  expect(await page.locator('meta[property="og:image"]').getAttribute("content")).toMatch(/lineup-group-og\.jpg$/); // the lineup group scene
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').allInnerTexts())[0]);
   expect(ld["@type"]).toBe("CollectionPage");
   expect(ld.mainEntity["@type"]).toBe("ItemList");

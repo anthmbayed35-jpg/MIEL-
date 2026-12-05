@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { captureCheckout, placeOrder, quoteAction, type QuoteView } from "@/app/actions/checkout";
 import { SACHETS_PER_POUCH } from "@/config/site";
+import { CartThumb } from "../CartThumb";
 import { money } from "@/lib/format";
 import { HEARD_FROM_OPTIONS, zoneForGovernorate } from "@/lib/lebanon";
 import type { CheckoutGovernorate } from "@/lib/locations";
@@ -204,7 +205,8 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
       <ul className="divide-y divide-white/10">
         {items.map(({ p, qty }) => (
           <li key={p.id} className="flex items-start justify-between gap-3 py-3 first:pt-0">
-            <div>
+            <CartThumb src={p.thumb} alt={p.thumbAlt ?? `${p.name} carton`} glow={p.glow} width={48} />
+            <div className="min-w-0 flex-1">
               <p className="display text-[18px]">{p.name}</p>
               <p className="text-[15px] text-body">
                 {qty} × {SACHETS_PER_POUCH} sachets · {money(p.price)}

@@ -119,7 +119,7 @@ async function checkImage(kind: "bg" | "phone" | "cutout" | "second" | "poster",
     if (ratio < 1.3) out.push(`This is ${w}x${h}, a tall picture. A desktop background should be wide (16:9, 1920x1080); on a desktop it will be cropped around the focal point.`);
     if (w < 1600) out.push(`Only ${w}px wide: below 1600px a desktop background looks soft. Recommended 1920x1080.`);
   } else {
-    if (!/image\/(png|webp)/.test(file.type)) out.push("Use a PNG or WebP with a transparent background; a JPG cannot be transparent, so the pouch would sit in a box.");
+    if (!/image\/(png|webp)/.test(file.type)) out.push("Use a PNG or WebP with a transparent background; a JPG cannot be transparent, so the carton would sit in a box.");
     else {
       const c = document.createElement("canvas");
       c.width = Math.min(w, 200);
@@ -129,11 +129,11 @@ async function checkImage(kind: "bg" | "phone" | "cutout" | "second" | "poster",
         g.drawImage(bmp, 0, 0, c.width, c.height);
         const px = (x: number, y: number) => g.getImageData(x, y, 1, 1).data[3];
         const corners = [px(0, 0), px(c.width - 1, 0), px(0, c.height - 1), px(c.width - 1, c.height - 1)];
-        if (corners.every((a) => a > 250)) out.push("This picture has no transparent background (all four corners are solid). Use a cut-out so the pouch floats; otherwise it is shown as a rectangle.");
+        if (corners.every((a) => a > 250)) out.push("This picture has no transparent background (all four corners are solid). Use a cut-out so the carton floats; otherwise it is shown as a rectangle.");
       }
     }
-    if (w < 800) out.push(`Only ${w}px wide: a pouch under 800px wide looks soft on big phones. Recommended about 1200x1500 (4:5).`);
-    if (Math.abs(ratio - 0.8) > 0.25) out.push(`The shape is ${w}x${h}. Pouch cut-outs work best at about 4:5.`);
+    if (w < 800) out.push(`Only ${w}px wide: a carton under 800px wide looks soft on big phones. Recommended about 1200x1500 (4:5).`);
+    if (Math.abs(ratio - 0.8) > 0.25) out.push(`The shape is ${w}x${h}. Carton cut-outs work best at about 4:5.`);
   }
   bmp.close();
   return out;
@@ -346,7 +346,7 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
                 {customHref && <input value={cur.buttonHref} maxLength={LIMITS.href} onChange={(e) => patch({ buttonHref: e.target.value })} placeholder="/page or https://..." className="a-input mt-2" aria-label="Custom URL" />}
               </Field>
               <Field label={`Fact pill (optional, ${cur.pill.length}/${LIMITS.pill})`}><input value={cur.pill} maxLength={LIMITS.pill} onChange={(e) => patch({ pill: e.target.value })} className="a-input" /></Field>
-              <Field label="Product image alt text"><input value={cur.productAlt} maxLength={140} onChange={(e) => patch({ productAlt: e.target.value })} placeholder="e.g. RED BURN pouch" className="a-input" /></Field>
+              <Field label="Product image alt text"><input value={cur.productAlt} maxLength={140} onChange={(e) => patch({ productAlt: e.target.value })} placeholder="e.g. RED BURN carton" className="a-input" /></Field>
             </div>
 
             <div className="mt-5 grid gap-4 md:grid-cols-2">

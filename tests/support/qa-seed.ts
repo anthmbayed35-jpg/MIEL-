@@ -42,7 +42,7 @@ export async function qaSeed(dir: string, opts: { orders?: number; customers?: n
 
   db.transaction(() => {
     // ---- products + inventory
-    const flavours = ["Pomegranate", "Vanilla", "Citrus", "Cocoa", "Berry", "Mint", "Mango", "Coffee", "Ginger", "Plain"];
+    const flavours = ["Cherry", "Vanilla", "Citrus", "Cocoa", "Berry", "Mint", "Mango", "Coffee", "Ginger", "Plain"];
     const insProd = db.prepare(
       "INSERT INTO products (id, slug, kind, name, descriptor, flavor, description, spec, price_cents, sachet_count, chips, status, sort, bundle_items) VALUES (?,?,?,?,?,?,?,?,?,12,?,?,?,?)",
     );

@@ -31,8 +31,8 @@ const ratioOf = (pic: Pic | null, kind: "cutout" | "photo") => (kind === "photo"
 /**
  * One slide, drawn the same way on the storefront (server resolved pictures: components/hero/SlideView.tsx) and in the admin previews (browser
  * resolved pictures). Layers, back to front: background (focal point decides what a crop keeps), colour tint, scrim, then the layout:
- * headline, product (pouch box + optional sachet) and bottom text + button. The CSS in app/globals.css arranges them: overlapping on desktop,
- * a stacked column on phones (the pouch never behind text), two columns on landscape phones.
+ * headline, product (carton + optional sachets) and bottom text + button. The CSS in app/globals.css arranges them: overlapping on desktop,
+ * a stacked column on phones (the carton never behind text), two columns on landscape phones.
  */
 export function SlideLayout({ slide, pics, index, heading = "h2", eager = false }: { slide: Slide; pics: SlidePics; index: number; heading?: "h1" | "h2" | "p"; eager?: boolean }) {
   const first = index === 0 || eager; // eager: the admin previews load every picture at once (they sit in iframes that are not scrolled into view)
@@ -40,7 +40,7 @@ export function SlideLayout({ slide, pics, index, heading = "h2", eager = false 
   const lines = slide.headline.split("\n").filter(Boolean);
   const Head = heading;
   const color = slide.headlineColor === "acid" ? "#DAFC69" : slide.headlineColor === "flavour" ? ov.tint : "#F2EFE8";
-  const alt = slide.productAlt || `${lines[0] ?? "MIEL+"} pouch`;
+  const alt = slide.productAlt || `${lines[0] ?? "MIEL+"} carton`;
   const base = `radial-gradient(120% 90% at 50% 15%, color-mix(in srgb, ${ov.color} 55%, #23201C) 0%, #23201C 78%)`;
   const r = ratioOf(pics.product, slide.productKind);
   const r2 = ratioOf(pics.second, slide.secondKind);

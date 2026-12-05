@@ -6,7 +6,7 @@ import { exec, one, query } from "../support/e2e-db";
 
 /**
  * THE SIDE MENU (hamburger): the BECOME AN AMBASSADOR link next to SHOP and FAQ (and in the footer's Company column), and the three product
- * cards showing the POUCH PACKSHOT of each product record, present the moment the menu opens. The menu is opened right after the page has
+ * cards showing the CARTON PACKSHOT of each product record, present the moment the menu opens. The menu is opened right after the page has
  * loaded and every product image must already be loaded (naturalWidth above 0), be the first gallery image of its product, and sit in the
  * lineup order. MENU_SHOTS_DIR=before|after also saves cold-cache Slow 4G screenshots (.scratch/menu/<dir>/) at 360, 390 and 1440.
  */
@@ -20,7 +20,7 @@ const openMenu = (page: Page) => page.getByRole("button", { name: "MENU" }).eval
 const SIZES: [number, number][] = [[360, 640], [390, 844], [1440, 900]];
 
 for (const [w, h] of SIZES) {
-  test(`menu at ${w}px: the Ambassador link, and the three pouch packshots loaded the moment it opens`, async ({ browser }) => {
+  test(`menu at ${w}px: the Ambassador link, and the three carton packshots loaded the moment it opens`, async ({ browser }) => {
     const ctx = await ctxFor(browser, w, h);
     const page = await ctx.newPage();
     await page.goto("/", { waitUntil: "load" });
@@ -36,7 +36,7 @@ for (const [w, h] of SIZES) {
     expect((await amb.boundingBox())!.height).toBeGreaterThanOrEqual(48);
     expect((await amb.boundingBox())!.x + (await amb.boundingBox())!.width).toBeLessThanOrEqual(w);
 
-    // product cards: RED BURN, GOLD, CREATINE in lineup order, each with its pouch packshot loaded
+    // product cards: RED BURN, GOLD, CREATINE in lineup order, each with its carton packshot loaded
     const cards = menu.locator("ul").last().locator("> li");
     await expect(cards).toHaveCount(3);
     const names = await cards.locator(".display").allInnerTexts();
@@ -50,7 +50,7 @@ for (const [w, h] of SIZES) {
     for (const [k, slug] of ["red-burn", "gold", "creatine"].entries()) {
       const first = one<{ src: string }>("SELECT pi.src FROM product_images pi JOIN products p ON p.id = pi.product_id WHERE p.slug = ? ORDER BY pi.sort LIMIT 1", slug)!.src;
       expect(imgs[k].src, slug).toBe(`${first}-480.webp`);
-      expect(imgs[k].alt).toMatch(new RegExp(`${slug.replace("-", " ")} honey pouch`, "i"));
+      expect(imgs[k].alt).toMatch(new RegExp(`${slug.replace("-", " ")} carton`, "i"));
       expect(imgs[k].w).toBeGreaterThan(0);
       expect(imgs[k].box).toBeGreaterThan(40);
     }

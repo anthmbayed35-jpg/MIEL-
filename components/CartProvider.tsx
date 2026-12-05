@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { trackEvent } from "@/lib/track-client";
 
-export type CartProduct = { id: string; name: string; price: number; slug: string; flavor?: string; soldOut?: boolean };
+export type CartProduct = { id: string; name: string; price: number; slug: string; flavor?: string; soldOut?: boolean; /** small carton picture (480 px WebP) and its alt text and panel colour */ thumb?: string | null; thumbAlt?: string; glow?: string };
 
 type Lines = Record<string, number>; // productId -> qty
 

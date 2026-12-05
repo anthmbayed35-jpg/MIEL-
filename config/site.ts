@@ -17,10 +17,10 @@ export const FEATURED_SLUG = "red-burn";
 export const CURRENCY = "USD";
 export const CURRENCY_SYMBOL = "$";
 
-/** One pouch = this many sachets. */
+/** One box = this many sachets. */
 export const SACHETS_PER_POUCH = 12;
 
-/** Pouch price. Change this one number to test $25 / $30 / $35. */
+/** Box price. Change this one number to test $25 / $30 / $35. */
 export const POUCH_PRICE = 30;
 
 // TODO: replace placeholders

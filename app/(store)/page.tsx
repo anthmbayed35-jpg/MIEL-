@@ -27,7 +27,7 @@ export default async function Home() {
    * Never add fake ratings, sales counts, press logos, testimonials, athlete names or customer photos.
    */
   const sections: Record<string, React.ReactNode> = {
-    // 2. Hero slideshow (admin: Storefront > Hero slideshow): giant headline behind a tilted pouch, pill button, arrows
+    // 2. Hero slideshow (admin: Storefront > Hero slideshow): giant headline behind a tilted carton, pill button, arrows
     hero: <Hero slides={slideshow.slides} settings={slideshow.settings} />,
     // 3. Ticker: confirmed facts, always moving
     ticker: <Ticker />,

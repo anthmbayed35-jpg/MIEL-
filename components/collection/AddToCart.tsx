@@ -2,7 +2,7 @@
 
 import { useCart } from "../CartProvider";
 
-/** ADD TO CART on a collection tile: puts one pouch in the cart and opens the cart drawer, without leaving the page. */
+/** ADD TO CART on a collection tile: puts one box in the cart and opens the cart drawer, without leaving the page. */
 export function AddToCart({ id, name, label }: { id: string; name: string; label: string }) {
   const { add } = useCart();
   return (

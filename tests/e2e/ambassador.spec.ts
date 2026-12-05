@@ -230,7 +230,7 @@ test("an ambassador session never opens the admin, and an admin session is not a
 });
 
 test("the public Ambassadors page leaks no program details: not in the HTML, the scripts it loads, the meta tags, the sitemap or any public API", async ({ browser, request }) => {
-  const SECRET = /commission|percent|tier|levels?\b|perk|payout|earn(?:ings?)?\b|threshold|starter kit|free pouch|hold period|follower discount|ambassador login|ambassador terms|#ad\b|health claim/i;
+  const SECRET = /commission|percent|tier|levels?\b|perk|payout|earn(?:ings?)?\b|threshold|starter kit|free box|hold period|follower discount|ambassador login|ambassador terms|#ad\b|health claim/i;
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
   const page = await ctx.newPage();
   const scripts: string[] = [];
@@ -249,7 +249,7 @@ test("the public Ambassadors page leaks no program details: not in the HTML, the
   // the form is the only thing: no link to the portal, the terms or the login
   for (const href of await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""))) expect(href).not.toMatch(/\/ambassador(\/|$)|ambassadors\/terms/);
   // framework chunks contain generic words (percent, tier...): scripts are checked for the program-specific phrases
-  const PROGRAM_JS = /commission|payout|starter kit|free pouch|hold period|follower discount|ambassador login|ambassador terms|become an ambassador|athlete tier|seed tier/i;
+  const PROGRAM_JS = /commission|payout|starter kit|free box|hold period|follower discount|ambassador login|ambassador terms|become an ambassador|athlete tier|seed tier/i;
   for (const [i, js] of scripts.entries()) expect(js, `script ${i}`).not.toMatch(PROGRAM_JS);
   const sitemap = await request.get("/sitemap.xml");
   expect(await sitemap.text()).not.toMatch(SECRET);

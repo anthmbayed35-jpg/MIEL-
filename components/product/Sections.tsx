@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { copy } from "@/config/copy";
-import { findPhoto, type Product } from "@/config/products";
+import { findPhoto, scenes, type Product } from "@/config/products";
+import { slideFor } from "@/lib/media";
+import { PicView } from "../media/PicView";
 import { money, perSachet } from "@/lib/format";
 import { Blobs } from "../Blobs";
 import { Photo } from "../Photo";
@@ -141,9 +143,9 @@ export function Inside({ product }: { product: Product }) {
   );
 }
 
-/** JOB: make the value clear and soften the price: 12 sachets, the size and spec chips, the price per pouch and per sachet. The flat lay sits beside it when there is one. */
+/** JOB: make the value clear and soften the price: 12 sachets, the size and spec chips, the price per box and per sachet. The sachets sit beside it when there is a cut-out. */
 export function WhatYouGet({ product }: { product: Product }) {
-  const photo = findPhoto(product, "flat-lay");
+  const photo = findPhoto(product, "sachets");
   const t = copy().product;
   const text = (
     <Reveal>
@@ -155,7 +157,7 @@ export function WhatYouGet({ product }: { product: Product }) {
       </div>
       <p className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className="display text-[32px] leading-none">{money(product.price)}</span>
-        <span className="mono !text-[15px]">per pouch · {money(perSachet(product.price), 2)} / sachet</span>
+        <span className="mono !text-[15px]">per box · {money(perSachet(product.price), 2)} / sachet</span>
       </p>
     </Reveal>
   );
@@ -167,7 +169,11 @@ export function WhatYouGet({ product }: { product: Product }) {
           <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
             {text}
             <Reveal delay={80} className="glass mx-auto w-full max-w-[560px] p-2 sm:p-3">
-              <Photo src={photo.src} alt={photo.alt} sizes="(min-width: 1024px) 540px, calc(100vw - 56px)" className="aspect-[4/5] w-full rounded-[12px]" />
+              <div className="relative aspect-square w-full overflow-hidden rounded-[12px]" style={{ background: product.glow.replace(/rgba\(([^)]+),\s*[\d.]+\)/, "rgb($1)") }}>
+                <span className="packshot absolute inset-[7%] block">
+                  <Photo src={photo.src} alt={photo.alt} sizes="(min-width: 1024px) 540px, calc(100vw - 56px)" fit="contain" className="h-full w-full" />
+                </span>
+              </div>
             </Reveal>
           </div>
         ) : (
@@ -179,7 +185,8 @@ export function WhatYouGet({ product }: { product: Product }) {
 }
 
 export function ProductHowTo({ product }: { product: Product }) {
-  const photo = findPhoto(product, "sachet-open");
+  const all = scenes(product);
+  const photo = all.find((s) => /-gallery-3$/.test(s.src)) ?? all[all.length - 1];
   const steps = product.howTo;
   return (
     <section className={`${wrap} py-14 md:py-20`}>
@@ -189,7 +196,7 @@ export function ProductHowTo({ product }: { product: Product }) {
         <p className="mono !text-body -mt-5 mb-8 !text-[14px]">{copy().howTo.timingNote}</p>
       </Reveal>
       {photo ? (
-        // Image beside the steps on desktop, stacked on mobile. Photo stays 4:5 so the sachet label is never cropped.
+        // Image beside the steps on desktop, stacked on mobile. Photo stays 4:5 so the sachet and its label are never cropped.
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-stretch lg:gap-10">
           <Reveal className="glass mx-auto w-full max-w-[420px] self-start p-2 lg:mx-0">
             <Photo
@@ -295,16 +302,16 @@ export function BenefitBlocks({ product }: { product: Product }) {
   );
 }
 
-/** JOB: a full-bleed moment of flavour before the facts: the ingredient image dimmed under the flavour glow, with what is in it (TBC until supplied). */
+/** JOB: a full-bleed moment of flavour before the facts: the flavour background dimmed under the flavour glow, with what is in it (TBC until supplied). */
 export function IngredientBanner({ product }: { product: Product }) {
-  const bg = findPhoto(product, "ingredients");
+  const bg = slideFor(product);
   if (!bg) return null;
   const t = copy().product;
   const fade = "linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent)";
   return (
     <section aria-label={`What is in ${product.name}`} className="relative isolate overflow-x-clip">
       <div aria-hidden className="absolute inset-0 -z-20 opacity-60" style={{ maskImage: fade, WebkitMaskImage: fade }}>
-        <Photo src={bg.src} alt="" sizes="100vw" position="50% 52%" className="h-full w-full" />
+        <PicView pic={bg.wide} sizes="100vw" position="50% 52%" className="h-full w-full" />
       </div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-bg/50" />
       <Blobs spots={[{ x: "62%", y: "10%", color: product.glow }]} />

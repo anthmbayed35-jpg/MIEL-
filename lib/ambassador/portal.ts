@@ -168,8 +168,8 @@ export function kitsFor(me: Ambassador) {
 
 export function requestMonthlyKit(me: Ambassador) {
   const k = kitsFor(me);
-  if (k.level < 1) throw new Error(`The free monthly pouch starts at ${getProgram().tiers.athlete.label}.`);
-  if (k.monthlyThisMonth) throw new Error("You already asked for this month's pouch.");
+  if (k.level < 1) throw new Error(`The free monthly box starts at ${getProgram().tiers.athlete.label}.`);
+  if (k.monthlyThisMonth) throw new Error("You already asked for this month's box.");
   if (me.status !== "active") throw new Error("Your account is not active.");
   sql().prepare("INSERT INTO kit_requests (id, affiliate_id, kind) VALUES (?, ?, 'monthly')").run(crypto.randomUUID(), me.id);
   publish({ type: "kpi.refresh" });

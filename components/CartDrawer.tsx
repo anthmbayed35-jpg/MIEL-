@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { SACHETS_PER_POUCH } from "@/config/site";
+import { CartThumb } from "./CartThumb";
 import { money } from "@/lib/format";
 import { trackEvent } from "@/lib/track-client";
 import { useCart } from "./CartProvider";
@@ -88,13 +89,16 @@ export function CartDrawer() {
               {items.map(({ p, qty }) => (
                 <li key={p.id} className="py-5 first:pt-0">
                   <div className="flex items-start justify-between gap-4">
-                    <div>
+                    <div className="flex min-w-0 items-start gap-3">
+                     <CartThumb src={p.thumb} alt={p.thumbAlt ?? `${p.name} carton`} glow={p.glow} width={64} />
+                     <div>
                       <p className="display text-[20px]">{p.name}</p>
                       {p.flavor && <p className="mt-1 text-[16px] text-fg">{p.flavor}</p>}
                       <p className="mono mt-1">
                         {SACHETS_PER_POUCH} SACHETS · {money(p.price)}
                       </p>
                       {p.soldOut && <p className="mt-1 text-[15px] text-[#FF8AA0]">Sold out right now. Remove it to check out.</p>}
+                     </div>
                     </div>
                     <p className="display text-[20px]">{money(p.price * qty)}</p>
                   </div>

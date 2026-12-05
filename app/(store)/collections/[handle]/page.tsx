@@ -8,7 +8,7 @@ import { Footer } from "@/components/Sections";
 import { copy } from "@/config/copy";
 import { collectionPath } from "@/config/collections";
 import { SITE } from "@/config/site";
-import { findPhoto } from "@/config/products";
+import { groupScene } from "@/lib/media";
 import { getCatalog } from "@/lib/catalog";
 import { collectionByHandle } from "@/lib/collections";
 import { absoluteUrl } from "@/lib/site-url";
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ handle: string }> };
 
-/** Title, description, canonical and Open Graph (the first product's picture) for a collection. */
+/** Title, description, canonical and Open Graph (the lineup group picture, 1200x630) for a collection. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle } = await params;
   const cat = await getCatalog();
@@ -26,15 +26,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = copy().collection;
   const title = col.seoTitle || `${col.title} | ${SITE.name}`;
   const description = col.seoDescription || c.seoDescription;
-  const first = col.products[0];
-  const shot = first ? (first.ogImage ?? (findPhoto(first, "pouch-hero") ?? first.images[0])?.src) : undefined;
-  const image = shot ? absoluteUrl(/\.(png|jpe?g)$/.test(shot) ? shot : `${shot}-1080.webp`) : undefined;
+  const og = groupScene().og;
+  const image = og ? absoluteUrl(og.path) : undefined;
   const url = collectionPath(col.handle);
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, type: "website", url, ...(image ? { images: [{ url: image, alt: first?.name }] } : {}) },
+    openGraph: { title, description, type: "website", url, ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: "The MIEL+ lineup: RED BURN, GOLD and CREATINE cartons" }] } : {}) },
     twitter: { card: "summary_large_image", title, description, ...(image ? { images: [image] } : {}) },
   };
 }
@@ -50,6 +49,7 @@ export default async function CollectionPage({ params }: Props) {
   if (!col) notFound();
   const c = copy().collection;
   const facts = c.facts.split(" · ");
+  const group = groupScene().wide;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -80,6 +80,22 @@ export default async function CollectionPage({ params }: Props) {
               <li key={f} className="mono inline-flex min-h-10 items-center rounded-full border border-acid/60 bg-bg/40 px-4 !text-[13px]">{f}</li>
             ))}
           </ul>
+          {group && (
+            // the three cartons together, 16:9 in a 16:9 frame: nothing is cropped
+            <div className="mt-6 overflow-hidden rounded-[28px] border border-white/15 shadow-[0_16px_50px_rgba(0,0,0,0.4)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={group.path}
+                srcSet={`${group.path.replace(".webp", "-768.webp")} 768w, ${group.path.replace(".webp", "-1280.webp")} 1280w, ${group.path} 1920w`}
+                sizes="(min-width: 1280px) 1216px, calc(100vw - 40px)"
+                alt="The MIEL+ lineup: RED BURN, GOLD and CREATINE cartons, side by side"
+                width={1920}
+                height={1080}
+                decoding="async"
+                className="block aspect-video w-full object-cover"
+              />
+            </div>
+          )}
           <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-3" aria-label={col.title}>
             {col.products.map((p, i) => (
               <li key={p.id} className="flex">

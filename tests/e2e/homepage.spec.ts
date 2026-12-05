@@ -102,7 +102,7 @@ test("desktop: the pill, the menu and the slide-out cart drawer with line items,
   await ctx.close();
 });
 
-test("hero slideshow: giant headline, one pill button, tilted pouch, arrows, dots; the ticker peeks at the bottom edge", async ({ browser }) => {
+test("hero slideshow: giant headline, one pill button, tilted carton, arrows, dots; the ticker peeks at the bottom edge", async ({ browser }) => {
   const { ctx, page } = await open(browser, 390, 844);
   await page.goto("/");
   const hero = page.locator("#top");
@@ -116,7 +116,7 @@ test("hero slideshow: giant headline, one pill button, tilted pouch, arrows, dot
   const bb = (await btn.boundingBox())!;
   expect(bb.height).toBeGreaterThanOrEqual(55.5);
   expect(Number.parseFloat(await btn.evaluate((e) => getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThanOrEqual(28); // pill
-  const tilt = await hero.locator(".hs-slide[data-active] .tilt").first().evaluate((e) => getComputedStyle(e).transform);
+  const tilt = await hero.locator(".hs-slide[data-active] .hs-main").first().evaluate((e) => getComputedStyle(e).transform);
   expect(tilt).not.toBe("none");
   for (const name of ["Previous slide", "Next slide"]) expect((await hero.getByRole("button", { name }).boundingBox())!.width).toBeGreaterThanOrEqual(48);
   // about 78% of the screen, so the ticker peeks in the first screen
@@ -136,7 +136,7 @@ test("ticker: acid band, confirmed facts only, pauses on hover", async ({ browse
   await page.goto("/");
   const t = page.locator(".ticker");
   await expect(t).toHaveCSS("background-color", "rgb(218, 252, 105)");
-  for (const f of ["HALAL CERTIFIED", "STIM-FREE (RED BURN)", "RAW HONEY", "NO MIXING", "NO SCOOP", "12 SACHETS PER POUCH"]) await expect(t.getByText(f).first()).toBeAttached();
+  for (const f of ["HALAL CERTIFIED", "STIM-FREE (RED BURN)", "RAW HONEY", "NO MIXING", "NO SCOOP", "12 SACHETS PER BOX"]) await expect(t.getByText(f).first()).toBeAttached();
   await t.hover();
   await expect(page.locator(".ticker-track")).toHaveCSS("animation-play-state", "paused");
   await ctx.close();
@@ -161,7 +161,7 @@ test("lineup on a phone: a snap carousel with the next card peeking, keyboard, p
   // price, per sachet, 12 SACHETS and a black pill ADD TO CART on the first card
   const first = cards.nth(0);
   const txt = await first.innerText();
-  const pouch = Number(txt.match(/\$(\d+(?:\.\d+)?)\s*per pouch/i)![1]);
+  const pouch = Number(txt.match(/\$(\d+(?:\.\d+)?)\s*per box/i)![1]);
   expect(Number(txt.match(/\$(\d+\.\d\d)\s*per sachet/i)![1])).toBeCloseTo(Math.round((pouch / 12) * 100) / 100, 2);
   expect(txt).toMatch(/12 SACHETS/i);
   const add = first.getByRole("button", { name: /ADD TO CART.*RED BURN/ });
@@ -208,7 +208,7 @@ test("lineup on desktop: three equal columns; badges and accordions with approve
   const use = page.locator("#shop details", { hasText: "HOW DO I USE IT?" });
   await inside.locator("summary").click();
   await use.locator("summary").click();
-  await expect(inside).toContainText("Pomegranate and beet honey");
+  await expect(inside).toContainText("Beetroot honey");
   await expect(inside).toContainText("150 mg of caffeine and L-theanine");
   await expect(use).toContainText("Tear the notch.");
   expect(await page.locator("#shop").innerText()).not.toMatch(/TBC/);
@@ -216,7 +216,7 @@ test("lineup on desktop: three equal columns; badges and accordions with approve
   await ctx.close();
 });
 
-test("colour blocks: RED BURN, GOLD, CREATINE in their colours with a huge descriptor, tilted pouch and sachet, four confirmed callouts and a SHOP pill", async ({ browser }) => {
+test("colour blocks: RED BURN, GOLD, CREATINE in their colours with a huge descriptor, angled carton and sachets, four confirmed callouts and a SHOP pill", async ({ browser }) => {
   const { ctx, page } = await open(browser, 390, 844);
   await page.goto("/");
   const blocks = page.locator("#blocks > section");
@@ -232,11 +232,11 @@ test("colour blocks: RED BURN, GOLD, CREATINE in their colours with a huge descr
     await expect(b).toHaveCSS("background-color", e.bg);
     await expect(b.locator("h2")).toHaveText(e.head);
     expect(await b.locator("h2").evaluate((el) => parseFloat(getComputedStyle(el).fontSize)), "a huge headline").toBeGreaterThanOrEqual(36);
-    await expect(b.locator(".tilt")).toHaveCount(2); // the pouch and the sachet
+    await expect(b.locator(".packshot")).toHaveCount(2); // the carton and the sachets
     const stats = b.locator("ul.grid > li");
     await expect(stats).toHaveCount(4);
     await expect(b).toContainText(e.stat);
-    await expect(b).toContainText(/12\s*sachets per pouch/i);
+    await expect(b).toContainText(/12\s*sachets per box/i);
     expect(await b.innerText()).not.toMatch(/TBC/);
     const shop = b.getByRole("link", { name: e.shop });
     await expect(shop).toHaveAttribute("href", `/products/${e.slug}`);
@@ -261,7 +261,7 @@ test("colour blocks: no headline runs into the pouch at 768, 1024 and 1440 px", 
       expect(fit.sw, `headline wider than its column at ${w}px`).toBeLessThanOrEqual(fit.cw + 1);
       // and it does not touch the tilted pouch next to it
       const hb = (await hd.boundingBox())!;
-      const pouch = (await hd.locator("xpath=ancestor::section[1]").locator(".tilt").first().boundingBox())!;
+      const pouch = (await hd.locator("xpath=ancestor::section[1]").locator(".packshot").first().boundingBox())!;
       const sameRow = hb.y < pouch.y + pouch.height && hb.y + hb.height > pouch.y;
       if (w >= 1024 && sameRow) expect(hb.x + hb.width <= pouch.x + 2 || pouch.x + pouch.width <= hb.x + 2, `headline overlaps the pouch at ${w}px`).toBe(true);
     }

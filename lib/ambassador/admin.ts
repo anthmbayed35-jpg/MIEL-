@@ -56,7 +56,7 @@ export function saveMission(f: { id?: string; title: string; description: string
   const dollars = f.rewardDollars.trim() === "" ? 0 : Number(f.rewardDollars);
   if (!Number.isFinite(dollars) || dollars < 0 || dollars > 1000) throw new Error("The reward must be between $0 and $1000.");
   const cents = Math.round(dollars * 100);
-  if (!cents && !f.rewardText.trim()) throw new Error("Add a reward: dollars, or a short text such as a free pouch.");
+  if (!cents && !f.rewardText.trim()) throw new Error("Add a reward: dollars, or a short text such as a free box.");
   if (f.month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(f.month)) throw new Error("The month must look like 2026-12.");
   if (f.id) {
     const r = sql().prepare("UPDATE missions SET title = ?, description = ?, reward_cents = ?, reward_text = ?, month = ? WHERE id = ?").run(title, f.description.trim(), cents, f.rewardText.trim().slice(0, 120), f.month, f.id);
@@ -95,7 +95,7 @@ export function setKitStatus(id: string, status: "requested" | "shipped" | "deli
     const k = one<{ affiliate_id: string; kind: string } | undefined>("SELECT affiliate_id, kind FROM kit_requests WHERE id = ?", id);
     if (!k) throw new Error("That request no longer exists.");
     sql().prepare("UPDATE kit_requests SET status = ?, note = ?, updated_at = ? WHERE id = ?").run(status, note.trim().slice(0, 200), new Date().toISOString(), id);
-    notifyAmbassador(sql(), k.affiliate_id, "kit", `Your ${k.kind === "starter" ? "starter kit" : "monthly pouch"} is ${status}`, note.trim(), "/ambassador/kit");
+    notifyAmbassador(sql(), k.affiliate_id, "kit", `Your ${k.kind === "starter" ? "starter kit" : "monthly box"} is ${status}`, note.trim(), "/ambassador/kit");
   });
   publish({ type: "kpi.refresh" });
 }

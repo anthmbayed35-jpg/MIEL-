@@ -205,7 +205,7 @@ export type PlacedOrder = { order: Row; customer: Row; quote: Quote; replayed?: 
 
 /**
  * Place an order. Everything below runs in ONE `BEGIN IMMEDIATE` transaction (the write lock is taken first, so two
- * customers can never both take the last pouch): validate and price, upsert the customer, create the order and items,
+ * customers can never both take the last box): validate and price, upsert the customer, create the order and items,
  * write stock movements, apply the discount and count its use, add the timeline event, store the idempotency key.
  * Any failure rolls the whole thing back. Throws Error(message) for user-facing problems.
  */
@@ -327,7 +327,7 @@ export async function setOrderStatus(orderId: string, to: OrderStatus, actor: st
       patch.cod_collected = false;
     }
     if (to === "returned" || to === "refused") {
-      // refused at the door: the pouches come back, so stock is restored exactly once, like a return
+      // refused at the door: the boxes come back, so stock is restored exactly once, like a return
       restoreStockSync(orderId, o.order_number, "return", actor);
       if (o.cod_collected) patch.payment_status = "refunded";
     }

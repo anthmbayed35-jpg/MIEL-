@@ -8,6 +8,8 @@ import { TopOffsets } from "@/components/TopBars";
 import { AnnouncementStrip } from "@/components/AnnouncementStrip";
 import { RefCapture } from "@/components/RefCapture";
 import { previewAdmin } from "@/lib/preview";
+import { packshot } from "@/config/products";
+import { thumbUrl } from "@/lib/thumb";
 
 // The storefront reads the database on every request (SQLite on the volume answers in well under a millisecond), so a
 // price or stock change made in the admin is live immediately and a fresh deploy never shows stale pre-rendered data.
@@ -19,7 +21,10 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const { tracking } = cat;
   return (
     <CartProvider
-      products={cat.products.map((p) => ({ id: p.id, name: p.name, price: p.price, slug: p.slug, flavor: p.flavor, soldOut: !!p.soldOut }))}
+      products={cat.products.map((p) => {
+        const shot = packshot(p);
+        return { id: p.id, name: p.name, price: p.price, slug: p.slug, flavor: p.flavor, soldOut: !!p.soldOut, thumb: shot ? thumbUrl(shot.src) : null, thumbAlt: shot?.alt ?? `${p.name} carton, 12 sachets`, glow: p.glow };
+      })}
       deliveryFee={cat.deliveryFee}
       lineupHref={cat.lineupHref}
       preview={preview}

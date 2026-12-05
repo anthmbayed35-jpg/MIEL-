@@ -36,7 +36,7 @@ export default async function AffiliatesOverviewPage() {
               [needs.applications, "new application", "/admin/affiliates/applications"],
               [needs.payoutRequests, "payout request", "/admin/affiliates/payouts"],
               [needs.proofs, "mission proof to review", "/admin/affiliates/missions"],
-              [needs.kits, "kit or pouch to send", "/admin/affiliates/kits"],
+              [needs.kits, "kit or carton to send", "/admin/affiliates/kits"],
             ] as const).filter(([n]) => n > 0).map(([n, label, href]) => (
               <li key={href}>
                 <Link href={href} className="flex min-h-12 items-center justify-between gap-3 rounded-xl px-2 text-[17px] text-fg hover:bg-white/5">

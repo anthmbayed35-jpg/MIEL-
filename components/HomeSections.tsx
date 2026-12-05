@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { copy } from "@/config/copy";
 import { LINEUP_PATH } from "@/config/collections";
-import { findPhoto, type Product } from "@/config/products";
+import { findPhoto, packshot, scenes, type Product } from "@/config/products";
 import type { Pic } from "@/lib/media";
 import { lifestyleFor } from "@/lib/media";
 import { Blobs } from "./Blobs";
 import { Fan } from "./Fan";
+import { Packshot } from "./Packshot";
 import { IconBefore, IconDuring, IconEveryDay, IconOnTheGo } from "./icons";
 import { PicView } from "./media/PicView";
 import { ProductImage } from "./ProductImage";
@@ -28,7 +29,7 @@ function inkFor(rgb: string) {
 
 /**
  * JOB (colour blocks): one full-bleed block per product in its flavour colour, alternating with the dark sections: a huge three-word
- * headline, the pouch tilted with the open sachet leaning on it (overlapping the block edge a little on desktop), four confirmed callouts in
+ * headline, the angled carton with the sachets leaning on it (overlapping the block edge a little on desktop), four confirmed callouts in
  * a 2x2 grid (big numerals, small mono labels) and a SHOP pill. In the order of the lineup. Nothing here is TBC.
  */
 export function ColourBlocks({ products }: { products: Product[] }) {
@@ -43,7 +44,8 @@ export function ColourBlocks({ products }: { products: Product[] }) {
         const ink = inkFor(bg);
         const light = ink === INK_LIGHT;
         const flip = i % 2 === 1;
-        const sachet = findPhoto(p, "sachet-open") ?? findPhoto(p, "ingredients");
+        const sachet = findPhoto(p, "sachets");
+        const main = findPhoto(p, "carton-angle") ?? packshot(p);
         return (
           <section key={p.id} id={`block-${p.slug}`} aria-label={`${p.name}: ${c.descriptor3}`} className="block relative isolate overflow-x-clip" style={{ ["--block" as string]: bg, ["--ink" as string]: ink, zIndex: 30 - i }}>
             <div className={`${wrap} grid gap-4 py-7 md:gap-8 md:py-24 lg:grid-cols-12 lg:gap-x-14 lg:gap-y-6`}>
@@ -55,15 +57,15 @@ export function ColourBlocks({ products }: { products: Product[] }) {
 
               <Reveal delay={60} className={`lg:row-span-2 lg:row-start-1 lg:col-span-6 ${flip ? "lg:col-start-1" : "lg:col-start-7"}`}>
                 <div className="relative mx-auto aspect-[1/0.62] w-full max-w-[440px] sm:aspect-[1/1] lg:max-w-[520px] lg:translate-y-12">
-                  <div className="tilt absolute left-[6%] top-0 w-[50%] sm:left-[2%] sm:w-[64%]" style={{ ["--tilt" as string]: "-8deg" }}>
+                  <div className="absolute left-[6%] top-0 w-[50%] sm:left-[2%] sm:w-[64%]">
                     <div className="aspect-[4/5] w-full">
-                      <ProductImage photo={findPhoto(p, "pouch-hero")} alt={p.imageAlt} label={p.name} sizes="(min-width: 1024px) 340px, 60vw" className="h-full w-full" />
+                      <Packshot photo={main} label={p.name} tilt={-8} sizes="(min-width: 1024px) 340px, 60vw" className="h-full w-full" />
                     </div>
                   </div>
                   {sachet && (
-                    <div className="tilt absolute bottom-0 right-[6%] z-10 w-[38%] sm:right-0 sm:w-[46%]" style={{ ["--tilt" as string]: "11deg" }}>
-                      <div className="aspect-[4/5] w-full">
-                        <ProductImage photo={sachet} alt={sachet.alt} label={`${p.name} SACHET`} sizes="(min-width: 1024px) 240px, 42vw" className="h-full w-full" />
+                    <div className="absolute bottom-0 right-[2%] z-10 w-[52%] sm:right-0 sm:w-[58%]">
+                      <div className="aspect-[5/4] w-full">
+                        <Packshot photo={sachet} label={`${p.name} SACHETS`} tilt={8} sizes="(min-width: 1024px) 300px, 50vw" className="h-full w-full" />
                       </div>
                     </div>
                   )}
@@ -103,19 +105,17 @@ function ingredientPic(key: string, byslug: Record<string, Product | undefined>)
   const sizes = "(min-width: 1024px) 380px, 46vw";
   const cls = "h-full w-full";
   const pic = (p: Pic | null) => (p ? <PicView pic={p} sizes={sizes} className={cls} /> : null);
-  const photo = (slug: string, kind: "ingredients") => {
-    const ph = byslug[slug] && findPhoto(byslug[slug] as Product, kind);
+  const photo = (slug: string) => {
+    const ph = byslug[slug] && scenes(byslug[slug] as Product)[0];
     return ph ? <ProductImage photo={ph} alt={alt} label={key} sizes={sizes} className={cls} /> : null;
   };
   switch (key) {
     case "honey":
       return byslug.gold ? pic(shot("gold", 1)) : byslug["red-burn"] ? pic(shot("red-burn", 1)) : null;
-    case "pomegranate":
-      return byslug["red-burn"] ? pic(shot("red-burn", 1)) : null;
     case "beetroot":
-      return byslug["red-burn"] ? photo("red-burn", "ingredients") : null;
+      return byslug["red-burn"] ? photo("red-burn") : null;
     case "caffeine":
-      return byslug.gold ? photo("gold", "ingredients") : null;
+      return byslug.gold ? photo("gold") : null;
     case "creatine":
       return byslug.creatine ? pic(shot("creatine", 1)) : null;
     default:
@@ -313,7 +313,7 @@ export function CompareMatrix() {
 }
 
 /**
- * JOB (closing band): mirrors the hero: the three pouches fanned together, FUEL THE GRIND and one pill button. On product pages it keeps
+ * JOB (closing band): mirrors the hero: the three cartons fanned together, FUEL THE GRIND and one pill button. On product pages it keeps
  * its own line and button (`action`) and the closing image.
  */
 export function ClosingCta({ media, action, home = false, products = [] }: { media: { wide: Pic; tall: Pic } | null; action?: React.ReactNode; home?: boolean; products?: Product[] }) {

@@ -23,7 +23,7 @@ export default async function HeroSlidesPage() {
     <>
       <PageHeader eyebrow="Storefront" title="Hero slideshow" />
       <SubNav items={STOREFRONT_TABS} role={admin.role} />
-      <p className="mb-5 max-w-2xl text-[15px] text-body">The first thing on the home page. Up to six slides: a giant headline behind a tilted pouch, a short line and one button. Only enabled slides show. One slide means no arrows and no autoplay.</p>
+      <p className="mb-5 max-w-2xl text-[15px] text-body">The first thing on the home page. Up to six slides: a giant headline behind a tilted carton, a short line and one button. Only enabled slides show. One slide means no arrows and no autoplay.</p>
       <HeroSlidesEditor action={saveHeroSlides} initial={rec} version={currentVersion("pages_content", "hero_slides")} links={links} usingDefaults={!cat.heroSlides} />
     </>
   );

@@ -7,8 +7,8 @@ import { money } from "@/lib/format";
 import { useCart } from "./CartProvider";
 
 /**
- * BUILD YOUR BOX: pick how many pouches of each flavour and see the live total. Shown only when the store has a bundle/variety product.
- * The total is the plain sum of the pouch prices: no discount. It adds the chosen pouches of each flavour to the cart.
+ * BUILD YOUR BOX: pick how many boxes of each flavour and see the live total. Shown only when the store has a bundle/variety product.
+ * The total is the plain sum of the box prices: no discount. It adds the chosen boxes of each flavour to the cart.
  */
 export function BuildBox({ products }: { products: Product[] }) {
   const { add } = useCart();

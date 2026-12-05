@@ -20,7 +20,7 @@ const ctxFor = (browser: Browser, w: number, h: number, extra: Record<string, un
 
 const slide = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
   id, name, enabled: true, bg: null, bgPhone: null, video: null, poster: null, overlay: "dark", opacity: 60, headline: `${name}\nHONEY FOR WORK`, headlineColor: "off-white",
-  product: "/images/products/gold/gold-pouch-hero", productKind: "photo", productAlt: "", second: null, secondKind: "photo", position: "center", tilt: -8, text: "A short line.", buttonLabel: `SHOP ${name}`, buttonHref: "/products/gold", pill: "", ...extra,
+  product: "/images/products/gold/gold-carton-angle", productKind: "cutout", productAlt: "", second: null, secondKind: "photo", position: "center", tilt: -8, text: "A short line.", buttonLabel: `SHOP ${name}`, buttonHref: "/products/gold", pill: "", ...extra,
 });
 function setRecord(slides: unknown[], settings: Record<string, unknown> = {}) {
   exec("DELETE FROM pages_content WHERE key = 'hero_slides'");
@@ -183,7 +183,7 @@ test("admin editor: defaults shown, edit + upload a cut-out + save, live on the 
   const res = await up;
   expect(res.status(), await res.text()).toBe(200);
   await page.waitForTimeout(500);
-  await page.getByLabel("Product image alt text").fill("RED BURN pouch cut-out");
+  await page.getByLabel("Product image alt text").fill("RED BURN carton cut-out");
   await page.getByRole("textbox", { name: "Headline" }).fill("RED BURN\nHONEY FOR ENDURANCE");
   // validation shows live: a forbidden word blocks the save
   await page.getByLabel("Bottom text", { exact: false }).first().fill("Boost your run");
@@ -204,8 +204,8 @@ test("admin editor: defaults shown, edit + upload a cut-out + save, live on the 
   const shop = await ctxFor(browser, 1440, 900);
   const home = await shop.newPage();
   await home.goto("/");
-  await expect(home.locator("#top .hs-slide[data-active] .hs-cutout img")).toHaveAttribute("src", /\/uploads\/[0-9a-f-]{36}-(480|768|1080)\.webp/);
-  expect((await home.request.get(new URL(await home.locator("#top .hs-slide[data-active] .hs-cutout img").getAttribute("src") as string, home.url()).href)).status()).toBe(200);
+  await expect(home.locator("#top .hs-slide[data-active] .hs-main img")).toHaveAttribute("src", /\/uploads\/[0-9a-f-]{36}-(480|768|1080)\.webp/);
+  expect((await home.request.get(new URL(await home.locator("#top .hs-slide[data-active] .hs-main img").getAttribute("src") as string, home.url()).href)).status()).toBe(200);
   await home.screenshot({ path: path.join(SHOTS, "uploaded-cutout-1440.png") });
   await shop.close();
   await ctx.close();

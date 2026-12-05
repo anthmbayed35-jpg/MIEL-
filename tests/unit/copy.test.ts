@@ -55,7 +55,7 @@ describe("storefront copy rules (both modes)", () => {
         expect(c.compare.old && c.compare.now, slug).toBeTruthy();
         expect(c.moment.label && c.moment.category && c.moment.line, slug).toBeTruthy();
         expect(c.chips.length, slug).toBeGreaterThan(2);
-        for (const q of ["Is it halal certified?", "How many sachets are in a pouch?", "Do I need water with it?", "How do I store it?"]) expect(c.faqs.map((f) => f.q), slug).toContain(q);
+        for (const q of ["Is it halal certified?", "How many sachets are in a box?", "Do I need water with it?", "How do I store it?"]) expect(c.faqs.map((f) => f.q), slug).toContain(q);
         expect(c.faqs.some((f) => /medical condition, are pregnant or breastfeeding, or are under 18, check with your doctor first/.test(f.a)), slug).toBe(true);
       }
     });
@@ -68,11 +68,11 @@ describe("the agreed wording", () => {
     expect(`${on.hero.headline1} ${on.hero.headline2}`.toLowerCase()).toBe("fuel the grind.");
     expect(on.brandTagline).toBe("HONEY FOR PERFORMANCE");
     expect(on.hero.sub).toBe("Honey fuel that does the work: quick carbs, the exact dose, nothing to mix. Rip. Sip. Go.");
-    expect(on.heroPill).toBe("HALAL CERTIFIED · 12 SACHETS PER POUCH");
+    expect(on.heroPill).toBe("HALAL CERTIFIED · 12 SACHETS PER BOX");
     expect(on.hero.cta).toBe("SHOP THE LINEUP");
     expect(on.howTo.steps.map((s) => `${s.title}: ${s.text}`)).toEqual(["Rip: Tear the notch.", "Sip: Squeeze or sip straight.", "Go: Get on with it."]);
     expect(on.finalCta).toMatchObject({ title1: "Pick your moment.", title2: "Rip. Sip. Go." });
-    expect(on.ticker).toEqual(["HALAL CERTIFIED", "STIM-FREE (RED BURN)", "RAW HONEY", "NO MIXING", "NO SCOOP", "12 SACHETS PER POUCH"]);
+    expect(on.ticker).toEqual(["HALAL CERTIFIED", "STIM-FREE (RED BURN)", "RAW HONEY", "NO MIXING", "NO SCOOP", "12 SACHETS PER BOX"]);
     expect(on.lineup.title1 + " " + on.lineup.title2).toBe("Three ways to fuel.");
     expect(on.lineup.badges).toEqual(["12 SACHETS", "NO MIXING", "HALAL CERTIFIED", "POCKET-SIZE"]);
     expect(on.lineup.inside.title).toBe("WHAT'S IN IT?");
@@ -96,7 +96,7 @@ describe("the agreed wording", () => {
     for (const m of [copyFor(true), off]) expect(m.site.title).toBe("MIEL+ | Performance Honey"); // the browser title and og:title, in both modes
     for (const m of [copyFor(true), off]) expect(JSON.stringify(m.site)).not.toMatch(/honey for training/i);
     expect(PRODUCT_COPY_OFF.gold.body).toBe("150 mg caffeine and L-theanine in vanilla honey. Rip it open in the car park.");
-    expect(PRODUCT_COPY_OFF["red-burn"].body).toBe("Stim-free pomegranate-and-beet honey. No caffeine. No mixing.");
+    expect(PRODUCT_COPY_OFF["red-burn"].body).toBe("Stim-free beetroot honey. No caffeine. No mixing.");
     expect(PRODUCT_COPY_OFF.creatine.body).toBe("5 g of creatine per sachet. No scoop. No shaker. No clumps.");
     expect([PRODUCT_COPY_OFF["red-burn"].tagline, PRODUCT_COPY_OFF.gold.tagline, PRODUCT_COPY_OFF.creatine.tagline]).toEqual(["HONEY FOR DISTANCE", "HONEY FOR THE WORK", "CREATINE NO SCOOP"]);
   });
@@ -208,7 +208,7 @@ describe("docs/COPY.md", () => {
         ...a.benefits.map((x, i) => row(`Benefit ${i + 1}`, `${x.title}: ${x.text}`, `${b.benefits[i].title}: ${b.benefits[i].text}`, JOBS.benefits)),
         row("Old routine vs the sachet", `${a.compare.old} vs ${a.compare.now}`, `${b.compare.old} vs ${b.compare.now}`, JOBS.compare),
         row("Rip. Sip. Go.", on.howTo.steps.map((s) => `${s.title}: ${s.text}`).join(" / "), off.howTo.steps.map((s) => `${s.title}: ${s.text}`).join(" / "), JOBS.howTo),
-        row("What you get (chips)", `${a.chips.join(" / ")}; price per pouch and per sachet from the price config`, `${b.chips.join(" / ")}`, JOBS.getIt),
+        row("What you get (chips)", `${a.chips.join(" / ")}; price per box and per sachet from the price config`, `${b.chips.join(" / ")}`, JOBS.getIt),
         ...(a.warning ? [row("Notice", a.warning, b.warning ?? "", "A caffeine notice next to the buy box (full advice TBC).")] : []),
         row("Card / search line", a.description, b.description, JOBS.whenToUse),
         row("Sticky add-to-cart bar (phone)", "Product name, quantity, price, ADD TO CART", "Same", JOBS.stickyBar),

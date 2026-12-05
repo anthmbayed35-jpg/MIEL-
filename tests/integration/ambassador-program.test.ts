@@ -291,7 +291,7 @@ describe("payout requests, missions and kits", () => {
     expect(sql().prepare("SELECT payout_id FROM affiliate_bonuses").get()).toEqual({ payout_id: expect.any(String) });
   });
 
-  it("kits: the monthly free pouch needs Athlete and works once a month; the team moves requests along", async () => {
+  it("kits: the monthly free box needs Athlete and works once a month; the team moves requests along", async () => {
     const { me } = await ambassador("Rami", "RAMI10");
     expect(await monthlyKitAction()).toMatchObject({ error: expect.stringMatching(/starts at/) });
     sql().prepare("UPDATE affiliates SET tier = 'athlete' WHERE id = ?").run(me.id);
@@ -301,7 +301,7 @@ describe("payout requests, missions and kits", () => {
     const kid = (sql().prepare("SELECT id FROM kit_requests").get() as { id: string }).id;
     expect(needsAction().kits).toBe(1);
     expect(await setKitStatusAction(null, form({ id: kid, status: "shipped", note: "On its way" }))).toMatchObject({ ok: expect.any(String) });
-    expect(sql().prepare("SELECT title FROM notifications WHERE kind = 'kit'").get()).toEqual({ title: "Your monthly pouch is shipped" });
+    expect(sql().prepare("SELECT title FROM notifications WHERE kind = 'kit'").get()).toEqual({ title: "Your monthly box is shipped" });
   });
 });
 

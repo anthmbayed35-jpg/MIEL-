@@ -77,14 +77,14 @@ const DEFAULT_ORDER: { slug: string; overlay: OverlayKey; name: string; short: s
   { slug: "creatine", overlay: "creatine", name: "CREATINE", short: "CREATINE" },
 ];
 
-/** The three default slides, from the product photos and the approved copy of the active mode. A product without a photo is skipped. */
+/** The three default slides, from the carton and sachet cut-outs and the approved copy of the active mode. A product without a carton photo is skipped. */
 export function defaultSlides(products: Product[]): Slide[] {
   const out: Slide[] = [];
   DEFAULT_ORDER.forEach((d, i) => {
     const p = products.find((x) => x.slug === d.slug);
-    const hero = p && findPhoto(p, "pouch-hero");
+    const hero = p && (findPhoto(p, "carton-angle") ?? findPhoto(p, "carton"));
     if (!p || !hero) return;
-    const sachet = findPhoto(p, "sachet-open");
+    const sachet = findPhoto(p, "sachets");
     const tag = p.pageCopy?.tagline ?? p.descriptor.toUpperCase();
     const line = p.pageCopy?.moment.line ?? "";
     out.push(
@@ -97,12 +97,12 @@ export function defaultSlides(products: Product[]): Slide[] {
         headline: `${d.short}\n${tag}`,
         headlineColor: "off-white",
         product: hero.src,
-        productKind: "photo",
+        productKind: "cutout",
         productAlt: hero.alt,
         second: sachet?.src ?? null,
-        secondKind: "photo",
+        secondKind: "cutout",
         position: i === 1 ? "left" : "right",
-        tilt: i === 1 ? 7 : -8,
+        tilt: -8,
         text: line.length <= LIMITS.text ? line : line.slice(0, LIMITS.text - 1).replace(/\s+\S*$/, "") + ".",
         buttonLabel: `SHOP ${d.short}`,
         buttonHref: `/products/${d.slug}`,

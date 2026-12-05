@@ -17,11 +17,21 @@ for (const w of [640, 1024]) {
   console.log(`hero-poster-${w}.webp ${(buf.length / 1000).toFixed(0)} KB`);
 }
 
+// The lineup group scene (collection banner): 768 and 1280 px wide copies next to the 1920 px file.
+{
+  const g = path.join(process.cwd(), "public", "media", "products", "lineup-group-16x9.webp");
+  if (fs.existsSync(g)) {
+    for (const w of [768, 1280]) fs.writeFileSync(g.replace(".webp", `-${w}.webp`), await sharp(g).resize({ width: w }).webp({ quality: 72, effort: 6 }).toBuffer());
+    console.log("group scene sizes done");
+  }
+}
+
 // Smaller copies of the lifestyle images (hero slideshow backgrounds): 4:5 at 480 and 768 px wide, 16:9 at 768 and 1280 px wide.
-const life = path.join(process.cwd(), "public", "media", "lifestyle");
-if (fs.existsSync(life)) {
+for (const sub of ["lifestyle", "slides"]) {
+  const life = path.join(process.cwd(), "public", "media", sub);
+  if (!fs.existsSync(life)) continue;
   for (const f of fs.readdirSync(life)) {
-    const m = f.match(/^([a-z-]+-\d)-(4x5|16x9)\.webp$/);
+    const m = f.match(/^([a-z-]+(?:-\d)?)-(4x5|16x9)\.webp$/);
     if (!m) continue;
     for (const w of m[2] === "4x5" ? [480, 768] : [768, 1280]) {
       const out = path.join(life, `${m[1]}-${m[2]}-${w}.webp`);
@@ -29,5 +39,5 @@ if (fs.existsSync(life)) {
       fs.writeFileSync(out, buf);
     }
   }
-  console.log("lifestyle sizes done");
+  console.log(sub + " sizes done");
 }

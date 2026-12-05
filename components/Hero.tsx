@@ -25,7 +25,7 @@ function preloadFirst(s: Slide) {
 
 /**
  * JOB: the first thing on the page. A full-bleed slideshow (config/hero-slides.ts, edited at Admin > Storefront > Hero slideshow): a giant
- * headline behind a large tilted pouch, a pill button, round arrows. The first slide is the LCP (preloaded, eager, high priority); the other
+ * headline behind a large tilted carton, a pill button, round arrows. The first slide is the LCP (preloaded, eager, high priority); the other
  * slides load only when they come near. This is the ONLY explicit preload on the site.
  */
 export function Hero({ slides, settings }: { slides: Slide[]; settings: SlideshowSettings }) {

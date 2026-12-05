@@ -5,7 +5,7 @@ export function money(n: number, decimals?: number): string {
   return `${CURRENCY_SYMBOL}${n.toFixed(d)}`;
 }
 
-/** Per-sachet price: pouch price / sachets per pouch, rounded to 2 decimals. */
+/** Per-sachet price: box price / sachets per box, rounded to 2 decimals. */
 export function perSachet(pouchPrice: number): number {
   return Math.round((pouchPrice / SACHETS_PER_POUCH) * 100) / 100;
 }

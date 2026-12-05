@@ -1,6 +1,6 @@
 /**
- * MEDIA SLOTS. Put a file at the path below and it appears; a slot with no file falls back to the existing pouch, flat-lay and
- * ingredient photos, so nothing ever looks broken. Files live in /public/media (served as they are, so export them web-ready).
+ * MEDIA SLOTS. Put a file at the path below and it appears; a slot with no file falls back to the existing carton and gallery
+ * photos, so nothing ever looks broken. Files live in /public/media (served as they are, so export them web-ready).
  * The list of what to supply (names, sizes, ratios) is in docs/MEDIA.md and is generated from this file by tests/unit/media.test.ts.
  *
  * Alt text: lifestyle and background media are decorative (alt=""): the card or section text carries the meaning.
@@ -24,11 +24,17 @@ export const MEDIA = {
     ratio === "4x5"
       ? { path: `/media/lifestyle/${slug}-${n}-4x5.webp`, width: 1080, height: 1350, ratio: "4:5", note: "webp, 1080x1350, under 250 KB" }
       : { path: `/media/lifestyle/${slug}-${n}-16x9.webp`, width: 1920, height: 1080, ratio: "16:9", note: "webp, 1920x1080, under 300 KB" },
-  /** Carton-era product images of a flavour, in /public/media/products/<slug>/: the three-sachet cutout (transparent webp, max 2000 px tall) and the sachet macro (gallery-3, 4:5). */
-  product: (slug: string, kind: "sachets" | "gallery-3"): MediaSlot & { alt: string } =>
-    kind === "sachets"
-      ? { path: `/media/products/${slug}/${slug}-sachets.webp`, width: 0, height: 0, ratio: "cutout", note: "transparent webp, max 2000 px tall, under 300 KB", alt: `${slug.toUpperCase().replace("-", " ")} sachets, matte black` }
-      : { path: `/media/products/${slug}/${slug}-gallery-3.webp`, width: 1080, height: 1350, ratio: "4:5", note: "webp, 1080x1350, under 250 KB", alt: `${slug.toUpperCase().replace("-", " ")} sachet with honey pouring` },
+  /** Slideshow background of a flavour (the three default hero slides): 16:9 for desktop, 4:5 for phones. Smoky flavour-coloured scenes with space for text, no packaging in them. */
+  slide: (slug: string, ratio: "4x5" | "16x9"): MediaSlot =>
+    ratio === "4x5"
+      ? { path: `/media/slides/slide-${slug}-4x5.webp`, width: 1080, height: 1350, ratio: "4:5", note: "webp, 1080x1350, under 250 KB (phones)" }
+      : { path: `/media/slides/slide-${slug}-16x9.webp`, width: 1920, height: 1080, ratio: "16:9", note: "webp, 1920x1080, under 300 KB" },
+  /** The three cartons together: the collection page banner (16:9), the 1200x630 share image (home, collection) and the transparent cut-out. */
+  group: {
+    wide: { path: "/media/products/lineup-group-16x9.webp", width: 1920, height: 1080, ratio: "16:9", note: "webp, 1920x1080, under 300 KB" } as MediaSlot,
+    og: { path: "/media/products/lineup-group-og.jpg", width: 1200, height: 630, ratio: "1.91:1", note: "jpg, 1200x630, under 250 KB (og:image and twitter:image)" } as MediaSlot,
+    cutout: { path: "/media/products/lineup-group-cutout.webp", width: 0, height: 0, ratio: "cut-out", note: "transparent webp, max 2000 px tall, under 300 KB" } as MediaSlot,
+  },
   /** Closing call-to-action background (full bleed, dark enough for white text). */
   closing: {
     wide: { path: "/media/cta/closing-cta-16x9.webp", width: 1920, height: 1080, ratio: "16:9", note: "webp, 1920x1080, under 300 KB" } as MediaSlot,
@@ -40,7 +46,8 @@ export const MEDIA = {
 export function allSlots(): MediaSlot[] {
   const out: MediaSlot[] = [MEDIA.heroVideo.mp4, MEDIA.heroVideo.webm, MEDIA.heroVideo.poster];
   for (const s of LIFESTYLE_SLUGS) for (let n = 1; n <= LIFESTYLE_COUNT; n++) out.push(MEDIA.lifestyle(s, n, "4x5"), MEDIA.lifestyle(s, n, "16x9"));
-  for (const s of LIFESTYLE_SLUGS) out.push(MEDIA.product(s, "sachets"), MEDIA.product(s, "gallery-3"));
+  for (const s of LIFESTYLE_SLUGS) out.push(MEDIA.slide(s, "16x9"), MEDIA.slide(s, "4x5"));
+  out.push(MEDIA.group.wide, MEDIA.group.og, MEDIA.group.cutout);
   out.push(MEDIA.closing.wide, MEDIA.closing.tall);
   return out;
 }

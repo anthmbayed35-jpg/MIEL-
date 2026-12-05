@@ -14,7 +14,7 @@ test.describe.configure({ mode: "serial" });
 const SHOTS = path.join(ROOT, "qa-screenshots", "design-after");
 fs.mkdirSync(SHOTS, { recursive: true });
 const MEDIA_DIR = path.join(ROOT, ".next", "standalone", "public", "media");
-const IMG = path.join(ROOT, "public", "images", "products", "gold", "gold-ingredients-1080.webp"); // any real webp stands in for supplied media
+const IMG = path.join(ROOT, "public", "images", "products", "gold", "gold-gallery-3-1080.webp"); // any real webp stands in for supplied media
 
 const VIEWPORTS = [
   { w: 360, h: 740 },
@@ -43,6 +43,10 @@ function putMedia() {
   fs.copyFileSync(IMG, path.join(MEDIA_DIR, "cta", "closing-cta-4x5.webp"));
 }
 const clearMedia = () => fs.rmSync(MEDIA_DIR, { recursive: true, force: true });
+/** Put the real media folder back (the slideshow backgrounds, the group scene, the lifestyle pictures) so the specs that run after this one see the shipped state. */
+const restoreMedia = () => fs.cpSync(path.join(ROOT, "public", "media"), MEDIA_DIR, { recursive: true, force: true });
+// whatever a test of this file did to the media folder (the last one empties it on purpose), the specs after it see the shipped media again
+test.afterAll(() => restoreMedia());
 
 async function check(page: Page, name: string, url: string) {
   const res = await page.goto(url);
@@ -66,7 +70,10 @@ for (const withMedia of [false, true]) {
       // the resolver caches file existence for 20 s: wait it out so the new state is seen
       await new Promise((r) => setTimeout(r, 21_000));
     });
-    test.afterAll(() => clearMedia());
+    test.afterAll(() => {
+      clearMedia();
+      restoreMedia();
+    });
 
     for (const vp of VIEWPORTS) {
       test(`${tag} ${vp.w}px: home sections in order, product page, no overflow, nothing broken`, async ({ browser }) => {
@@ -121,7 +128,7 @@ test("ticker pauses on hover; keyboard: Tab reaches the hero button with a visib
   await btn.focus();
   expect(await btn.evaluate((e) => getComputedStyle(e).outlineStyle)).not.toBe("none");
   // the flavour switcher and the explorer change glow and content
-  await expect(page.locator("#top .hs-slide[data-active] .tilt").first()).toBeVisible();
+  await expect(page.locator("#top .hs-slide[data-active] .hs-main").first()).toBeVisible();
   await ctx.close();
 });
 

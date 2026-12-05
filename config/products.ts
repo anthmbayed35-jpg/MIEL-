@@ -9,8 +9,12 @@ import { POUCH_PRICE } from "./site";
  * Any value that is `null` renders as a clean "TBC" on the product page. Never invent values.
  */
 
-/** Photo roles. The product page puts each role in a specific place. */
-export type PhotoKind = "pouch-hero" | "flat-lay" | "sachet-open" | "ingredients" | "extra";
+/**
+ * Photo roles. The cut-outs (transparent, shown with object-fit contain on a flavour panel): "carton" = the front of the box (cards, menu, cart,
+ * collection, share images), "carton-angle" = the angled box (hero, colour blocks), "sachets" = the loose sachets. "extra" = a 4:5 scene of the
+ * product gallery. The four old roles (pouch-hero, flat-lay, sachet-open, ingredients) only exist so rows already in a database keep loading.
+ */
+export type PhotoKind = "carton" | "carton-angle" | "sachets" | "extra" | "pouch-hero" | "flat-lay" | "sachet-open" | "ingredients";
 /** `src` is the base path (no size/extension) of files made by `npm run images`. */
 export type ProductPhoto = { kind: PhotoKind; src: string; alt: string; label: string };
 export type Fact = { label: string; value: string | null };
@@ -27,14 +31,14 @@ export type Product = {
   flavor: string;
   /** Space Mono spec line used on cards. TODO: confirm every figure before launch. */
   spec: string;
-  /** Price of one 12-sachet pouch, in config currency. */
+  /** Price of one 12-sachet box (the carton), in config currency. */
   price: number;
   /** Soft glow colour behind cards / gallery (rgba). */
   glow: string;
   /** Alt text for the placeholder card image (used until photos are added). */
   imageAlt: string;
   /**
-   * Photos in gallery order: pouch-hero, flat-lay, sachet-open, ingredients. May be empty or shorter:
+   * The cut-outs (carton, carton-angle, sachets) and then the gallery scenes (extra) in gallery order. May be empty or shorter:
    * missing slots show labelled placeholders. Run `npm run images` after adding originals to /assets-src.
    */
   images: ProductPhoto[];
@@ -83,7 +87,7 @@ export type Product = {
 };
 
 /** Labels for gallery slots that have no photo yet (same order as photos). */
-export const SLOT_PLACEHOLDERS = ["POUCH FRONT", "FLAT LAY", "SINGLE SACHET", "INGREDIENTS / LIFESTYLE"];
+export const SLOT_PLACEHOLDERS = ["CARTON FRONT", "CARTON ANGLE", "SINGLE SACHET", "LIFESTYLE"];
 // The marketing copy (descriptions, chips, benefits, how-to, FAQ) is in config/copy.ts and is applied by applyCopy() below.
 // The text in the entries is only the fallback shape; do not edit it here.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -95,32 +99,32 @@ const baseProducts: Product[] = [
     slug: "red-burn",
     name: "RED BURN",
     descriptor: "Endurance Honey",
-    flavor: "Pomegranate + beet",
+    flavor: "Beetroot",
     spec: "22G · CARBS 17G · STIM-FREE",
     price: POUCH_PRICE,
     glow: "rgba(184, 20, 62, 0.45)", // #B8143E
-    imageAlt: "RED BURN Endurance Honey pouch, pomegranate and beet",
+    imageAlt: "RED BURN Endurance Honey carton, 12 sachets",
     images: [
-      { kind: "pouch-hero", src: "/images/products/red-burn/red-burn-pouch-hero", label: "POUCH", alt: "RED BURN endurance honey pouch with pomegranate and beetroot" },
-      { kind: "flat-lay", src: "/images/products/red-burn/red-burn-flat-lay", label: "FLAT LAY", alt: "RED BURN pouch with four sachets laid flat beside pomegranate and sliced beetroot" },
-      { kind: "sachet-open", src: "/images/products/red-burn/red-burn-sachet-open", label: "SACHET", alt: "Torn-open RED BURN sachet with pomegranate honey pouring out" },
-      { kind: "ingredients", src: "/images/products/red-burn/red-burn-ingredients", label: "INGREDIENTS", alt: "Pomegranate and beetroot bursting apart with honey droplets" },
+      { kind: "carton", src: "/images/products/red-burn/red-burn-carton-front", label: "CARTON", alt: "RED BURN carton, 12 sachets" },
+      { kind: "carton-angle", src: "/images/products/red-burn/red-burn-carton-angle", label: "CARTON", alt: "RED BURN carton, angled view" },
+      { kind: "sachets", src: "/images/products/red-burn/red-burn-sachets", label: "SACHETS", alt: "Three RED BURN sachets, matte black with the M+ logo" },
+      { kind: "extra", src: "/images/products/red-burn/red-burn-gallery-3", label: "SACHET", alt: "RED BURN sachet with red honey pouring, beside sliced beetroot and sea salt" },
     ],
     ogImage: "/images/og/red-burn.png",
-    description: "Pomegranate and beet in real honey. Built for the long run, the long ride, the long grind.",
+    description: "Beetroot in real honey. Built for the long run, the long ride, the long grind.",
     chips: ["12 SACHETS", "22G EACH", "STIM-FREE"],
     compareSpec: "22G · STIM-FREE",
     facts: [
-      { label: "Flavor", value: "POMEGRANATE + BEET" },
+      { label: "Flavor", value: "BEETROOT" },
       { label: "Sachet size", value: "22G" },
-      { label: "Sachets per pouch", value: "12" },
+      { label: "Sachets per box", value: "12" },
       { label: "Carbs per sachet", value: "17G" }, // from brief example; confirm
       { label: "Caffeine", value: "STIM-FREE" },
       { label: "Energy", value: null },
       { label: "Sodium", value: null },
       { label: "Shelf life", value: null },
     ],
-    ingredients: null,
+    ingredients: "Raw Honey, Beetroot Powder, Potassium Citrate, Sea Salt, Citric Acid",
     allergens: null,
     warning: null,
     howTo: [
@@ -134,7 +138,7 @@ const baseProducts: Product[] = [
       { title: "Easy to carry", text: "One tear-open sachet. No chewing, no mixing." },
     ],
     faqs: [
-      { q: "What's in it?", a: "Honey with pomegranate and beet. Full ingredient list in the section above. [PLACEHOLDER]" },
+      { q: "What's in it?", a: "Raw honey with beetroot. Full ingredient list in the section above. [PLACEHOLDER]" },
       { q: "When should I take it?", a: "Before and during long efforts like runs and rides. [PLACEHOLDER]" },
       { q: "Is it stim-free?", a: "Yes. RED BURN has no caffeine. [PLACEHOLDER]" },
       ...commonFaqs("RED BURN"),
@@ -149,25 +153,23 @@ const baseProducts: Product[] = [
     spec: "~21G · 150MG CAFFEINE",
     price: POUCH_PRICE,
     glow: "rgba(245, 180, 0, 0.4)", // #F5B400
-    // Same gallery order as RED BURN: pouch-hero, flat-lay, sachet-open, ingredients.
-    // TODO(gold-flat-lay): the supplied GOLD flat-lay photo has a typo on the pouch ("21 C EACH" instead of "21 G EACH"), so it is
-    // NOT published. The flat-lay slot shows the pouch hero instead (kind "flat-lay", label "POUCH"). When the corrected photo
-    // arrives: node scripts/ingest-image.mjs <file> gold gold-flat-lay && npm run images, then point this slot's src at
-    // "/images/products/gold/gold-flat-lay", and set its label back to "FLAT LAY" and its alt to describe the flat lay.
     images: [
-      { kind: "pouch-hero", src: "/images/products/gold/gold-pouch-hero", label: "POUCH", alt: "GOLD pouch, black with gold lettering, standing beside vanilla pods and a vanilla flower with honey pouring on the right" },
-      { kind: "flat-lay", src: "/images/products/gold/gold-pouch-hero", label: "POUCH", alt: "GOLD pouch beside vanilla pods and a vanilla flower, with honey pouring on a dark reflective surface" }, // TODO(gold-flat-lay): replace with the corrected flat lay
-      { kind: "sachet-open", src: "/images/products/gold/gold-sachet-open", label: "SACHET", alt: "Torn-open GOLD sachet with honey spilling from the top, on dark slate beside a vanilla pod" },
-      { kind: "ingredients", src: "/images/products/gold/gold-ingredients", label: "INGREDIENTS", alt: "Crossed vanilla pods in a splash of golden honey against a dark background" },
+      { kind: "carton", src: "/images/products/gold/gold-carton-front", label: "CARTON", alt: "GOLD carton, 12 sachets" },
+      { kind: "carton-angle", src: "/images/products/gold/gold-carton-angle", label: "CARTON", alt: "GOLD carton, angled view" },
+      { kind: "sachets", src: "/images/products/gold/gold-sachets", label: "SACHETS", alt: "Three GOLD sachets, matte black with the M+ logo" },
+      { kind: "extra", src: "/images/products/gold/gold-gallery-1", label: "CARTON", alt: "GOLD carton beside vanilla pods and a vanilla flower, with honey dripping" },
+      { kind: "extra", src: "/images/products/gold/gold-gallery-2", label: "SACHETS", alt: "GOLD carton with three sachets standing in front, beside a vanilla pod" },
+      { kind: "extra", src: "/images/products/gold/gold-gallery-3", label: "SACHET", alt: "GOLD sachet with honey pouring, on dark slate beside vanilla pods" },
     ],
-    imageAlt: "GOLD Energy Honey pouch, vanilla with caffeine",
+    ogImage: "/images/og/gold.png",
+    imageAlt: "GOLD Energy Honey carton, 12 sachets",
     description: "Smooth vanilla honey with 150mg of caffeine per sachet. Take it before you train and go.",
     chips: ["12 SACHETS", "~21G EACH", "150MG CAFFEINE"],
     compareSpec: "~21G · 150MG CAFFEINE",
     facts: [
       { label: "Flavor", value: "VANILLA" },
       { label: "Sachet size", value: "~21G" },
-      { label: "Sachets per pouch", value: "12" },
+      { label: "Sachets per box", value: "12" },
       { label: "Caffeine per sachet", value: "150MG" },
       { label: "Carbs per sachet", value: null },
       { label: "Energy", value: null },
@@ -206,19 +208,22 @@ const baseProducts: Product[] = [
     price: POUCH_PRICE,
     glow: "rgba(77, 163, 255, 0.4)", // #4DA3FF
     images: [
-      { kind: "pouch-hero", src: "/images/products/creatine/creatine-pouch-hero", label: "POUCH", alt: "CREATINE pouch, black with blue lettering, standing beside a small pile of white powder and pouring honey" },
-      { kind: "flat-lay", src: "/images/products/creatine/creatine-flat-lay", label: "FLAT LAY", alt: "CREATINE pouch above four sachets laid flat on dark slate, with white powder and honey around them" },
-      { kind: "sachet-open", src: "/images/products/creatine/creatine-sachet-open", label: "SACHET", alt: "Torn-open CREATINE sachet with honey spilling out and white powder beside it, on dark slate" },
-      { kind: "ingredients", src: "/images/products/creatine/creatine-ingredients", label: "INGREDIENTS", alt: "White powder and golden honey bursting apart in mid-air against a dark background" },
+      { kind: "carton", src: "/images/products/creatine/creatine-carton-front", label: "CARTON", alt: "CREATINE carton, 12 sachets" },
+      { kind: "carton-angle", src: "/images/products/creatine/creatine-carton-angle", label: "CARTON", alt: "CREATINE carton, angled view" },
+      { kind: "sachets", src: "/images/products/creatine/creatine-sachets", label: "SACHETS", alt: "Three CREATINE sachets, matte black with the M+ logo" },
+      { kind: "extra", src: "/images/products/creatine/creatine-gallery-1", label: "CARTON", alt: "CREATINE carton in front of a weight plate, with honey dripping" },
+      { kind: "extra", src: "/images/products/creatine/creatine-gallery-2", label: "SACHETS", alt: "CREATINE carton with three sachets standing in front, honey droplets on dark slate" },
+      { kind: "extra", src: "/images/products/creatine/creatine-gallery-3", label: "SACHET", alt: "CREATINE sachet with honey pouring, beside a weight plate" },
     ],
-    imageAlt: "CREATINE Strength Honey pouch",
+    ogImage: "/images/og/creatine.png",
+    imageAlt: "CREATINE Strength Honey carton, 12 sachets",
     description: "5g of creatine in every honey sachet. No scoops, no powder, no mess. Built for strength days.",
     chips: ["12 SACHETS", "20G EACH", "5G CREATINE"],
     compareSpec: "20G · 5G CREATINE",
     facts: [
       { label: "Flavor", value: null },
       { label: "Sachet size", value: "20G" },
-      { label: "Sachets per pouch", value: "12" },
+      { label: "Sachets per box", value: "12" },
       { label: "Creatine per sachet", value: "5G" },
       { label: "Caffeine", value: "STIM-FREE" },
       { label: "Carbs per sachet", value: null },
@@ -252,3 +257,26 @@ export const products: Product[] = baseProducts.map((p) => applyCopy(p));
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
 
 export const findPhoto = (p: Product, kind: PhotoKind) => p.images.find((i) => i.kind === kind);
+
+/** The cut-out roles: drawn with object-fit contain on a flavour panel, never cropped. */
+export const CUTOUT_KINDS: PhotoKind[] = ["carton", "carton-angle", "sachets"];
+export const isCutout = (k: PhotoKind) => CUTOUT_KINDS.includes(k);
+
+/** The main packshot (cards, menu, cart, collection tiles): the carton front, else the first photo of the record. */
+export const packshot = (p: Product): ProductPhoto | undefined => findPhoto(p, "carton") ?? p.images.find((i) => !isCutout(i.kind)) ?? p.images[0];
+
+/** The 4:5 scenes of the product, in gallery order (the cut-outs and the old roles are not scenes). */
+export const scenes = (p: Product): ProductPhoto[] => p.images.filter((i) => i.kind === "extra");
+
+/**
+ * The photos of the product gallery, in order: the scenes; a product with fewer than three scenes starts with its carton front (on the
+ * flavour panel), so every product page opens on the box.
+ */
+export function galleryPhotos(p: Product): ProductPhoto[] {
+  const own = p.images.filter((i) => !isCutout(i.kind));
+  const front = findPhoto(p, "carton");
+  return front && scenes(p).length < 3 ? [front, ...own] : own;
+}
+
+/** The slideshow background of a flavour (public/media/slides, see docs/MEDIA.md): a smoky flavour-coloured scene, used behind text. */
+export const slideBg = (slug: string): ProductPhoto => ({ kind: "extra", src: `/media/slides/slide-${slug}-16x9.webp`, alt: "", label: "BACKGROUND" });

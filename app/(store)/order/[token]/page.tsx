@@ -12,6 +12,9 @@ import { STATUS_LABEL, type OrderStatus } from "@/lib/status";
 import { Blobs } from "@/components/Blobs";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Sections";
+import { CartThumb } from "@/components/CartThumb";
+import { packshot } from "@/config/products";
+import { thumbUrl } from "@/lib/thumb";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Your order", robots: { index: false, follow: false, nocache: true } };
@@ -71,8 +74,13 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
             </div>
             <ul className="mt-4 divide-y divide-white/10">
               {o.items.map((i) => (
-                <li key={i.name} className="flex justify-between gap-3 py-3">
-                  <span className="text-[18px] text-fg">
+                <li key={i.name} className="flex items-center justify-between gap-3 py-3">
+                  {(() => {
+                    const prod = cat.products.find((p) => p.name === i.name);
+                    const shot = prod && packshot(prod);
+                    return shot ? <CartThumb src={thumbUrl(shot.src)} alt={shot.alt} glow={prod.glow} width={48} /> : null;
+                  })()}
+                  <span className="min-w-0 flex-1 text-[18px] text-fg">
                     {i.qty} × {i.name}
                   </span>
                   <span className="text-[18px]">{money(i.unitPrice * i.qty)}</span>

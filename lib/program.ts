@@ -21,7 +21,7 @@ export type Program = {
 
 export const DEFAULT_PERKS: Record<AffiliateTier, string[]> = {
   seed: ["Your own code and personal link", "Your own page with live sales", "Monthly missions with bonuses", "A starter kit of MIEL+"],
-  athlete: ["Everything in Seed", "A free pouch every month", "Early access to new flavours", "A higher commission on every order"],
+  athlete: ["Everything in Seed", "A free box every month", "Early access to new flavours", "A higher commission on every order"],
   ambassador: ["Everything in Athlete", "Featured on the MIEL+ site", "The highest commission", "A direct line to the team"],
 };
 

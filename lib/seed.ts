@@ -88,5 +88,65 @@ export async function syncConfigImages(): Promise<number> {
     done.add(p.slug);
   }
   must(await db.from("settings").upsert({ key: "config_sync", value: { images: [...done] } }, { onConflict: "key" }));
-  return added;
+  return added + (await syncCartonPackaging()).length;
+}
+
+/** The text the three products were seeded with before the carton packaging: only a value that still equals it exactly is replaced. */
+const OLD_TEXT: Record<string, { flavor?: string; description?: string; faq0?: string; flavorFact?: string }> = {
+  "red-burn": {
+    flavor: "Pomegranate + beet",
+    description: "Pomegranate and beet in real honey. Built for the long run, the long ride, the long grind.",
+    faq0: "Honey with pomegranate and beet. Full ingredient list in the section above. [PLACEHOLDER]",
+    flavorFact: "POMEGRANATE + BEET",
+  },
+};
+
+/**
+ * Carton packaging, once per product (settings key "config_sync_cartons"): the photos the config seeded before (/images/products/<slug>/<slug>-pouch-hero,
+ * -flat-lay, -sachet-open, -ingredients) are replaced by the carton photos of config/products.ts, which go first; every other photo (uploaded in the admin) stays,
+ * after them. A product with none of the old photos (the admin replaced them all) is not touched. Text is updated only where it still equals the old seeded
+ * value (RED BURN: pomegranate removed, ingredients filled only while empty), the "Sachets per pouch" fact label becomes "Sachets per box", and a missing
+ * share image is set. Returns what it changed, one line each (also logged at boot).
+ */
+export async function syncCartonPackaging(): Promise<string[]> {
+  const db = getDb();
+  const flag = (must(await db.from("settings").select("*").eq("key", "config_sync_cartons")) as { value?: { done?: string[] } }[])[0];
+  const done = new Set<string>(flag?.value?.done ?? []);
+  const log: string[] = [];
+  for (const p of configProducts) {
+    if (done.has(p.slug)) continue;
+    const prod = (must(await db.from("products").select("*").eq("slug", p.slug)) as Record<string, any>[])[0];
+    if (!prod) continue; // not in this database (yet): nothing to do, try again at the next boot
+    const old = new RegExp(`^/images/products/${p.slug}/${p.slug}-(pouch-hero|flat-lay|sachet-open|ingredients)$`);
+    const rows = (must(await db.from("product_images").select("*").eq("product_id", prod.id).order("sort", { ascending: true })) as { id: string; src: string; sort: number }[]);
+    const oldRows = rows.filter((r) => old.test(r.src));
+    if (oldRows.length && p.images.length) {
+      for (const r of oldRows) must(await db.from("product_images").delete().eq("id", r.id));
+      const keep = rows.filter((r) => !old.test(r.src));
+      for (const r of keep) must(await db.from("product_images").update({ sort: r.sort + p.images.length }).eq("id", r.id));
+      must(await db.from("product_images").insert(p.images.map((im, n) => ({ product_id: prod.id, kind: im.kind, src: im.src, alt: im.alt, label: im.label, sort: n }))));
+      log.push(`${p.slug}: ${oldRows.length} pouch photos replaced by ${p.images.length} carton photos${keep.length ? `, ${keep.length} admin photo(s) kept after them` : ""}`);
+    }
+    const o = OLD_TEXT[p.slug];
+    const patch: Record<string, unknown> = {};
+    if (o?.flavor && prod.flavor === o.flavor) patch.flavor = p.flavor;
+    if (o?.description && prod.description === o.description) patch.description = p.description;
+    if (p.slug === "red-burn" && !prod.ingredients && p.ingredients) patch.ingredients = p.ingredients;
+    const facts = Array.isArray(prod.facts) ? (prod.facts as { label: string; value: string | null }[]) : null;
+    if (facts) {
+      const next = facts.map((f) => (f.label === "Sachets per pouch" ? { ...f, label: "Sachets per box" } : o?.flavorFact && f.label === "Flavor" && f.value === o.flavorFact ? { ...f, value: p.facts.find((x) => x.label === "Flavor")?.value ?? f.value } : f));
+      if (JSON.stringify(next) !== JSON.stringify(facts)) patch.facts = next;
+    }
+    const faqs = Array.isArray(prod.faqs) ? (prod.faqs as { q: string; a: string }[]) : null;
+    if (faqs && o?.faq0 && faqs[0]?.a === o.faq0) patch.faqs = faqs.map((f, i) => (i === 0 ? { ...f, a: p.faqs[0].a } : f));
+    if (p.ogImage && (!prod.og_image || prod.og_image === `/images/og/${p.slug}.png`) && prod.og_image !== p.ogImage) patch.og_image = p.ogImage;
+    if (Object.keys(patch).length) {
+      must(await db.from("products").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", prod.id));
+      log.push(`${p.slug}: updated ${Object.keys(patch).join(", ")}`);
+    }
+    done.add(p.slug);
+  }
+  must(await db.from("settings").upsert({ key: "config_sync_cartons", value: { done: [...done] } }, { onConflict: "key" }));
+  if (log.length) console.log(`[miel] carton packaging sync: ${log.join(" | ")}`);
+  return log;
 }

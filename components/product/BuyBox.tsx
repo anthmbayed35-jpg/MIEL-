@@ -72,7 +72,7 @@ export function BuyBox({ product }: { product: Product }) {
             +
           </button>
         </div>
-        <p className="mono !text-body">{qty === 1 ? "1 POUCH" : `${qty} POUCHES`}</p>
+        <p className="mono !text-body">{qty === 1 ? "1 BOX" : `${qty} BOXES`}</p>
       </div>
 
       <button ref={btn} onClick={addToCart} className="btn btn-block mt-4 !w-full">
@@ -105,7 +105,7 @@ export function BuyBox({ product }: { product: Product }) {
   );
 }
 
-/** Yellow CTA used in the final section. Adds one pouch. */
+/** Yellow CTA used in the final section. Adds one box. */
 export function AddOneButton({ product }: { product: Product }) {
   const { add } = useCart();
   if (product.soldOut) return <button disabled className="btn opacity-50" aria-disabled="true">{product.name} IS SOLD OUT</button>;

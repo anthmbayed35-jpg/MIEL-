@@ -57,7 +57,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
               render: (r) => (
                 <span className="flex items-center gap-3">
                   <span className="relative hidden h-14 w-11 sm:block shrink-0 overflow-hidden rounded-xl border border-white/10 bg-white/5">
-                    {r.img ? <Photo src={r.img.src} alt="" sizes="64px" className="h-full w-full" /> : <span className="mono flex h-full items-center justify-center !text-[13px] !text-muted">NO IMG</span>}
+                    {r.img ? <Photo src={r.img.src} alt="" sizes="64px" fit="contain" className="h-full w-full" /> : <span className="mono flex h-full items-center justify-center !text-[13px] !text-muted">NO IMG</span>}
                   </span>
                   <span><span className="display block text-[16px]">{r.p.name}</span><span className="block text-[13px] text-body">{r.p.descriptor}{r.p.kind === "bundle" ? " · bundle" : ""}</span></span>
                 </span>

@@ -55,7 +55,7 @@ export default async function MissionsAdminPage() {
           <Field label="Month" hint="Optional, like 2026-12"><input name="month" defaultValue={month()} pattern="\d{4}-(0[1-9]|1[0-2])" className="a-input" /></Field>
           <Field label="What to do" className="lg:col-span-2"><textarea name="description" rows={3} maxLength={800} className="a-input" /></Field>
           <Field label="Reward ($)" hint="Added to their balance when you approve"><input name="reward" type="number" min={0} max={1000} step="0.5" defaultValue={0} className="a-input" /></Field>
-          <Field label="Extra reward (text)" hint="e.g. a free pouch"><input name="reward_text" maxLength={120} className="a-input" /></Field>
+          <Field label="Extra reward (text)" hint="e.g. a free carton"><input name="reward_text" maxLength={120} className="a-input" /></Field>
           <div className="lg:col-span-2"><SubmitButton variant="lime">Create mission</SubmitButton></div>
         </ActionForm>
       </Card>

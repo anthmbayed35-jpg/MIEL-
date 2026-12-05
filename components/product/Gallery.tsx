@@ -2,19 +2,24 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { SLOT_PLACEHOLDERS, type Product, type ProductPhoto } from "@/config/products";
+import { isCutout, SLOT_PLACEHOLDERS, type Product, type ProductPhoto } from "@/config/products";
 import { Blobs } from "../Blobs";
 import { Photo } from "../Photo";
 
 type Slot = { photo?: ProductPhoto; label: string; alt: string };
 
-/** Always 4 slots. Missing photos fall back to labelled placeholders, so products with 0 to 3 images still work. */
+/** One slot per photo of product.images (the page passes the final gallery list: galleryPhotos() plus the lifestyle pictures), at least 4. Missing photos fall back to labelled placeholders, so products with 0 to 3 images still work. */
 function slotsFor(product: Product): Slot[] {
-  return SLOT_PLACEHOLDERS.map((ph, i) => {
-    const photo = product.images[i];
+  const photos = product.images;
+  return Array.from({ length: Math.max(4, photos.length) }, (_, i) => {
+    const ph = SLOT_PLACEHOLDERS[i] ?? "PHOTO";
+    const photo = photos[i];
     return { photo, label: photo?.label ?? ph, alt: photo?.alt ?? `${product.name} ${ph.toLowerCase()}` };
   });
 }
+
+/** "rgba(r, g, b, a)" as an opaque colour: the panel behind a cut-out. */
+const solid = (rgba: string) => rgba.replace(/rgba\(([^)]+),\s*[\d.]+\)/, "rgb($1)");
 
 const ZoomIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
@@ -52,7 +57,7 @@ export function Gallery({ product }: { product: Product }) {
 
   return (
     <div className="relative isolate">
-      {/* Blurred glow blob in the flavour colour behind the pouch */}
+      {/* Blurred glow blob in the flavour colour behind the carton */}
       <Blobs spots={[{ x: "5%", y: "0%", color: product.glow }, { x: "30%", y: "35%", color: product.glow, delay: -10 }]} />
       <div className="glass relative overflow-hidden p-2 sm:p-3">
         <ul
@@ -74,14 +79,15 @@ export function Gallery({ product }: { product: Product }) {
                   onClick={() => setZoom(n)}
                   aria-label={`Zoom: ${s.alt}`}
                   className="absolute inset-0 block cursor-zoom-in rounded-[12px] focus-visible:outline-offset-[-3px]"
+                  style={isCutout(s.photo.kind) ? { background: solid(product.glow) } : undefined}
                 >
-                  <Photo
-                    src={s.photo.src}
-                    alt={s.photo.alt}
-                    sizes="(min-width: 1024px) 560px, calc(100vw - 56px)"
-                    priority={n === 0}
-                    className="h-full w-full rounded-[12px]"
-                  />
+                  {isCutout(s.photo.kind) ? (
+                    <span className="packshot absolute inset-[8%] block">
+                      <Photo src={s.photo.src} alt={s.photo.alt} sizes="(min-width: 1024px) 560px, calc(100vw - 56px)" priority={n === 0} fit="contain" className="h-full w-full" />
+                    </span>
+                  ) : (
+                    <Photo src={s.photo.src} alt={s.photo.alt} sizes="(min-width: 1024px) 560px, calc(100vw - 56px)" priority={n === 0} className="h-full w-full rounded-[12px]" />
+                  )}
                 </button>
               ) : (
                 <div
@@ -138,9 +144,16 @@ export function Gallery({ product }: { product: Product }) {
             aria-label={`Show ${s.label.toLowerCase()}`}
             aria-current={i === n}
             className={`glass-flat relative aspect-[4/5] overflow-hidden p-1 ${i === n ? "glass-accent" : ""}`}
+            style={s.photo && isCutout(s.photo.kind) ? { background: solid(product.glow) } : undefined}
           >
             {s.photo ? (
-              <Photo src={s.photo.src} alt="" sizes="140px" className="h-full w-full rounded-[10px]" />
+              isCutout(s.photo.kind) ? (
+                <span className="absolute inset-[8%] block" style={{ filter: "drop-shadow(0 6px 8px rgba(0,0,0,.45))" }}>
+                  <Photo src={s.photo.src} alt="" sizes="140px" fit="contain" className="h-full w-full" />
+                </span>
+              ) : (
+                <Photo src={s.photo.src} alt="" sizes="140px" className="h-full w-full rounded-[10px]" />
+              )
             ) : (
               <span className="mono !text-body flex h-full items-center justify-center px-1 text-center !text-[13px] opacity-80">{s.label}</span>
             )}

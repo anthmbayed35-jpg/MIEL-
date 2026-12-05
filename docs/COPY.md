@@ -15,19 +15,19 @@ Generated from `config/copy.ts` (do not edit here; edit the file, then `UPDATE_C
 | Hero label | HONEY FOR PERFORMANCE | HONEY FOR TRAINING | Say what it is and who it is for in 3 seconds, then one button. |
 | Hero headline | Fuel the grind. | Fuel the grind. | Say what it is and who it is for in 3 seconds, then one button. |
 | Hero subline | Honey fuel that does the work: quick carbs, the exact dose, nothing to mix. Rip. Sip. Go. | Real honey in a sachet with the dose already set. Nothing to mix. Rip. Sip. Go. | Say what it is and who it is for in 3 seconds, then one button. |
-| Hero fact pill | HALAL CERTIFIED · 12 SACHETS PER POUCH | HALAL CERTIFIED · 12 SACHETS PER POUCH | Where other sites show ratings, two confirmed facts. Never a rating, a sales count or an athlete count. |
+| Hero fact pill | HALAL CERTIFIED · 12 SACHETS PER BOX | HALAL CERTIFIED · 12 SACHETS PER BOX | Where other sites show ratings, two confirmed facts. Never a rating, a sales count or an athlete count. |
 | Hero button | SHOP THE LINEUP | SHOP THE LINEUP | Say what it is and who it is for in 3 seconds, then one button. |
 | Announcement strip | FUEL THE GRIND · DELIVERY ACROSS LEBANON · HALAL CERTIFIED | FUEL THE GRIND · DELIVERY ACROSS LEBANON · HALAL CERTIFIED | The three confirmed facts, always the same. No offer, no countdown. |
 | Header menu | SHOP THE LINEUP / FAQ; panel: THE LINEUP (cards link to the product pages), SEE ALL PRODUCTS | Same | The places a visitor goes (SHOP THE LINEUP, FAQ, BECOME AN AMBASSADOR) and the product cards. |
-| Collection page (THE LINEUP) | THE LINEUP: Three honeys. One job: fuel the grind. / HALAL CERTIFIED · 12 SACHETS PER POUCH · DELIVERY ACROSS LEBANON; SEO: The Lineup / MIEL+, The full MIEL+ lineup of honey sports-nutrition sachets. 12 sachets per pouch, halal certified, delivered across Lebanon. | Same | Show every product in one short page: one line of context, the confirmed facts, the cards. |
-| Facts ticker | HALAL CERTIFIED / STIM-FREE (RED BURN) / RAW HONEY / NO MIXING / NO SCOOP / 12 SACHETS PER POUCH | HALAL CERTIFIED / STIM-FREE (RED BURN) / RAW HONEY / NO MIXING / NO SCOOP / 12 SACHETS PER POUCH | The true facts that make it feel safe to tap, always moving. |
-| Lineup | THE LINEUP: Three ways to fuel. (12 SACHETS, per pouch, per sachet, ADD TO CART); badges: 12 SACHETS / NO MIXING / HALAL CERTIFIED / POCKET-SIZE | Same | Three ways to fuel side by side, with the price and ADD TO CART in reach. |
-| Lineup accordions | WHAT'S IN IT? RED BURN: Pomegranate and beet honey. Stim-free. / GOLD: Vanilla honey with 150 mg of caffeine and L-theanine. / CREATINE: 5 g of creatine in every honey sachet.; HOW DO I USE IT? (Rip. Sip. Go.; water guidance TBC is hidden) | Same | Three ways to fuel side by side, with the price and ADD TO CART in reach. |
-| Build your box (only if a bundle product exists) | BUILD YOUR BOX: Pick how many pouches of each flavour. (no discount) | Same | Three ways to fuel side by side, with the price and ADD TO CART in reach. |
-| Colour block: RED BURN | Honey for endurance / 22 g per sachet / 12 sachets per pouch / 0 caffeine: stim-free / 0 mixing | Honey for distance / 22 g per sachet / 12 sachets per pouch / 0 caffeine: stim-free / 0 mixing | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
-| Colour block: GOLD | Energy and focus / 150 mg caffeine + L-theanine / ~21 g per sachet / 12 sachets per pouch / 0 mixing | Honey for work / 150 mg caffeine + L-theanine / ~21 g per sachet / 12 sachets per pouch / 0 mixing | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
-| Colour block: CREATINE | Honey for strength / 5 g creatine per sachet / 20 g per sachet / 12 sachets per pouch / 0 scoops | Creatine, no scoop / 5 g creatine per sachet / 20 g per sachet / 12 sachets per pouch / 0 scoops | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
-| Ingredients grid (SWITCHED OFF on the home page) | WHAT GOES IN: Honey: Real honey is the base of every sachet. / Pomegranate: Pomegranate and beet: the flavour of RED BURN. [RED BURN] / Beetroot: Beet with pomegranate in real honey. Stim-free. [RED BURN] / Caffeine + L-theanine: 150 mg of caffeine with L-theanine in every GOLD sachet. [GOLD] / Creatine: 5 g of creatine in every CREATINE sachet. [CREATINE] | Same | Show what goes in, as photos. Only confirmed ingredients. |
+| Collection page (THE LINEUP) | THE LINEUP: Three honeys. One job: fuel the grind. / HALAL CERTIFIED · 12 SACHETS PER BOX · DELIVERY ACROSS LEBANON; SEO: The Lineup / MIEL+, The full MIEL+ lineup of honey sports-nutrition sachets. 12 sachets per box, halal certified, delivered across Lebanon. | Same | Show every product in one short page: one line of context, the confirmed facts, the cards. |
+| Facts ticker | HALAL CERTIFIED / STIM-FREE (RED BURN) / RAW HONEY / NO MIXING / NO SCOOP / 12 SACHETS PER BOX | HALAL CERTIFIED / STIM-FREE (RED BURN) / RAW HONEY / NO MIXING / NO SCOOP / 12 SACHETS PER BOX | The true facts that make it feel safe to tap, always moving. |
+| Lineup | THE LINEUP: Three ways to fuel. (12 SACHETS, per box, per sachet, ADD TO CART); badges: 12 SACHETS / NO MIXING / HALAL CERTIFIED / POCKET-SIZE | Same | Three ways to fuel side by side, with the price and ADD TO CART in reach. |
+| Lineup accordions | WHAT'S IN IT? RED BURN: Beetroot honey. Stim-free. / GOLD: Vanilla honey with 150 mg of caffeine and L-theanine. / CREATINE: 5 g of creatine in every honey sachet.; HOW DO I USE IT? (Rip. Sip. Go.; water guidance TBC is hidden) | Same | Three ways to fuel side by side, with the price and ADD TO CART in reach. |
+| Build your box (only if a bundle product exists) | BUILD YOUR BOX: Pick how many boxes of each flavour. (no discount) | Same | Three ways to fuel side by side, with the price and ADD TO CART in reach. |
+| Colour block: RED BURN | Honey for endurance / 22 g per sachet / 12 sachets per box / 0 caffeine: stim-free / 0 mixing | Honey for distance / 22 g per sachet / 12 sachets per box / 0 caffeine: stim-free / 0 mixing | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
+| Colour block: GOLD | Energy and focus / 150 mg caffeine + L-theanine / ~21 g per sachet / 12 sachets per box / 0 mixing | Honey for work / 150 mg caffeine + L-theanine / ~21 g per sachet / 12 sachets per box / 0 mixing | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
+| Colour block: CREATINE | Honey for strength / 5 g creatine per sachet / 20 g per sachet / 12 sachets per box / 0 scoops | Creatine, no scoop / 5 g creatine per sachet / 20 g per sachet / 12 sachets per box / 0 scoops | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
+| Ingredients grid (SWITCHED OFF on the home page) | WHAT GOES IN: Honey: Real honey is the base of every sachet. / Beetroot: Beetroot in raw honey. Stim-free. [RED BURN] / Caffeine + L-theanine: 150 mg of caffeine with L-theanine in every GOLD sachet. [GOLD] / Creatine: 5 g of creatine in every CREATINE sachet. [CREATINE] | Same | Show what goes in, as photos. Only confirmed ingredients. |
 | When to use (SWITCHED OFF on the home page) | WHEN TO USE: Pick your moment.; BEFORE THE WORK: Your next session is the reason. / THE LONG PUSH: Try it on a training day, not on race day. / EVERY DAY: Creatine builds up in your muscles over a few weeks of daily use, so the best day to start is today. / ON THE GO: Fits any pocket or gym bag. | Same (CREATINE why-today: One sachet. Every day. Start today.) | Let the visitor spot their moment and go to the right product. |
 | Honey statement (NEEDS OWNER APPROVAL of the headline) | Honey first. Raw honey as the base. Real honey is the base of every sachet. | Same | A calm pause: honey is the base (headline needs owner approval). |
 | Comparison matrix (NEEDS OWNER APPROVAL) | MIEL+ / ENERGY GELS / ENERGY DRINKS / PRE-WORKOUT / COFFEE: Fits in a pocket = Yes / Yes / Varies / Varies / No; No scoop or mixing = Yes / Yes / Yes / Varies / No; Halal certified = Yes / Varies / Varies / Varies / Varies; Stim-free option = Yes (RED BURN) / Varies / Varies / Varies / Varies | Same | Factual, non-disparaging attributes of product types. Every row needs owner approval. |
@@ -42,7 +42,7 @@ Generated from `config/copy.ts` (do not edit here; edit the file, then `UPDATE_C
 | Question | Answer | Purpose |
 |---|---|---|
 | What is MIEL+? | Honey fuel in single-serve sachets: real honey, the dose already set, nothing to mix. | Remove the last doubts about delivery and the basics. |
-| How many sachets are in a pouch? | 12 sachets in every pouch. | Remove the last doubts about delivery and the basics. |
+| How many sachets are in a box? | 12 sachets in every box. | Remove the last doubts about delivery and the basics. |
 | How much caffeine is in GOLD? | 150 mg of caffeine per sachet, with L-theanine. | Remove the last doubts about delivery and the basics. |
 | Is it halal certified? | Every pack carries the HALAL CERTIFIED mark. | Remove the last doubts about delivery and the basics. |
 | Do you deliver in Lebanon? | Yes. We deliver across Lebanon for a flat {fee} delivery fee. We confirm delivery details with you on WhatsApp. | Remove the last doubts about delivery and the basics. |
@@ -66,7 +66,7 @@ Generated from `config/copy.ts` (do not edit here; edit the file, then `UPDATE_C
 | Benefit 3 | Nothing to mix: No powder, no shaker, no waiting: tear, sip, go. | Nothing to mix: No powder, no shaker, no waiting: tear, sip, go. | Three reasons to believe it. |
 | Old routine vs the sachet | Measure, mix, wait vs Rip, sip, go | Measure, mix, wait vs Rip, sip, go | Show what they gain by switching (no brand names). |
 | Rip. Sip. Go. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Make it feel effortless: three verbs, one line each. |
-| What you get (chips) | 12 SACHETS / ~21 G EACH / 150 MG CAFFEINE; price per pouch and per sachet from the price config | 12 SACHETS / ~21 G EACH / 150 MG CAFFEINE | Make the value clear and soften the price. |
+| What you get (chips) | 12 SACHETS / ~21 G EACH / 150 MG CAFFEINE; price per box and per sachet from the price config | 12 SACHETS / ~21 G EACH / 150 MG CAFFEINE | Make the value clear and soften the price. |
 | Notice | Contains 150 mg of caffeine per sachet. Full caffeine advice: TBC. | Contains 150 mg of caffeine per sachet. Full caffeine advice: TBC. | A caffeine notice next to the buy box (full advice TBC). |
 | Card / search line | 150 mg of caffeine with L-theanine in vanilla honey. Take it before the work. | 150 mg caffeine and L-theanine in vanilla honey. | Let the visitor spot their moment and go to the right product. |
 | Sticky add-to-cart bar (phone) | Product name, quantity, price, ADD TO CART | Same | Make buying one tap on a phone (shows the price). |
@@ -75,7 +75,7 @@ FAQ (Remove the last doubts.)
 
 **Is it halal certified?** Every pack carries the HALAL CERTIFIED mark.
 
-**How many sachets are in a pouch?** 12 sachets in every pouch.
+**How many sachets are in a box?** 12 sachets in every box.
 
 **Do I need water with it?** TBC. We are confirming this and will update it here.
 
@@ -99,7 +99,7 @@ FAQ (Remove the last doubts.)
 | Benefit 3 | No scoop. No shaker. No clumps.: The dose is already measured. | No scoop. No shaker. No clumps.: The dose is already measured. | Three reasons to believe it. |
 | Old routine vs the sachet | Scoop, shaker, water, washing up vs Rip, sip, go | Scoop, shaker, water, washing up vs Rip, sip, go | Show what they gain by switching (no brand names). |
 | Rip. Sip. Go. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Make it feel effortless: three verbs, one line each. |
-| What you get (chips) | 12 SACHETS / 20 G EACH / 5 G CREATINE / STIM-FREE; price per pouch and per sachet from the price config | 12 SACHETS / 20 G EACH / 5 G CREATINE / STIM-FREE | Make the value clear and soften the price. |
+| What you get (chips) | 12 SACHETS / 20 G EACH / 5 G CREATINE / STIM-FREE; price per box and per sachet from the price config | 12 SACHETS / 20 G EACH / 5 G CREATINE / STIM-FREE | Make the value clear and soften the price. |
 | Card / search line | 5 g of creatine in every honey sachet. No scoop. No shaker. No clumps. | 5 g of creatine per sachet. No scoop. No shaker. No clumps. | Let the visitor spot their moment and go to the right product. |
 | Sticky add-to-cart bar (phone) | Product name, quantity, price, ADD TO CART | Same | Make buying one tap on a phone (shows the price). |
 
@@ -107,7 +107,7 @@ FAQ (Remove the last doubts.)
 
 **Is it halal certified?** Every pack carries the HALAL CERTIFIED mark.
 
-**How many sachets are in a pouch?** 12 sachets in every pouch.
+**How many sachets are in a box?** 12 sachets in every box.
 
 **Do I need water with it?** TBC. We are confirming this and will update it here.
 
@@ -123,23 +123,23 @@ FAQ (Remove the last doubts.)
 |---|---|---|---|
 | Tagline label | HONEY FOR ENDURANCE (short: ENDURANCE) | HONEY FOR DISTANCE (short: HONEY FOR DISTANCE) | Create desire by saying what the product does for them. |
 | Headline | Built for the long push. | Built for the long push. | Create desire by saying what the product does for them. |
-| Body | Honey is fast-digesting carbohydrate your muscles can use while you move, past the hour mark when the tank runs low. Pomegranate and beet. No caffeine, so it fits any time of day. | Stim-free pomegranate-and-beet honey. No caffeine. No mixing. | Create desire by saying what the product does for them. |
+| Body | Honey is fast-digesting carbohydrate your muscles can use while you move, past the hour mark when the tank runs low. Beetroot and sea salt in raw honey. No caffeine, so it fits any time of day. | Stim-free beetroot honey. No caffeine. No mixing. | Create desire by saying what the product does for them. |
 | Why today (near price and button) | Try it on a training day, not on race day. | Try it on a training day, not on race day. | A reason to act now without pressure (beside the price and the add-to-cart button). |
 | Take it when | Long run / Long ride / Hour two | Long run / Long ride / Hour two | Make them picture the exact moment of use. |
-| Benefit 1 | Carbs that keep moving with you: Fast-digesting carbohydrate you can use while you move. | Pomegranate and beet honey: Made with real honey, 22 g in every sachet. | Three reasons to believe it. |
+| Benefit 1 | Carbs that keep moving with you: Fast-digesting carbohydrate you can use while you move. | Beetroot honey: Made with real honey, 22 g in every sachet. | Three reasons to believe it. |
 | Benefit 2 | Stim-free: No caffeine, so it fits any time of day. | Stim-free: No caffeine, so it fits any time of day. | Three reasons to believe it. |
 | Benefit 3 | Nothing to mix, nothing to carry but the sachet: Tear it, take it, keep going. | Nothing to mix, nothing to carry but the sachet: Tear it, take it, keep going. | Three reasons to believe it. |
 | Old routine vs the sachet | Bottle, powder, mixing vs A sachet in your pocket | Bottle, powder, mixing vs A sachet in your pocket | Show what they gain by switching (no brand names). |
 | Rip. Sip. Go. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Make it feel effortless: three verbs, one line each. |
-| What you get (chips) | 12 SACHETS / 22 G EACH / STIM-FREE; price per pouch and per sachet from the price config | 12 SACHETS / 22 G EACH / STIM-FREE | Make the value clear and soften the price. |
-| Card / search line | Fast-digesting honey carbs in pomegranate and beet. Stim-free. | Stim-free pomegranate-and-beet honey. | Let the visitor spot their moment and go to the right product. |
+| What you get (chips) | 12 SACHETS / 22 G EACH / STIM-FREE; price per box and per sachet from the price config | 12 SACHETS / 22 G EACH / STIM-FREE | Make the value clear and soften the price. |
+| Card / search line | Fast-digesting honey carbs with beetroot. Stim-free. | Stim-free beetroot honey. | Let the visitor spot their moment and go to the right product. |
 | Sticky add-to-cart bar (phone) | Product name, quantity, price, ADD TO CART | Same | Make buying one tap on a phone (shows the price). |
 
 FAQ (Remove the last doubts.)
 
 **Is it halal certified?** Every pack carries the HALAL CERTIFIED mark.
 
-**How many sachets are in a pouch?** 12 sachets in every pouch.
+**How many sachets are in a box?** 12 sachets in every box.
 
 **Do I need water with it?** TBC. We are confirming this and will update it here.
 
@@ -188,7 +188,6 @@ Product facts not provided (shown as a TBC chip in the facts table):
 - RED BURN: Energy
 - RED BURN: Sodium
 - RED BURN: Shelf life
-- RED BURN: Ingredients
 - RED BURN: Allergens
 - GOLD: Carbs per sachet
 - GOLD: Energy

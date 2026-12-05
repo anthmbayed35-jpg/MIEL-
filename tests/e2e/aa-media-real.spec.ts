@@ -16,10 +16,16 @@ const SHOTS = path.join(ROOT, "qa-screenshots", "media-after");
 fs.mkdirSync(SHOTS, { recursive: true });
 const BUDGET_KB: Record<string, number> = { "hero-poster.webp": 200, "hero-loop.mp4": 2500, "hero-loop.webm": 2000, "closing-cta-16x9.webp": 300, "closing-cta-4x5.webp": 250 };
 const budget = (p: string) => BUDGET_KB[path.basename(p)] ?? (p.endsWith("-4x5.webp") ? 250 : 300);
-const TYPES: Record<string, string> = { ".webp": "image/webp", ".mp4": "video/mp4", ".webm": "video/webm" };
+const TYPES: Record<string, string> = { ".webp": "image/webp", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".webm": "video/webm" };
+/** Slots whose file is deliberately not there yet: RED BURN lifestyle 2 (the supplied red-burn-2 was a copy of the slideshow background, so the old pomegranate picture was removed and the slot waits for its replacement). */
+const PENDING = new Set(["/media/lifestyle/red-burn-2-4x5.webp", "/media/lifestyle/red-burn-2-16x9.webp"]);
 
 test("every media slot is served, with the right type, inside its size budget", async ({ request }) => {
   for (const s of allSlots()) {
+    if (PENDING.has(s.path)) {
+      expect((await request.get(s.path)).status(), `${s.path} is pending`).toBe(404);
+      continue;
+    }
     const r = await request.get(s.path);
     expect(r.status(), s.path).toBe(200);
     expect(r.headers()["content-type"], s.path).toContain(TYPES[path.extname(s.path)]);
@@ -62,7 +68,7 @@ test("mobile profile: the hero poster is the LCP element and LCP is under 1.5 s"
   fs.writeFileSync(path.join(ROOT, "test-results", "media-lcp.json"), JSON.stringify(runs));
   const sorted = [...runs].sort((a, b) => a.lcp - b.lcp);
   const median = sorted[1];
-  expect(median.url, `LCP element: ${JSON.stringify(runs)}`).toMatch(/\/media\/lifestyle\/red-burn-1-(4x5|16x9)(-\d+)?\.webp|red-burn-pouch-hero/); // the first slide's background (4:5 on a phone) or its pouch
+  expect(median.url, `LCP element: ${JSON.stringify(runs)}`).toMatch(/\/media\/slides\/slide-red-burn-(4x5|16x9)(-\d+)?\.webp|red-burn-carton-angle/); // the first slide's background (4:5 on a phone) or its carton
   expect(median.lcp, `LCP of 3 loads: ${runs.map((r) => Math.round(r.lcp)).join(", ")}`).toBeLessThan(1500);
 });
 

@@ -29,7 +29,7 @@ export default async function AnalyticsPage() {
             empty={<Empty title="No sales yet." />}
             cols={[
               { key: "p", label: "Product", primary: true, render: (p) => <span className="display text-[15px]">{p.product}</span> },
-              { key: "q", label: "Pouches", render: (p) => p.qty },
+              { key: "q", label: "Cartones", render: (p) => p.qty },
               { key: "r", label: "Revenue", render: (p) => <Money value={p.revenue} className="text-[17px]" /> },
               { key: "s", label: "Share", render: (p) => <span className="mono !text-[13px] !text-fg">{((p.revenue / totalRev) * 100).toFixed(0)}%</span> },
             ]}
