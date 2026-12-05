@@ -6,6 +6,7 @@ import { ActionForm, SubmitButton, type ActionState } from "./ActionForm";
 import { SlideLayout } from "../hero/SlideLayout";
 import type { Pic, SlidePics } from "../hero/pics";
 import { Card, Field } from "./ui";
+import { PreviewFrame as Frame } from "./PreviewFrame";
 import {
   blankSlide, HEADLINE_COLORS, LIMITS, MAX_SLIDES, newSlideId, OVERLAYS, POSITIONS, validateRecord,
   type OverlayKey, type Slide, type SlideshowSettings,
@@ -13,6 +14,8 @@ import {
 
 type LinkOpt = { label: string; href: string };
 type Props = {
+  /** Pictures already on the site (uploads and the built-in product photos) to pick instead of uploading again. */
+  library?: { src: string; label: string }[];
   action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
   initial: { settings: SlideshowSettings; slides: Slide[] };
   version: number;
@@ -139,33 +142,8 @@ async function checkImage(kind: "bg" | "phone" | "cutout" | "second" | "poster",
   return out;
 }
 
-/** A real iframe of the chosen width, so the storefront's viewport-based CSS behaves exactly as on that device. Styles are copied from this page. */
-function Frame({ width, height, scale, children, label }: { width: number; height: number; scale: number; children: React.ReactNode; label: string }) {
-  const ref = useRef<HTMLIFrameElement>(null);
-  const [body, setBody] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    const d = ref.current?.contentDocument;
-    if (!d) return;
-    d.open();
-    d.write("<!doctype html><html><head><meta name='viewport' content='width=device-width'></head><body></body></html>");
-    d.close();
-    document.querySelectorAll("link[rel=stylesheet], style").forEach((n) => d.head.appendChild(n.cloneNode(true)));
-    d.documentElement.className = document.documentElement.className;
-    d.body.className = document.body.className;
-    d.body.style.margin = "0";
-    d.documentElement.style.setProperty("--pv-h", `${height}px`);
-    setBody(d.body);
-  }, [height]);
-  return (
-    <div style={{ width: width * scale, height: height * scale }} className="overflow-hidden rounded-2xl border border-white/10">
-      <iframe ref={ref} title={label} style={{ width, height, border: 0, transform: `scale(${scale})`, transformOrigin: "top left" }} />
-      {body && createPortal(children, body)}
-    </div>
-  );
-}
-
 type UpKind = "bg" | "phone" | "cutout" | "second" | "poster" | "video";
-function FileField({ label, kind, value, accept, onSet, hint, busy, upload, notes }: { notes?: string[]; label: string; kind: UpKind; value: string | null; accept: string; onSet: (v: string | null) => void; hint?: string; busy: string | null; upload: (k: UpKind, f: File, apply: (s: string) => void) => void }) {
+function FileField({ label, kind, value, accept, onSet, hint, busy, upload, notes, library }: { library?: { src: string; label: string }[]; notes?: string[]; label: string; kind: UpKind; value: string | null; accept: string; onSet: (v: string | null) => void; hint?: string; busy: string | null; upload: (k: UpKind, f: File, apply: (s: string) => void) => void }) {
   return (
     <Field label={label}>
       <div className="flex flex-wrap items-center gap-2">
@@ -174,6 +152,12 @@ function FileField({ label, kind, value, accept, onSet, hint, busy, upload, note
           <input type="file" accept={accept} className="absolute -inset-px h-[calc(100%+2px)] w-[calc(100%+2px)] cursor-pointer opacity-0" disabled={busy !== null} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) upload(kind, f, onSet); }} />
         </label>
         {value && <button type="button" className="pill-btn pill-glass" onClick={() => onSet(null)}>Remove</button>}
+        {library && library.length > 0 && kind !== "video" && (
+          <select aria-label={`Choose an existing picture: ${label}`} className="a-input !w-auto max-w-[210px]" value="" onChange={(e) => { if (e.target.value) onSet(e.target.value); }}>
+            <option value="">Choose existing…</option>
+            {library.map((l) => <option key={l.src} value={l.src}>{l.label}</option>)}
+          </select>
+        )}
         <span className="min-w-0 truncate text-[13px] text-body">{value ? value.split("/").pop() : hint ?? "None"}</span>
       </div>
       {notes && notes.length > 0 && (
@@ -185,7 +169,7 @@ function FileField({ label, kind, value, accept, onSet, hint, busy, upload, note
   );
 }
 
-export function HeroSlidesEditor({ action, initial, version, links, usingDefaults }: Props) {
+export function HeroSlidesEditor({ action, initial, version, links, usingDefaults, library = [] }: Props) {
   const [settings, setSettings] = useState(initial.settings);
   const [slides, setSlides] = useState(initial.slides);
   const [sel, setSel] = useState(initial.slides[0]?.id ?? "");
@@ -350,12 +334,18 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
             </div>
 
             <div className="mt-5 grid gap-4 md:grid-cols-2">
-              <FileField busy={busy} upload={upload} notes={notes.bg} label="Background image, desktop (recommended 1920x1080, wide)" kind="bg" value={cur.bg} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ bg: v })} />
-              <FileField busy={busy} upload={upload} notes={notes.phone} label="Background image, phones (optional; 4:5, recommended 1080x1350)" kind="phone" value={cur.bgPhone} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ bgPhone: v })} />
-              <FileField busy={busy} upload={upload} label="Background video (optional, MP4 or WebM, 12 MB max)" kind="video" value={cur.video} accept="video/mp4,video/webm" onSet={(v) => patch({ video: v })} />
-              <FileField busy={busy} upload={upload} notes={notes.poster} label="Video poster (shown before it plays; 1920x1080)" kind="poster" value={cur.poster} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ poster: v })} />
-              <FileField busy={busy} upload={upload} notes={notes.cutout} label="Product image (transparent PNG or WebP cut-out, about 1200x1500)" kind="cutout" value={cur.product} accept="image/png,image/webp,image/jpeg" onSet={(v) => patch({ product: v, productKind: "cutout" })} hint="Upload a transparent cut-out" />
-              <FileField busy={busy} upload={upload} notes={notes.second} label="Second image (optional sachet, transparent PNG or WebP)" kind="second" value={cur.second} accept="image/png,image/webp,image/jpeg" onSet={(v) => patch({ second: v, secondKind: "cutout" })} />
+              <FileField library={library} busy={busy} upload={upload} notes={notes.bg} label="Background image, desktop (recommended 1920x1080, wide)" kind="bg" value={cur.bg} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ bg: v })} />
+              <FileField library={library} busy={busy} upload={upload} notes={notes.phone} label="Background image, phones (optional; 4:5, recommended 1080x1350)" kind="phone" value={cur.bgPhone} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ bgPhone: v })} />
+              <div className="min-w-0">
+                <button type="button" className="pill-btn pill-glass" disabled={!cur.bg && !cur.bgPhone} onClick={() => patch({ bg: cur.bgPhone, bgPhone: cur.bg })}>Swap backgrounds</button>
+              </div>
+              <FileField library={library} busy={busy} upload={upload} label="Background video (optional, MP4 or WebM, 12 MB max)" kind="video" value={cur.video} accept="video/mp4,video/webm" onSet={(v) => patch({ video: v })} />
+              <FileField library={library} busy={busy} upload={upload} notes={notes.poster} label="Video poster (shown before it plays; 1920x1080)" kind="poster" value={cur.poster} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ poster: v })} />
+              <FileField library={library} busy={busy} upload={upload} notes={notes.cutout} label="Product image (transparent PNG or WebP cut-out, about 1200x1500)" kind="cutout" value={cur.product} accept="image/png,image/webp,image/jpeg" onSet={(v) => patch({ product: v, productKind: "cutout" })} hint="Upload a transparent cut-out" />
+              <FileField library={library} busy={busy} upload={upload} notes={notes.second} label="Second image (optional sachet, transparent PNG or WebP)" kind="second" value={cur.second} accept="image/png,image/webp,image/jpeg" onSet={(v) => patch({ second: v, secondKind: "cutout" })} />
+              <div className="min-w-0">
+                <button type="button" className="pill-btn pill-glass" disabled={!cur.product && !cur.second} onClick={() => patch({ product: cur.second, second: cur.product, productKind: cur.secondKind, secondKind: cur.productKind })}>Swap with sachets</button>
+              </div>
             </div>
             {(cur.bg || cur.bgPhone) && (
               <div className="mt-5">

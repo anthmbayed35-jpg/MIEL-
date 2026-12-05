@@ -90,7 +90,7 @@ export function CartDrawer() {
                 <li key={p.id} className="py-5 first:pt-0">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex min-w-0 items-start gap-3">
-                     <CartThumb src={p.thumb} alt={p.thumbAlt ?? `${p.name} carton`} glow={p.glow} width={64} />
+                     <CartThumb src={p.thumb} alt={p.thumbAlt ?? `${p.name} carton`} name={p.name} glow={p.glow} width={64} />
                      <div>
                       <p className="display text-[20px]">{p.name}</p>
                       {p.flavor && <p className="mt-1 text-[16px] text-fg">{p.flavor}</p>}

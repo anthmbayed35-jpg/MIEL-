@@ -5,9 +5,9 @@ import { redirect } from "next/navigation";
 import { audit } from "@/lib/audit";
 import { requirePerm } from "@/lib/auth";
 import { getDb, must, type Row } from "@/lib/db";
-import { deleteUpload, saveProductImage } from "@/lib/storage";
 import type { ActionState } from "@/components/admin/ActionForm";
 import { orFail } from "@/lib/version";
+import { cleanItems, removeUnused, saveImages } from "@/lib/product-images";
 
 const refresh = (id?: string) => {
   revalidatePath("/", "layout"); // storefront (home, product pages, sitemap) picks up the change
@@ -96,77 +96,29 @@ export async function archiveProduct(_p: ActionState, fd: FormData): Promise<Act
   return { ok: to === "archived" ? "Archived. It's hidden from the store but nothing was deleted." : "Restored as a draft." };
 }
 
-export async function uploadImage(_p: ActionState, fd: FormData): Promise<ActionState> {
+/**
+ * Saves the whole photo list of a product (upload, replace, delete, swap, reorder, primary, alt text, role, focal point are edits of the draft in the
+ * browser; this is the one save). Owner and manager. Stale-save protected by the signature of the rows the page was opened on, audited, and the storefront is
+ * revalidated so the change is live at once. Uploaded files that nothing uses any more are removed from the volume.
+ */
+export async function saveProductImages(_p: ActionState, fd: FormData): Promise<ActionState> {
+  return orFail(() => saveProductImagesImpl(fd));
+}
+
+async function saveProductImagesImpl(fd: FormData): Promise<ActionState> {
   const admin = await requirePerm("products.write");
-  const id = String(fd.get("id"));
-  const db = getDb();
+  const productId = String(fd.get("product_id") ?? "");
+  let raw: unknown;
   try {
-    const file = fd.get("file") as File | null;
-    const src = await saveProductImage(file as File);
-    try {
-      const mine = (must(await db.from("product_images").select("*").eq("product_id", id)) as Row[]);
-      must(await db.from("product_images").insert({ product_id: id, kind: "extra", src, alt: String(fd.get("alt") ?? "").trim(), label: "EXTRA", sort: mine.length }));
-    } catch (e) {
-      deleteUpload(src); // don't leave orphan files on the volume
-      throw e;
-    }
-    await audit(admin, "image_upload", "product", id);
-    refresh(id);
-    return { ok: "Image uploaded. Add alt text below, then reorder if you like." };
-  } catch (e) {
-    return fail(e);
+    raw = JSON.parse(String(fd.get("payload") ?? ""));
+  } catch {
+    return { error: "Nothing to save." };
   }
-}
-
-export async function updateImage(_p: ActionState, fd: FormData): Promise<ActionState> {
-  return orFail(() => updateImageImpl(_p, fd));
-}
-
-async function updateImageImpl(_p: ActionState, fd: FormData): Promise<ActionState> {
-  const admin = await requirePerm("products.write");
-  const imgId = String(fd.get("image_id"));
-  const kinds = ["carton", "carton-angle", "sachets", "extra", "pouch-hero", "flat-lay", "sachet-open", "ingredients"];
-  const kind = kinds.includes(String(fd.get("kind"))) ? String(fd.get("kind")) : "extra";
-  const img = must(await getDb().from("product_images").update({ alt: String(fd.get("alt") ?? "").trim(), label: String(fd.get("label") ?? "").trim().toUpperCase().slice(0, 24), kind }).eq("id", imgId).select().single()) as Row;
-  await audit(admin, "image_update", "product", img.product_id);
-  refresh(img.product_id);
-  return { ok: "Image details saved." };
-}
-
-export async function moveImage(_p: ActionState, fd: FormData): Promise<ActionState> {
-  return orFail(() => moveImageImpl(_p, fd));
-}
-
-async function moveImageImpl(_p: ActionState, fd: FormData): Promise<ActionState> {
-  const admin = await requirePerm("products.write");
-  const db = getDb();
-  const imgId = String(fd.get("image_id"));
-  const dir = fd.get("dir") === "up" ? -1 : 1;
-  const img = must(await db.from("product_images").select("*").eq("id", imgId).single()) as Row;
-  const all = (must(await db.from("product_images").select("*").eq("product_id", img.product_id).order("sort", { ascending: true })) as Row[]);
-  const i = all.findIndex((x) => x.id === imgId);
-  const j = i + dir;
-  if (j < 0 || j >= all.length) return null;
-  const order = all.map((x) => x.id);
-  [order[i], order[j]] = [order[j], order[i]];
-  for (const [n, oid] of order.entries()) await db.from("product_images").update({ sort: n }).eq("id", oid);
-  await audit(admin, "image_reorder", "product", img.product_id);
-  refresh(img.product_id);
-  return { ok: "Reordered." };
-}
-
-export async function deleteImage(_p: ActionState, fd: FormData): Promise<ActionState> {
-  return orFail(() => deleteImageImpl(_p, fd));
-}
-
-async function deleteImageImpl(_p: ActionState, fd: FormData): Promise<ActionState> {
-  const admin = await requirePerm("data.delete");
-  const db = getDb();
-  const imgId = String(fd.get("image_id"));
-  const img = must(await db.from("product_images").select("*").eq("id", imgId).single()) as Row;
-  must(await db.from("product_images").delete().eq("id", imgId));
-  deleteUpload(String(img.src)); // no-op for the built-in photos in /public
-  await audit(admin, "image_delete", "product", img.product_id, { src: img.src });
-  refresh(img.product_id);
-  return { ok: "Image removed from this product." };
+  const items = cleanItems(productId, raw);
+  const r = saveImages(productId, items, String(fd.get("sig") ?? ""));
+  removeUnused(r.unused);
+  await audit(admin, "product_images_save", "product", productId, { photos: items.length, added: r.added, removed: r.removed, changed: r.changed, reordered: r.reordered, primary: items[0]?.src });
+  refresh(productId);
+  const bits = [r.added && `${r.added} added`, r.removed && `${r.removed} removed`, r.changed && `${r.changed} edited`, r.reordered && "order changed"].filter(Boolean);
+  return { ok: bits.length ? `Photos saved (${bits.join(", ")}). Live on the store.` : "Nothing changed." };
 }

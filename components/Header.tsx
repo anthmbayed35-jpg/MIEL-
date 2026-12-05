@@ -5,6 +5,7 @@ import { defaultNavLinks, menuLinks, type NavLink } from "@/config/nav-links";
 import { LINEUP_PATH } from "@/config/collections";
 import { copy } from "@/config/copy";
 import { money } from "@/lib/format";
+import { FallbackImg } from "./FallbackImg";
 import { HeaderBar } from "./HeaderBar";
 import { thumbUrl as thumb } from "@/lib/thumb";
 
@@ -31,8 +32,7 @@ function MenuProducts({ products }: { products: Product[] }) {
                 style={{ background: `radial-gradient(90% 75% at 50% 35%, ${p.glow}, #1c1a17 92%)` }}
               >
                 {src && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={src} alt={photo?.alt ?? `${p.name} carton, 12 sachets`} width={480} height={600} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-2" />
+                  <FallbackImg src={src} alt={photo?.alt ?? `${p.name} carton, 12 sachets`} name={p.name} width={480} height={600} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-2" />
                 )}
               </span>
               <span className="min-w-0">

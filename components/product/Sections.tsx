@@ -171,7 +171,7 @@ export function WhatYouGet({ product }: { product: Product }) {
             <Reveal delay={80} className="glass mx-auto w-full max-w-[560px] p-2 sm:p-3">
               <div className="relative aspect-square w-full overflow-hidden rounded-[12px]" style={{ background: product.glow.replace(/rgba\(([^)]+),\s*[\d.]+\)/, "rgb($1)") }}>
                 <span className="packshot absolute inset-[7%] block">
-                  <Photo src={photo.src} alt={photo.alt} sizes="(min-width: 1024px) 540px, calc(100vw - 56px)" fit="contain" className="h-full w-full" />
+                  <Photo src={photo.src} alt={photo.alt} name={product.name} sizes="(min-width: 1024px) 540px, calc(100vw - 56px)" fit="contain" className="h-full w-full" />
                 </span>
               </div>
             </Reveal>
@@ -202,6 +202,8 @@ export function ProductHowTo({ product }: { product: Product }) {
             <Photo
               src={photo.src}
               alt={photo.alt}
+              name={product.name}
+              position={photo.focal ? `${photo.focal.x}% ${photo.focal.y}%` : "center"}
               sizes="(min-width: 1024px) 400px, calc(100vw - 56px)"
               className="aspect-[4/5] w-full rounded-[12px]"
             />

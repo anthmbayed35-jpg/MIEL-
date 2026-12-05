@@ -16,7 +16,7 @@ import { POUCH_PRICE } from "./site";
  */
 export type PhotoKind = "carton" | "carton-angle" | "sachets" | "extra" | "pouch-hero" | "flat-lay" | "sachet-open" | "ingredients";
 /** `src` is the base path (no size/extension) of files made by `npm run images`. */
-export type ProductPhoto = { kind: PhotoKind; src: string; alt: string; label: string };
+export type ProductPhoto = { kind: PhotoKind; src: string; alt: string; label: string; /** where a 4:5 crop keeps its focus, percent from the left and the top (set in the admin; centre when missing) */ focal?: { x: number; y: number } };
 export type Fact = { label: string; value: string | null };
 export type Step = { title: string; text: string };
 export type Block = { title: string; text: string };
@@ -262,8 +262,11 @@ export const findPhoto = (p: Product, kind: PhotoKind) => p.images.find((i) => i
 export const CUTOUT_KINDS: PhotoKind[] = ["carton", "carton-angle", "sachets"];
 export const isCutout = (k: PhotoKind) => CUTOUT_KINDS.includes(k);
 
-/** The main packshot (cards, menu, cart, collection tiles): the carton front, else the first photo of the record. */
-export const packshot = (p: Product): ProductPhoto | undefined => findPhoto(p, "carton") ?? p.images.find((i) => !isCutout(i.kind)) ?? p.images[0];
+/**
+ * The primary photo of the product (lineup cards, collection tiles, menu, cart, order page, share image): the FIRST photo of the record. The admin's
+ * "set as primary" moves a photo to the top; the config lists the carton front first.
+ */
+export const packshot = (p: Product): ProductPhoto | undefined => p.images[0];
 
 /** The 4:5 scenes of the product, in gallery order (the cut-outs and the old roles are not scenes). */
 export const scenes = (p: Product): ProductPhoto[] => p.images.filter((i) => i.kind === "extra");

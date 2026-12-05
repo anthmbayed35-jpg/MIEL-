@@ -21,6 +21,9 @@ function slotsFor(product: Product): Slot[] {
 /** "rgba(r, g, b, a)" as an opaque colour: the panel behind a cut-out. */
 const solid = (rgba: string) => rgba.replace(/rgba\(([^)]+),\s*[\d.]+\)/, "rgb($1)");
 
+/** The focal point of a photo (set in the admin) as an object-position, used where a picture is cropped to 4:5. */
+const focalOf = (p: ProductPhoto) => (p.focal ? `${p.focal.x}% ${p.focal.y}%` : "center");
+
 const ZoomIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
     <circle cx="11" cy="11" r="6.5" />
@@ -29,7 +32,7 @@ const ZoomIcon = () => (
 );
 
 /** Swipeable (scroll-snap) carousel with dots on mobile, thumbnails on desktop, tap/click to zoom full screen. */
-export function Gallery({ product }: { product: Product }) {
+export function Gallery({ product, preview = false }: { product: Product; /** the admin's live preview: no full-screen zoom */ preview?: boolean }) {
   const slots = slotsFor(product);
   const track = useRef<HTMLUListElement>(null);
   const raf = useRef(0);
@@ -53,7 +56,7 @@ export function Gallery({ product }: { product: Product }) {
 
   // Zoom only shows real photos
   const zoomable = slots.map((s, n) => (s.photo ? n : -1)).filter((n) => n >= 0);
-  const canZoom = !!slots[i]?.photo;
+  const canZoom = !!slots[i]?.photo && !preview;
 
   return (
     <div className="relative isolate">
@@ -76,17 +79,17 @@ export function Gallery({ product }: { product: Product }) {
             >
               {s.photo ? (
                 <button
-                  onClick={() => setZoom(n)}
+                  onClick={() => !preview && setZoom(n)}
                   aria-label={`Zoom: ${s.alt}`}
                   className="absolute inset-0 block cursor-zoom-in rounded-[12px] focus-visible:outline-offset-[-3px]"
                   style={isCutout(s.photo.kind) ? { background: solid(product.glow) } : undefined}
                 >
                   {isCutout(s.photo.kind) ? (
                     <span className="packshot absolute inset-[8%] block">
-                      <Photo src={s.photo.src} alt={s.photo.alt} sizes="(min-width: 1024px) 560px, calc(100vw - 56px)" priority={n === 0} fit="contain" className="h-full w-full" />
+                      <Photo src={s.photo.src} alt={s.photo.alt} name={product.name} sizes="(min-width: 1024px) 560px, calc(100vw - 56px)" priority={n === 0} fit="contain" className="h-full w-full" />
                     </span>
                   ) : (
-                    <Photo src={s.photo.src} alt={s.photo.alt} sizes="(min-width: 1024px) 560px, calc(100vw - 56px)" priority={n === 0} className="h-full w-full rounded-[12px]" />
+                    <Photo src={s.photo.src} alt={s.photo.alt} name={product.name} position={focalOf(s.photo)} sizes="(min-width: 1024px) 560px, calc(100vw - 56px)" priority={n === 0} className="h-full w-full rounded-[12px]" />
                   )}
                 </button>
               ) : (
@@ -120,7 +123,7 @@ export function Gallery({ product }: { product: Product }) {
       </div>
 
       {/* Dots (mobile) */}
-      <div className="mt-3 flex justify-center gap-2 md:hidden" role="tablist" aria-label="Choose photo">
+      <div className="mt-3 flex flex-wrap justify-center gap-2 md:hidden" role="tablist" aria-label="Choose photo">
         {slots.map((s, n) => (
           <button
             key={s.label + n}
@@ -128,7 +131,7 @@ export function Gallery({ product }: { product: Product }) {
             aria-selected={i === n}
             aria-label={`Show ${s.label.toLowerCase()}`}
             onClick={() => go(n)}
-            className="flex h-12 w-12 items-center justify-center"
+            className="flex h-12 w-12 shrink-0 items-center justify-center"
           >
             <span className={`block h-2.5 rounded-full transition-all motion-reduce:transition-none ${i === n ? "w-6 bg-acid" : "w-2.5 bg-white/40"}`} />
           </button>
@@ -152,7 +155,7 @@ export function Gallery({ product }: { product: Product }) {
                   <Photo src={s.photo.src} alt="" sizes="140px" fit="contain" className="h-full w-full" />
                 </span>
               ) : (
-                <Photo src={s.photo.src} alt="" sizes="140px" className="h-full w-full rounded-[10px]" />
+                <Photo src={s.photo.src} alt="" position={focalOf(s.photo)} sizes="140px" className="h-full w-full rounded-[10px]" />
               )
             ) : (
               <span className="mono !text-body flex h-full items-center justify-center px-1 text-center !text-[13px] opacity-80">{s.label}</span>

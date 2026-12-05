@@ -205,7 +205,7 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
       <ul className="divide-y divide-white/10">
         {items.map(({ p, qty }) => (
           <li key={p.id} className="flex items-start justify-between gap-3 py-3 first:pt-0">
-            <CartThumb src={p.thumb} alt={p.thumbAlt ?? `${p.name} carton`} glow={p.glow} width={48} />
+            <CartThumb src={p.thumb} alt={p.thumbAlt ?? `${p.name} carton`} name={p.name} glow={p.glow} width={48} />
             <div className="min-w-0 flex-1">
               <p className="display text-[18px]">{p.name}</p>
               <p className="text-[15px] text-body">

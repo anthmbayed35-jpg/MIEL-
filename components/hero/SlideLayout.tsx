@@ -1,28 +1,25 @@
 import Link from "next/link";
 import { OVERLAYS, type Slide } from "@/config/hero-slides";
+import { FallbackImg } from "../FallbackImg";
 import { SlideVideo } from "./SlideVideo";
 import type { Pic, SlidePics } from "./pics";
 
 /** One responsive picture. `priority` = eager and high fetch priority (the first slide's LCP image only). */
-function PicEl({ pic, alt, className, priority = false, style }: { pic: Pic; alt: string; className: string; priority?: boolean; style?: React.CSSProperties }) {
+function PicEl({ pic, alt, name, className, priority = false, style }: { pic: Pic; alt: string; name?: string; className: string; priority?: boolean; style?: React.CSSProperties }) {
   return (
-    <picture>
-      {pic.sources.map((s, i) => (
-        <source key={i} media={s.media} type={s.type} srcSet={s.srcSet} sizes={s.sizes} />
-      ))}
-      { }
-      <img
-        src={pic.src}
-        alt={alt}
-        width={pic.width}
-        height={pic.height}
-        loading={priority ? "eager" : "lazy"}
-        decoding={priority ? "sync" : "async"}
-        fetchPriority={priority ? "high" : "auto"}
-        className={className}
-        style={style}
-      />
-    </picture>
+    <FallbackImg
+      sources={pic.sources}
+      src={pic.src}
+      alt={alt}
+      name={name}
+      width={pic.width}
+      height={pic.height}
+      loading={priority ? "eager" : "lazy"}
+      decoding={priority ? "sync" : "async"}
+      fetchPriority={priority ? "high" : "auto"}
+      className={className}
+      style={style}
+    />
   );
 }
 
@@ -65,7 +62,7 @@ export function SlideLayout({ slide, pics, index, heading = "h2", eager = false 
           <div className={`hs-product hs-pos-${slide.position}`} style={{ ["--r" as string]: r }}>
             <div className="hs-pouch">
               <div className={`hs-main ${slide.productKind === "photo" ? "tilt" : "hs-cutout"}`} style={{ ["--tilt" as string]: `${slide.tilt}deg` }}>
-                <PicEl pic={pics.product} alt={alt} priority={first} className={`hs-pic ${slide.productKind === "photo" ? "hs-fit-cover" : "hs-fit-contain"}`} />
+                <PicEl pic={pics.product} alt={alt} name={lines[0]} priority={first} className={`hs-pic ${slide.productKind === "photo" ? "hs-fit-cover" : "hs-fit-contain"}`} />
               </div>
               {pics.second && (
                 <div className={`hs-second ${slide.secondKind === "photo" ? "tilt" : "hs-cutout"}`} style={{ ["--tilt" as string]: `${Math.round(slide.tilt * -1.5) || 10}deg`, ["--r2" as string]: r2 }}>

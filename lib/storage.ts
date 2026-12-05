@@ -4,6 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp, { type Metadata } from "sharp";
 import { uploadsDir } from "./db";
+import { FILE_RE, parseUpload, VIDEO_RE } from "./upload-name";
+
+export { FILE_RE, parseUpload, VIDEO_RE };
 
 /**
  * Product image storage on the volume (DATA_DIR/uploads). An upload is validated (real JPEG/PNG/WebP, size, dimensions),
@@ -16,9 +19,6 @@ export const UPLOAD_WIDTHS = [480, 768, 1080, 1600] as const;
 export const MAX_BYTES = 8 * 1024 * 1024;
 export const MIN_SIDE = 600;
 export const MAX_SIDE = 8000;
-export const FILE_RE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})-(480|768|1080|1440|1600|1920)\.(avif|webp)$/;
-/** Hero slideshow background videos: hero-<uuid>.mp4|webm (lib/hero-storage.ts). */
-export const VIDEO_RE = /^hero-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp4|webm)$/;
 
 export class ImageError extends Error {}
 
@@ -56,11 +56,12 @@ export async function saveProductImage(file: File): Promise<string> {
   return `/uploads/${id}@${used.join("-")}@${w0}x${h0}`;
 }
 
-/** Parse a stored upload src. */
-export function parseUpload(src: string): { id: string; widths: number[]; width: number; height: number } | null {
-  const m = src.match(/^\/uploads\/([0-9a-f-]{36})@([\d-]+)@(\d+)x(\d+)$/);
-  if (!m) return null;
-  return { id: m[1], widths: m[2].split("-").map(Number), width: Number(m[3]), height: Number(m[4]) };
+/** An upload with what the admin screens need to warn about: the stored src, the size of the original and whether the format can be transparent. */
+export async function saveProductImageInfo(file: File): Promise<{ src: string; width: number; height: number; hasAlpha: boolean; bytes: number }> {
+  const meta = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 64_000_000 }).metadata().catch(() => null);
+  const src = await saveProductImage(file);
+  const u = parseUpload(src)!;
+  return { src, width: u.width, height: u.height, hasAlpha: !!meta?.hasAlpha, bytes: file.size };
 }
 
 /** Remove every file of an upload (used when an image is deleted or an upload fails half way). */

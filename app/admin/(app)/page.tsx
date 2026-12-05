@@ -34,6 +34,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const maxFlavor = Math.max(1, ...d.flavors.map((f) => f.revenue));
   const totalStatus = Object.values(d.status).reduce((a, b) => a + b, 0) || 1;
   const maxRegion = Math.max(1, ...d.regions.map((r) => r.revenue));
+  const health = can(admin.role, "products.write") ? (await import("@/lib/image-health")).imageHealth() : null; // loaded here, not at start-up: the dashboard stays light
 
   return (
     <>
@@ -43,6 +44,35 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <span>{newApplications} new ambassador application{newApplications === 1 ? "" : "s"}</span>
           <span className="accent">Review →</span>
         </Link>
+      )}
+      {health && (
+        <div data-image-health={health.problems.length ? "broken" : "ok"}>
+        <Card className="mb-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[17px] text-fg">
+              Image health:{" "}
+              {health.problems.length === 0 ? (
+                <span className="accent">all {health.checked} pictures resolve</span>
+              ) : (
+                <span className="text-[#FF8AA0]">{health.problems.length} picture{health.problems.length === 1 ? "" : "s"} cannot be loaded</span>
+              )}
+            </p>
+            <Link href="/admin/media" className="pill-btn pill-glass">Media library</Link>
+          </div>
+          {health.problems.length > 0 && (
+            <ul className="mt-3 space-y-2 text-[15px]">
+              {health.problems.map((p, n) => (
+                <li key={n} className="rounded-xl border border-white/10 p-3">
+                  <Link href={p.href} className="inline-flex min-h-12 items-center text-fg underline-offset-4 hover:underline">{p.area}: {p.label}</Link>
+                  <p className="mono mt-1 break-all !text-[16px] !leading-[1.4] !normal-case !text-body">{p.src || "(no address)"}</p>
+                  <p className="mt-1 text-body">{p.why}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {health.notes.length > 0 && <p className="mt-3 text-[14px] text-muted">{health.notes.length} optional picture slot{health.notes.length === 1 ? " is" : "s are"} empty and use a fallback: {health.notes.map((n) => n.split(" ")[0]).join(", ")}.</p>}
+        </Card>
+        </div>
       )}
       {sp.denied && <Flash error={`Your role doesn't have access to that area (${sp.denied}).`} />}
 

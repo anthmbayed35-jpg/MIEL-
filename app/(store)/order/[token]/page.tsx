@@ -78,7 +78,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
                   {(() => {
                     const prod = cat.products.find((p) => p.name === i.name);
                     const shot = prod && packshot(prod);
-                    return shot ? <CartThumb src={thumbUrl(shot.src)} alt={shot.alt} glow={prod.glow} width={48} /> : null;
+                    return shot ? <CartThumb src={thumbUrl(shot.src)} alt={shot.alt} name={prod.name} glow={prod.glow} width={48} /> : null;
                   })()}
                   <span className="min-w-0 flex-1 text-[18px] text-fg">
                     {i.qty} × {i.name}

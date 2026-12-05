@@ -88,7 +88,94 @@ export async function syncConfigImages(): Promise<number> {
     done.add(p.slug);
   }
   must(await db.from("settings").upsert({ key: "config_sync", value: { images: [...done] } }, { onConflict: "key" }));
-  return added + (await syncCartonPackaging()).length;
+  return added + (await syncCartonPackaging()).length + (await syncHeroSlideshow()).length;
+}
+
+const OLD_SLIDE_FILE = /^\/images\/products\/(red-burn|gold|creatine)\/(?:red-burn|gold|creatine)-(?:pouch-hero|flat-lay|sachet-open|ingredients)$/;
+const OLD_SLIDE_TEXT: Record<string, string> = {
+  "Stim-free pomegranate-and-beet honey. No caffeine. No mixing.": "Stim-free beetroot honey. No caffeine. No mixing.",
+};
+
+/**
+ * The saved hero slideshow (`pages_content` key `hero_slides`), once (settings key "config_sync_hero"). Saving the slideshow in the admin stores a COPY of the
+ * default slides, so the old pouch paths and alt texts stayed in the record after the pouch files were deleted and the slides showed broken pictures.
+ * A slide that still points at an old built-in pouch file is a default slide the admin never re-imaged: only its picture fields are replaced (product ->
+ * the angled carton cut-out, alt text, second -> the sachets cut-out, the old default tilt, and a background that is still the old default lifestyle
+ * picture -> the slideshow background of that flavour). Headline, text, button, position, colours, order and enabled flags are never touched, and a slide
+ * with its own uploaded pictures is skipped. The record's version goes up, so a form that was open before is refused as stale. Returns one line per change.
+ */
+export async function syncHeroSlideshow(): Promise<string[]> {
+  const db = getDb();
+  const sqlite = getEngine().sqlite;
+  const flag = (must(await db.from("settings").select("*").eq("key", "config_sync_hero")) as { value?: { done?: boolean } }[])[0];
+  if (flag?.value?.done) return [];
+  const row = sqlite.prepare("SELECT value, version FROM pages_content WHERE key = 'hero_slides'").get() as { value: string; version: number } | undefined;
+  const log: string[] = [];
+  if (row) {
+    let rec: { settings?: unknown; slides?: Record<string, any>[] } | null = null;
+    try {
+      rec = JSON.parse(row.value);
+    } catch {
+      rec = null;
+    }
+    let changed = false;
+    for (const s of rec?.slides ?? []) {
+      const slug = String(s.product ?? "").match(OLD_SLIDE_FILE)?.[1] ?? String(s.second ?? "").match(OLD_SLIDE_FILE)?.[1];
+      if (!slug) continue;
+      const p = configProducts.find((x) => x.slug === slug);
+      const angle = p?.images.find((i) => i.kind === "carton-angle");
+      const sachets = p?.images.find((i) => i.kind === "sachets");
+      if (!p || !angle) continue;
+      const did: string[] = [];
+      if (OLD_SLIDE_FILE.test(String(s.product ?? ""))) {
+        s.product = angle.src;
+        s.productKind = "cutout";
+        did.push("product");
+        if (!s.productAlt || /pouch|pomegranate/i.test(String(s.productAlt))) {
+          s.productAlt = `${p.name} carton, 12 sachets`;
+          did.push("alt text");
+        }
+      }
+      if (OLD_SLIDE_FILE.test(String(s.second ?? "")) && sachets) {
+        s.second = sachets.src;
+        s.secondKind = "cutout";
+        did.push("sachets");
+      }
+      if (s.tilt === (slug === "gold" ? 7 : -8) && s.tilt !== -8) {
+        s.tilt = -8;
+        did.push("tilt");
+      }
+      if (s.bg === `/media/lifestyle/${slug}-1-16x9.webp`) {
+        s.bg = `/media/slides/slide-${slug}-16x9.webp`;
+        did.push("background");
+      }
+      if (s.bgPhone === `/media/lifestyle/${slug}-1-4x5.webp`) {
+        s.bgPhone = `/media/slides/slide-${slug}-4x5.webp`;
+        did.push("phone background");
+      }
+      if (typeof s.text === "string" && OLD_SLIDE_TEXT[s.text]) {
+        s.text = OLD_SLIDE_TEXT[s.text];
+        did.push("text");
+      }
+      if (did.length) {
+        changed = true;
+        log.push(`slide "${s.name ?? s.id}": ${did.join(", ")}`);
+      }
+      for (const k of ["headline", "text", "pill", "name"]) if (/pouch|pomegranate/i.test(String(s[k] ?? ""))) log.push(`slide "${s.name ?? s.id}": the ${k} still says "${String(s[k]).slice(0, 40)}" (edit it in Admin > Storefront > Hero slideshow)`);
+    }
+    if (changed && rec) {
+      const r = sqlite.prepare("UPDATE pages_content SET value = ?, updated_at = ?, version = version + 1 WHERE key = 'hero_slides' AND version = ?").run(JSON.stringify(rec), new Date().toISOString(), row.version);
+      if (!r.changes) return []; // changed under us: try again at the next start
+    } else if (!changed) {
+      log.length = 0;
+    }
+  }
+  must(await db.from("settings").upsert({ key: "config_sync_hero", value: { done: true, changes: log } }, { onConflict: "key" }));
+  if (log.length) {
+    must(await db.from("audit_log").insert({ actor_id: null, actor_email: "system", action: "hero_slides_migrate", entity: "content", entity_id: "hero_slides", details: { changes: log } }));
+    console.log(`[miel] hero slideshow sync: ${log.join(" | ")}`);
+  }
+  return log;
 }
 
 /** The text the three products were seeded with before the carton packaging: only a value that still equals it exactly is replaced. */

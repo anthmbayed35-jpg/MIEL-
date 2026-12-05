@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { can, requirePerm } from "@/lib/auth";
 import { getDb, must, type Row } from "@/lib/db";
-import { ArchiveBox, ImageManager } from "@/components/admin/ImageManager";
+import { ArchiveBox } from "@/components/admin/ImageManager";
+import { ProductImagesManager } from "@/components/admin/ProductImagesManager";
+import { imagesSig } from "@/lib/product-images";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { Flash, PageHeader, PillLink } from "@/components/admin/ui";
 
@@ -31,7 +33,15 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
       {canEdit ? (
         <div className="space-y-5">
           <ProductForm product={product} others={others} />
-          <ImageManager productId={id} images={images} canDelete={can(admin.role, "data.delete")} />
+          <ProductImagesManager
+            productId={id}
+            name={product.name}
+            slug={product.slug}
+            price={Number(product.price)}
+            glow={product.glow}
+            sig={imagesSig(id)}
+            initial={images.map((i) => ({ id: i.id, src: i.src, alt: i.alt, label: i.label, kind: i.kind, fx: i.focal_x ?? 50, fy: i.focal_y ?? 50 }))}
+          />
           <ArchiveBox productId={id} archived={product.status === "archived"} />
         </div>
       ) : (

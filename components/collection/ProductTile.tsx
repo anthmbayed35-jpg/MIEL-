@@ -24,7 +24,7 @@ export function ProductTile({ p, priority, whatsapp }: { p: Product; priority: b
       <Link href={href} aria-label={`${p.name} product page`} className="relative block aspect-square overflow-hidden md:aspect-[4/5]" style={{ background: solid(p.glow) }}>
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/25 to-transparent" />
         {photo ? (
-          <span className="packshot absolute inset-[6%] block"><Photo src={photo.src} alt={photo.alt} sizes="(min-width: 1024px) 320px, (min-width: 768px) 38vw, 68vw" priority={priority} fit="contain" className="h-full w-full" /></span>
+          <span className="packshot absolute inset-[6%] block"><Photo src={photo.src} alt={photo.alt} name={p.name} sizes="(min-width: 1024px) 320px, (min-width: 768px) 38vw, 68vw" priority={priority} fit="contain" className="h-full w-full" /></span>
         ) : (
           <span role="img" aria-label={`${p.name} (image placeholder)`} className="absolute inset-0 flex items-center justify-center">
             <span className="mono !text-body opacity-70">{p.name}</span>

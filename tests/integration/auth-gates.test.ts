@@ -25,8 +25,7 @@ const MATRIX: Record<string, Min> = {
   "inventory/actions::adjustStock": "any", "inventory/actions::setThreshold": "any", "inventory/actions::addBatch": "any", "inventory/actions::receiveBatch": "any",
   "customers/actions::saveCustomer": "any", "customers/actions::toggleBlock": "manager",
   // products
-  "products/actions::saveProduct": "manager", "products/actions::archiveProduct": "manager", "products/actions::uploadImage": "manager",
-  "products/actions::updateImage": "manager", "products/actions::moveImage": "manager", "products/actions::deleteImage": "owner",
+  "products/actions::saveProduct": "manager", "products/actions::archiveProduct": "manager", "products/actions::saveProductImages": "manager", "media/actions::replaceEverywhereAction": "manager",
   // marketing & content
   "marketing/actions::saveDiscount": "manager", "marketing/actions::toggleDiscount": "manager", "marketing/actions::markContacted": "manager",
   "affiliates/actions::saveAffiliate": "manager", "affiliates/actions::suggestCode": "manager", "affiliates/actions::upgradeTierAction": "manager",

@@ -415,10 +415,14 @@ test("image upload: re-encoded to AVIF/WebP on the volume, served with long cach
   const { page, ctx } = await adminPage(browser, "manager");
   const id = one<{ id: string }>("SELECT id FROM products WHERE slug = 'creatine'")!.id;
   await page.goto(`/admin/products/${id}`);
-  await page.locator("input[name=file]").setInputFiles(file);
-  await page.locator("form:has(input[name=file]) input[name=alt]").fill("E2E uploaded photo");
-  await page.getByRole("button", { name: "Upload", exact: true }).click();
-  await expect(page.getByText(/Image uploaded/)).toBeVisible({ timeout: 20_000 });
+  await page.getByLabel("Choose pictures").setInputFiles(file);
+  const n = (await page.locator("[data-photo-row]").count()) as number;
+  await expect(page.getByLabel(`Alt text, photo ${n}`)).toBeVisible({ timeout: 20_000 });
+  await expect.poll(async () => page.locator("[role=progressbar]").count(), { timeout: 20_000 }).toBe(0);
+  await page.getByLabel(`Alt text, photo ${n}`).fill("E2E uploaded photo");
+  await page.getByLabel(`Set as primary, photo ${n}`, { exact: true }).click(); // as an admin would to show it first
+  await page.getByRole("button", { name: "Save photos" }).click();
+  await expect(page.getByText(/Photos saved \(1 added/)).toBeVisible({ timeout: 20_000 });
   const row = one<{ src: string }>("SELECT src FROM product_images WHERE alt = 'E2E uploaded photo'")!;
   const m = row.src.match(/^\/uploads\/([0-9a-f-]{36})@480-768-1080@1200x1500$/)!;
   expect(m).toBeTruthy();
@@ -430,8 +434,7 @@ test("image upload: re-encoded to AVIF/WebP on the volume, served with long cach
   }
   expect((await request.get(`/uploads/${m[1]}-1600.webp`)).status()).toBe(404);
   expect((await request.get("/uploads/..%2f..%2fmiel.db")).status()).toBe(404);
-  // the gallery shows four photos and CREATINE already has four, so put the new one first (as an admin would with the up arrow)
-  exec("UPDATE product_images SET sort = -1 WHERE alt = 'E2E uploaded photo'");
+  // it was set as primary, so it is first in the gallery
   const html = (await visitorHtml(browser, "/products/creatine")).html;
   expect(html).toContain(`/uploads/${m[1]}-1080.webp`);
   exec("DELETE FROM product_images WHERE alt = 'E2E uploaded photo'"); // leave the gallery as configured for the later specs
