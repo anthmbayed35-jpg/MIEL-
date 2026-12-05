@@ -82,6 +82,6 @@ describe("docs/MEDIA.md", () => {
     if (process.env.UPDATE_MEDIA_DOC) fs.writeFileSync(DOC, md);
     expect(fs.existsSync(DOC), "run UPDATE_MEDIA_DOC=1 once to create docs/MEDIA.md").toBe(true);
     expect(fs.readFileSync(DOC, "utf8").split("\r\n").join("\n")).toBe(md);
-    expect(allSlots()).toHaveLength(3 + 3 * LIFESTYLE_COUNT * 2 + 2);
+    expect(allSlots()).toHaveLength(3 + 3 * LIFESTYLE_COUNT * 2 + 3 * 2 + 2);
   });
 });

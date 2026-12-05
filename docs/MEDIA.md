@@ -29,6 +29,12 @@ Lifestyle and background media are decorative (empty alt text); the text on the 
 | `public/media/lifestyle/creatine-2-16x9.webp` | 1920 x 1080 | 16:9 | webp, 1920x1080, under 300 KB |
 | `public/media/lifestyle/creatine-3-4x5.webp` | 1080 x 1350 | 4:5 | webp, 1080x1350, under 250 KB |
 | `public/media/lifestyle/creatine-3-16x9.webp` | 1920 x 1080 | 16:9 | webp, 1920x1080, under 300 KB |
+| `public/media/products/gold/gold-sachets.webp` | 0 x 0 | cutout | transparent webp, max 2000 px tall, under 300 KB |
+| `public/media/products/gold/gold-gallery-3.webp` | 1080 x 1350 | 4:5 | webp, 1080x1350, under 250 KB |
+| `public/media/products/red-burn/red-burn-sachets.webp` | 0 x 0 | cutout | transparent webp, max 2000 px tall, under 300 KB |
+| `public/media/products/red-burn/red-burn-gallery-3.webp` | 1080 x 1350 | 4:5 | webp, 1080x1350, under 250 KB |
+| `public/media/products/creatine/creatine-sachets.webp` | 0 x 0 | cutout | transparent webp, max 2000 px tall, under 300 KB |
+| `public/media/products/creatine/creatine-gallery-3.webp` | 1080 x 1350 | 4:5 | webp, 1080x1350, under 250 KB |
 | `public/media/cta/closing-cta-16x9.webp` | 1920 x 1080 | 16:9 | webp, 1920x1080, under 300 KB |
 | `public/media/cta/closing-cta-4x5.webp` | 1080 x 1350 | 4:5 | webp, 1080x1350, under 250 KB (phones) |
 
