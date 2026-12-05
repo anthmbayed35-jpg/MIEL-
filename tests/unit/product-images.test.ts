@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { galleryPhotos, packshot, products, scenes } from "@/config/products";
+import { galleryPhotos, packshot, products, scenes, type PhotoKind, type ProductPhoto } from "@/config/products";
 import { photoMeta } from "@/config/photos.generated";
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -20,10 +20,39 @@ describe("product photos (carton packaging)", () => {
     for (const p of products) for (const im of p.images) expect(["carton", "carton-angle", "sachets", "extra"], `${p.slug} ${im.src}`).toContain(im.kind);
   });
 
-  it("the main packshot is the carton front, and a product with fewer than three scenes opens its gallery on the carton", () => {
+  it("the main packshot is the primary (first) photo, which the config makes the carton front", () => {
     for (const slug of SLUGS) expect(packshot(bySlug(slug))?.src, slug).toBe(`/images/products/${slug}/${slug}-carton-front`);
-    expect(galleryPhotos(bySlug("red-burn")).map((i) => i.kind)).toEqual(["carton", "extra"]);
-    expect(galleryPhotos(bySlug("gold")).map((i) => i.kind)).toEqual(["extra", "extra", "extra"]);
+  });
+
+  describe("the gallery builder shows exactly the saved photos", () => {
+    const photo = (kind: PhotoKind, name: string): ProductPhoto => ({ kind, src: `/images/products/red-burn/${name}`, alt: `alt ${name}`, label: name.toUpperCase() });
+    const saved = [photo("carton", "front"), photo("carton-angle", "angle"), photo("sachets", "sachets"), photo("extra", "pour")];
+
+    it("4 saved photos give exactly those 4, in the saved order, cut-outs included, nothing added", () => {
+      const g = galleryPhotos({ images: saved });
+      expect(g.map((i) => i.src.split("/").pop())).toEqual(["front", "angle", "sachets", "pour"]);
+      expect(g).toEqual(saved);
+      expect(g).not.toBe(saved); // a copy: the record is never changed
+    });
+    it("follows a reorder and a different primary, and never adds default, seeded or lifestyle pictures when there are fewer than three scenes", () => {
+      const re = [saved[3], saved[0]];
+      const g = galleryPhotos({ images: re });
+      expect(g.map((i) => i.src.split("/").pop())).toEqual(["pour", "front"]);
+      expect(g.every((i) => !/lifestyle|\/media\//.test(i.src))).toBe(true);
+      expect(g).toHaveLength(2);
+    });
+    it("no saved photos: an empty list (the gallery shows its placeholders), not invented pictures", () => {
+      expect(galleryPhotos({ images: [] })).toEqual([]);
+    });
+    it("for the real products it is their whole saved list", () => {
+      for (const p of products) expect(galleryPhotos(p), p.slug).toEqual(p.images);
+      expect(galleryPhotos(bySlug("red-burn")).map((i) => i.alt)).toEqual([
+        "RED BURN carton, 12 sachets",
+        "RED BURN carton, angled view",
+        "Three RED BURN sachets, matte black with the M+ logo",
+        "RED BURN sachet with red honey pouring, beside sliced beetroot and sea salt",
+      ]);
+    });
   });
 
   it("every photo is processed: AVIF + WebP at 480/768/1080 (cut-outs up to 1600) on disk, with width/height and a blur placeholder", () => {

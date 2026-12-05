@@ -7,7 +7,7 @@ import { Header } from "@/components/Header";
 import { Blobs } from "@/components/Blobs";
 import { Footer } from "@/components/Sections";
 import { ClosingCta } from "@/components/HomeSections";
-import { closingMedia, lifestyleFor } from "@/lib/media";
+import { closingMedia } from "@/lib/media";
 import { galleryPhotos, packshot } from "@/config/products";
 import { photoSet } from "@/components/Photo";
 import { primaryOf } from "@/lib/collections";
@@ -59,9 +59,8 @@ export default async function ProductPage({ params }: Props) {
   const p = cat.products.find((x) => x.slug === slug);
   if (!p) notFound();
 
-  // richer gallery: the supplied lifestyle pictures (4:5) follow the product photos; none are added while the files are missing
-  const shots = lifestyleFor(p).flatMap((x, i) => (x.tall.kind === "file" ? [{ kind: "extra" as const, src: x.tall.slot.path, alt: `${p.name} lifestyle image ${i + 1}`, label: "LIFESTYLE" }] : []));
-  const gallery = shots.length ? { ...p, images: [...galleryPhotos(p), ...shots] } : { ...p, images: galleryPhotos(p) };
+  // the gallery is exactly the photos saved in the admin, in the saved order (config/products.ts galleryPhotos): nothing is added to it
+  const gallery = { ...p, images: galleryPhotos(p) };
   // structured data: the carton first, then the gallery, as absolute URLs of a 1080 px WebP
   const imageUrl = (src: string) => (photoSet(src)?.src ?? src).replace(/^\//, "");
   const ldImages = [...new Set([packshot(p), ...galleryPhotos(p)].filter((x): x is NonNullable<typeof x> => !!x).map((i) => `${SITE.url}/${imageUrl(i.src)}`))];

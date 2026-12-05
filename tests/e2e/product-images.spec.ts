@@ -87,7 +87,7 @@ for (const slug of ["gold", "creatine"] as const) {
   test.describe(`${NAME[slug]} product page`, () => {
     const cfg = products.find((p) => p.slug === slug)!;
 
-    test("the gallery has the three scenes and the lifestyle pictures with their alt text, width/height, and the first one prioritised", async ({ page }) => {
+    test("the gallery has all its saved photos with their alt text, width/height, and the first one prioritised", async ({ page }) => {
       await page.goto(`/products/${slug}`);
       const imgs = await page.locator(`img[src*='/images/products/${slug}/']`).evaluateAll((els) =>
         (els as HTMLImageElement[]).map((i) => ({ src: i.getAttribute("src")!, alt: i.alt, w: i.getAttribute("width"), h: i.getAttribute("height"), loading: i.getAttribute("loading") })),

@@ -169,6 +169,22 @@ test("the store follows the primary photo: gallery, collection tile, share image
     const r = await request.get(new URL(og!).pathname);
     expect(r.status()).toBe(200);
     expect(r.headers()["content-type"]).toContain("image/png");
+    // nothing but the saved photos: exactly 3 pictures, none from the lifestyle folder
+    const galleryAlts = await page.locator("[class*='snap-x'] img").evaluateAll((els) => (els as HTMLImageElement[]).map((i) => i.alt));
+    expect(galleryAlts).toEqual(["PHOTO TEST carton, 12 sachets", "PHOTO TEST scene one", "PHOTO TEST scene three"]);
+    expect(await page.locator("[class*='snap-x'] img").evaluateAll((els) => (els as HTMLImageElement[]).filter((i) => /lifestyle/.test(i.src)).length)).toBe(0);
+    // reorder in the admin (scene three up), press Save photos, refresh the storefront: it follows, in the same order
+    const admin = await ctxFor(browser, 1280, 1000);
+    const ap = await admin.newPage();
+    await signIn(ap);
+    await openEditor(ap);
+    await ap.getByLabel("Up, photo 3", { exact: true }).click();
+    await expect(ap.getByLabel("Alt text, photo 2")).toHaveValue("PHOTO TEST scene three");
+    await save(ap);
+    await expect(ap.getByText(/Photos saved \(order changed/)).toBeVisible({ timeout: 20_000 });
+    await page.reload({ waitUntil: "load" });
+    expect(await page.locator("[class*='snap-x'] img").evaluateAll((els) => (els as HTMLImageElement[]).map((i) => i.alt))).toEqual(["PHOTO TEST carton, 12 sachets", "PHOTO TEST scene three", "PHOTO TEST scene one"]);
+    await admin.close();
     // survives a restart: a second server process (the maintenance one shares the same data folder) serves the same files
     for (const i of upl) {
       const u = id(i.src);

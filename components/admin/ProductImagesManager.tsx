@@ -166,7 +166,7 @@ export function ProductImagesManager({ productId, name, slug, price, glow, initi
   };
 
   const photos = items.filter((i) => i.src).map(toPhoto);
-  const gallery = galleryPhotos({ images: photos } as Product);
+  const gallery = galleryPhotos({ images: photos });
   const previewProduct = { name, glow, images: gallery } as Product;
   const busy = items.some((i) => i.busy !== undefined);
   const bad = items.filter((i) => !i.src || i.alt.trim().length < 3);
@@ -178,8 +178,8 @@ export function ProductImagesManager({ productId, name, slug, price, glow, initi
     <Card>
       <SectionTitle>Photos</SectionTitle>
       <p className="mb-4 text-[14px] text-body">
-        The <b>first photo is the primary one</b>: it is on the lineup cards, the menu, the cart, the order page and the share image. The gallery on the product page shows the
-        photos in this order (the carton cut-outs are the packshot; with fewer than three scenes the gallery starts with the carton front). Changes stay in this draft until you press <b>Save photos</b>.
+        The <b>first photo is the primary one</b>: it is on the lineup cards, the menu, the cart, the order page and the share image. The gallery on the product page shows exactly
+        these photos in exactly this order, nothing added. Changes stay in this draft until you press <b>Save photos</b>.
       </p>
 
       <details className="mb-4 rounded-2xl border border-white/10 p-3 text-[14px] text-body">

@@ -162,8 +162,8 @@ for (const [w, h] of WIDTHS) {
   });
 }
 
-test("every product page opens its gallery on a carton picture: RED BURN on the carton front, GOLD and CREATINE on their first scene", async ({ page }) => {
-  for (const [slug, first] of [["red-burn", "red-burn-carton-front"], ["gold", "gold-gallery-1"], ["creatine", "creatine-gallery-1"]] as const) {
+test("every product page opens its gallery on its primary photo, the carton front", async ({ page }) => {
+  for (const [slug, first] of [["red-burn", "red-burn-carton-front"], ["gold", "gold-carton-front"], ["creatine", "creatine-carton-front"]] as const) {
     await page.goto(`/products/${slug}`, { waitUntil: "load" });
     const src = await page.locator("[class*='snap-x'] img").first().getAttribute("src");
     expect(src, slug).toContain(first);

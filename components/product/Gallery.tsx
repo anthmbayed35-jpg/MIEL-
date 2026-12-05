@@ -8,7 +8,7 @@ import { Photo } from "../Photo";
 
 type Slot = { photo?: ProductPhoto; label: string; alt: string };
 
-/** One slot per photo of product.images (the page passes the final gallery list: galleryPhotos() plus the lifestyle pictures), at least 4. Missing photos fall back to labelled placeholders, so products with 0 to 3 images still work. */
+/** One slot per photo of product.images (the page passes the saved photos exactly, via galleryPhotos()), at least 4. Missing photos fall back to labelled placeholders, so products with 0 to 3 images still work. */
 function slotsFor(product: Product): Slot[] {
   const photos = product.images;
   return Array.from({ length: Math.max(4, photos.length) }, (_, i) => {

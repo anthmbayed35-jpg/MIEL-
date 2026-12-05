@@ -272,13 +272,14 @@ export const packshot = (p: Product): ProductPhoto | undefined => p.images[0];
 export const scenes = (p: Product): ProductPhoto[] => p.images.filter((i) => i.kind === "extra");
 
 /**
- * The photos of the product gallery, in order: the scenes; a product with fewer than three scenes starts with its carton front (on the
- * flavour panel), so every product page opens on the box.
+ * The photos of the product gallery: EXACTLY the product's saved photos, in the order the admin saved them, the primary (first) one first. Nothing is
+ * added (no default, seeded or lifestyle pictures) and nothing is dropped (the carton cut-outs and the sachets are saved photos too and are drawn
+ * with object-fit contain on the flavour panel). A product with no saved photos gets an empty list: the gallery then shows its labelled placeholders.
+ * The carton front opens the gallery because it is the primary photo (the config and the admin list it first); the admin's "set as primary" is what
+ * changes that, not a rule in the code.
  */
-export function galleryPhotos(p: Product): ProductPhoto[] {
-  const own = p.images.filter((i) => !isCutout(i.kind));
-  const front = findPhoto(p, "carton");
-  return front && scenes(p).length < 3 ? [front, ...own] : own;
+export function galleryPhotos(p: Pick<Product, "images">): ProductPhoto[] {
+  return [...p.images];
 }
 
 /** The slideshow background of a flavour (public/media/slides, see docs/MEDIA.md): a smoky flavour-coloured scene, used behind text. */
