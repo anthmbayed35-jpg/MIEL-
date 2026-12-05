@@ -17,10 +17,12 @@ export function Tbc() {
   );
 }
 
-export function Breadcrumb({ product }: { product: Product }) {
+export function Breadcrumb({ product, lineup }: { product: Product; lineup: { title: string; href: string } }) {
   return (
     <nav aria-label="Breadcrumb" className="mono !text-body mb-6 flex flex-wrap items-center gap-x-2">
-      <Link href="/#shop" className="link !text-body">SHOP</Link>
+      <Link href="/" className="link !text-body">{copy().collection.home}</Link>
+      <span aria-hidden>/</span>
+      <Link href={lineup.href} className="link !text-body">{lineup.title}</Link>
       <span aria-hidden>/</span>
       <span aria-current="page" className="!text-acid py-3">{product.name}</span>
     </nav>

@@ -75,9 +75,9 @@ test("announcement strip (40px, no offer) and the floating pill header with menu
   await menu.click();
   const panel = page.locator("#site-menu");
   await expect(panel).toBeVisible();
-  for (const n of ["SHOP", "FAQ"]) await expect(panel.getByRole("link", { name: n, exact: true })).toBeVisible();
+  for (const n of ["SHOP THE LINEUP", "FAQ"]) await expect(panel.getByRole("link", { name: n, exact: true })).toBeVisible();
   await expect(panel.getByRole("link", { name: "MOMENTS", exact: true })).toHaveCount(0); // that section is gone
-  await expect(panel.getByText("SHOP BY MOMENT")).toBeVisible();
+  await expect(panel.getByText("THE LINEUP", { exact: true })).toBeVisible();
   for (const [name, cue] of [["RED BURN", "HONEY FOR ENDURANCE"], ["GOLD", "ENERGY AND FOCUS"], ["CREATINE", "HONEY FOR STRENGTH"]]) await expect(panel.getByRole("link", { name: new RegExp(`${name}.*${cue}`, "i") }), name).toBeVisible();
   for (const l of await panel.getByRole("link").all()) expect((await l.boundingBox())!.height, "tap target").toBeGreaterThanOrEqual(47.5);
   await page.keyboard.press("Escape");
@@ -447,10 +447,10 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     }
     expect(seen.size).toBeGreaterThan(8);
     // and clicking each same-page link really lands on its section
-    for (const hash of ["shop", "faq"]) {
+    for (const hash of ["faq"]) {
       await page.goto("/");
       await page.getByRole("button", { name: "MENU" }).evaluate((e) => (e as HTMLElement).click());
-      await page.locator("#site-menu").getByRole("link", { name: hash === "shop" ? "SHOP" : "FAQ", exact: true }).evaluate((e) => (e as HTMLElement).click());
+      await page.locator("#site-menu").getByRole("link", { name: "FAQ", exact: true }).evaluate((e) => (e as HTMLElement).click());
       await page.waitForTimeout(1500);
       const top = await page.evaluate((id) => Math.round(document.getElementById(id)!.getBoundingClientRect().top), hash);
       expect(top, `#${hash} lands under the header`).toBeGreaterThanOrEqual(-4);

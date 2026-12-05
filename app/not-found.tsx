@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Blobs } from "@/components/Blobs";
+import { lineupHref } from "@/lib/collections";
 
 export const metadata = { title: "Not found" };
 
-export default function NotFound() {
+export default async function NotFound() {
+  const href = await lineupHref();
   return (
     <main className="relative isolate min-h-screen overflow-x-clip">
       <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "60%", y: "40%", delay: -9 }]} />
@@ -16,7 +18,7 @@ export default function NotFound() {
         </h1>
         <p className="body-lg mt-5 max-w-xl">That page doesn&apos;t exist. Get back on the route.</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link href="/#shop" className="btn">
+          <Link href={href} className="btn">
             SHOP THE LINEUP
           </Link>
           <Link href="/" className="btn btn-ghost">

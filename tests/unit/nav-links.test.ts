@@ -4,8 +4,8 @@ import { defaultNavLinks, footerCompanyLinks, menuLinks, sanitizeNavLinks, valid
 
 describe("menu and footer links", () => {
   const defaults = defaultNavLinks(copyFor(true).nav);
-  it("defaults: SHOP, FAQ, BECOME AN AMBASSADOR (/ambassadors) in the menu and in the footer's Company column", () => {
-    expect(menuLinks(defaults).map((l) => [l.label, l.href])).toEqual([["SHOP", "/#shop"], ["FAQ", "/#faq"], ["BECOME AN AMBASSADOR", "/ambassadors"]]);
+  it("defaults: SHOP THE LINEUP, FAQ, BECOME AN AMBASSADOR (/ambassadors) in the menu and in the footer's Company column", () => {
+    expect(menuLinks(defaults).map((l) => [l.label, l.href])).toEqual([["SHOP THE LINEUP", "/collections/the-lineup"], ["FAQ", "/#faq"], ["BECOME AN AMBASSADOR", "/ambassadors"]]);
     expect(footerCompanyLinks(defaults).map((l) => l.label)).toEqual(["BECOME AN AMBASSADOR"]);
     expect(validateNavLinks(defaults)).toEqual([]);
   });

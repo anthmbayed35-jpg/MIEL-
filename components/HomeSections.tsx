@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { copy } from "@/config/copy";
+import { LINEUP_PATH } from "@/config/collections";
 import { findPhoto, type Product } from "@/config/products";
 import type { Pic } from "@/lib/media";
 import { lifestyleFor } from "@/lib/media";
@@ -173,7 +174,7 @@ const MOMENT_ORDER = ["gold", "red-burn", "creatine"];
 export function WhenToUse({ products }: { products: Product[] }) {
   const t = copy().whenToUse;
   const cards = MOMENT_ORDER.map((slug) => products.find((p) => p.slug === slug)).filter((p): p is Product => !!p && !!p.pageCopy).map((p) => ({ key: p.slug, label: p.pageCopy!.moment.label, line: p.pageCopy!.whyToday, href: `/products/${p.slug}` }));
-  cards.push({ key: "on-the-go", label: t.onTheGo.label, line: t.onTheGo.line, href: "/#shop" });
+  cards.push({ key: "on-the-go", label: t.onTheGo.label, line: t.onTheGo.line, href: LINEUP_PATH });
   const hero = products.find((p) => p.slug === "gold") ?? products[0];
   const shot = hero ? lifestyleFor(hero)[2]?.wide : null;
   return (
@@ -207,7 +208,7 @@ export function WhenToUse({ products }: { products: Product[] }) {
           })}
         </ul>
         <div className="mt-7 text-center md:mt-10">
-          <a href="#shop" className="btn">{t.cta}</a>
+          <Link href={LINEUP_PATH} className="btn">{t.cta}</Link>
         </div>
       </div>
     </section>
@@ -339,7 +340,7 @@ export function ClosingCta({ media, action, home = false, products = [] }: { med
           </h2>
           <div className="mt-8">
             {action ?? (
-              <Link href="/#shop" className="btn">
+              <Link href={LINEUP_PATH} className="btn">
                 {f.cta}
               </Link>
             )}

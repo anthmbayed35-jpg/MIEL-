@@ -96,7 +96,7 @@ function Accordions({ products }: { products: Product[] }) {
  * and two buttons move it), three columns on desktop. Under the cards: four round fact badges, the two accordions and, only if a bundle product
  * exists in the store, a BUILD YOUR BOX picker with a live total (no discount). Used on the home page (#shop) and on /products.
  */
-export function Lineup({ products, total, title = true, heading, children, id = "shop", extras = true }: { products: Product[]; total?: number; title?: boolean; heading?: React.ReactNode; children?: React.ReactNode; id?: string; extras?: boolean }) {
+export function Lineup({ products, allHref, title = true, heading, children, id = "shop", extras = true }: { products: Product[]; allHref?: string; title?: boolean; heading?: React.ReactNode; children?: React.ReactNode; id?: string; extras?: boolean }) {
   const c = copy().lineup;
   const track = useRef<HTMLUListElement>(null);
   const single = products.filter((p) => p.kind !== "bundle");
@@ -147,9 +147,9 @@ export function Lineup({ products, total, title = true, heading, children, id = 
           </>
         )}
 
-        {total !== undefined && total > products.length && (
+        {allHref && (
           <div className="mt-10 text-center">
-            <Link href="/products" className="btn">SEE ALL {total} PRODUCTS</Link>
+            <Link href={allHref} className="btn" data-see-all>SEE ALL PRODUCTS</Link>
           </div>
         )}
         {children}

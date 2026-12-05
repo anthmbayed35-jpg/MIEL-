@@ -21,6 +21,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     <CartProvider
       products={cat.products.map((p) => ({ id: p.id, name: p.name, price: p.price, slug: p.slug, flavor: p.flavor, soldOut: !!p.soldOut }))}
       deliveryFee={cat.deliveryFee}
+      lineupHref={cat.lineupHref}
       preview={preview}
     >
       {/* The top of every page, in this order: preview bar (admins), announcement strip, then the header (sticky, below the preview bar). */}

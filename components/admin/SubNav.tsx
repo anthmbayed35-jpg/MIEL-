@@ -41,3 +41,8 @@ export const SETTINGS_TABS: SubItem[] = [
   { href: "/admin/settings/activity", label: "Activity log", perm: "audit.read" },
 ];
 
+
+export const STOREFRONT_TABS: SubItem[] = [
+  { href: "/admin/storefront/hero", label: "Hero slideshow", perm: "content.manage" },
+  { href: "/admin/storefront/collections", label: "Collections", perm: "content.manage" },
+];

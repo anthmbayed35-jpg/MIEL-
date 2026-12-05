@@ -39,7 +39,7 @@ function Err({ id, children }: { id: string; children?: string }) {
  */
 export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersion = "" }: { methods: Method[]; whatsapp: string; tree: CheckoutGovernorate[]; mapsKey?: string; indexVersion?: string }) {
   const router = useRouter();
-  const { lines, products, deliveryFee, ready, preview, clear, setQty } = useCart();
+  const { lines, products, deliveryFee, lineupHref, ready, preview, clear, setQty } = useCart();
   const ref = useRefCode();
   const idemKey = useRef(""); // one key per attempt: a double click or a retry never places two orders
   const [busy, setBusy] = useState(false);
@@ -193,7 +193,7 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
       <div className="glass p-6 md:p-8">
         <p className="display text-[28px]">Your cart is empty.</p>
         <p className="body-lg mt-3">Pick a flavour and come back here to check out.</p>
-        <Link href="/#shop" className="btn mt-6">
+        <Link href={lineupHref} className="btn mt-6">
           SHOP THE LINEUP
         </Link>
       </div>
@@ -420,7 +420,7 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
           {busy ? "PLACING ORDER…" : preview ? "PLACE TEST ORDER" : "PLACE ORDER"}
         </button>
         <p className="text-center text-[15px] text-body">
-          <Link href="/#shop" className="link">Keep shopping</Link>
+          <Link href={lineupHref} className="link">Keep shopping</Link>
         </p>
       </aside>
     </form>

@@ -107,7 +107,11 @@ for (const vp of SIZES) {
     await visit(page, vp.name, "/");
     await stateOf(page, vp.name, "/", "menu open", () => click(page, page.getByRole("button", { name: "MENU" })), () => page.keyboard.press("Escape"));
     await stateOf(page, vp.name, "/", "empty cart drawer open", () => click(page, page.getByRole("button", { name: /Open cart/ })), () => click(page, page.getByRole("button", { name: "Close cart" })));
-    await visit(page, vp.name, "/products");
+    await visit(page, vp.name, "/collections/the-lineup");
+    await stateOf(page, vp.name, "/collections/the-lineup", "cart drawer after ADD TO CART", async () => {
+      await click(page, page.locator("article[data-product] button.btn-dark"));
+      await page.getByRole("link", { name: "CHECKOUT" }).waitFor();
+    }, () => click(page, page.getByRole("button", { name: "Close cart" })));
     for (const slug of slugs) {
       await visit(page, vp.name, `/products/${slug}`);
     }

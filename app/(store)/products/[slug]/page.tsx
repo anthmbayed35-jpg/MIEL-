@@ -8,6 +8,7 @@ import { Blobs } from "@/components/Blobs";
 import { Footer } from "@/components/Sections";
 import { ClosingCta } from "@/components/HomeSections";
 import { closingMedia, lifestyleFor } from "@/lib/media";
+import { primaryOf } from "@/lib/collections";
 import { Gallery } from "@/components/product/Gallery";
 import { AddOneButton, BuyBox } from "@/components/product/BuyBox";
 import {
@@ -81,13 +82,13 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
-      <Header products={cat.products} links={cat.navLinks} />
+      <Header products={cat.products} links={cat.navLinks} lineupHref={cat.lineupHref} />
       {/* Bottom padding on mobile so the sticky bar never covers content */}
       <main className="pb-24 md:pb-0">
         <section className="relative isolate overflow-x-clip">
           <Blobs spots={[{ x: "-12%", y: "0%" }, { x: "60%", y: "50%", delay: -9 }]} />
           <div className="mx-auto max-w-7xl px-5 pb-14 pt-[calc(var(--header-h,72px)+32px)] md:px-8 md:pt-[calc(var(--header-h,88px)+40px)]">
-            <Breadcrumb product={p} />
+            <Breadcrumb product={p} lineup={{ title: primaryOf(cat).title, href: cat.lineupHref }} />
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
               <div className="lg:sticky lg:top-[calc(var(--header-h,88px)+var(--preview-h,0px)+28px)] lg:self-start"><Gallery product={gallery} /></div>
               <div>
@@ -119,7 +120,7 @@ export default async function ProductPage({ params }: Props) {
         <ProductFaq product={p} />
         <ClosingCta media={closingMedia(cat.products)} action={<AddOneButton product={p} />} />
       </main>
-      <Footer store={cat.store} navLinks={cat.navLinks} policies={cat.policies} products={cat.products} />
+      <Footer store={cat.store} navLinks={cat.navLinks} lineupHref={cat.lineupHref} policies={cat.policies} products={cat.products} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );

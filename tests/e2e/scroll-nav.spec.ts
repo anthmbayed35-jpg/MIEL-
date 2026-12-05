@@ -110,9 +110,9 @@ for (const [w, h, vp] of [[1440, 900, "desktop"], [390, 844, "phone"]] as const)
       await check(page, vp, "footer Credits", "top");
       await page.goto("/products/gold");
       await scrollDown(page, 500);
-      await page.getByRole("link", { name: "SHOP", exact: true }).first().click(); // the breadcrumb
-      await page.waitForURL(/\/#shop$|\/$/);
-      await check(page, vp, "breadcrumb SHOP -> /#shop", { anchor: "#shop" });
+      await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "THE LINEUP" }).click(); // the breadcrumb
+      await page.waitForURL(/collections.the-lineup$/);
+      await check(page, vp, "breadcrumb THE LINEUP -> the collection", "top");
       await page.goto("/products/gold");
       await scrollDown(page, 900);
       await domClick(page.getByRole("link", { name: "MIEL+ home" }));
@@ -144,20 +144,22 @@ for (const [w, h, vp] of [[1440, 900, "desktop"], [390, 844, "phone"]] as const)
       await page.waitForURL(/\/products\/creatine$/);
       await check(page, vp, "menu: shop-by-moment card", "top");
       // menu anchors on the home page
-      for (const [label, anchor] of [["SHOP", "#shop"], ["FAQ", "#faq"]] as const) {
+      for (const [label, anchor] of [["FAQ", "#faq"]] as const) {
         await page.goto("/");
         await scrollDown(page, 1200);
         await domClick(page.getByRole("button", { name: "MENU" }));
         await domClick(page.locator("#site-menu").getByRole("link", { name: label, exact: true }));
         await check(page, vp, `menu ${label} -> ${anchor}`, { anchor });
       }
-      // menu SHOP from a product page goes home to the lineup
-      await page.goto("/products/gold");
-      await scrollDown(page, 700);
-      await domClick(page.getByRole("button", { name: "MENU" }));
-      await domClick(page.locator("#site-menu").getByRole("link", { name: "SHOP", exact: true }));
-      await page.waitForURL(/\/#shop$|\/$/);
-      await check(page, vp, "menu SHOP from a product page", { anchor: "#shop" });
+      // menu SHOP THE LINEUP goes to the collection page, at its top, from the home page and from a product page
+      for (const from of ["/", "/products/gold"]) {
+        await page.goto(from);
+        await scrollDown(page, 700);
+        await domClick(page.getByRole("button", { name: "MENU" }));
+        await domClick(page.locator("#site-menu").getByRole("link", { name: "SHOP THE LINEUP", exact: true }));
+        await page.waitForURL(/collections.the-lineup$/);
+        await check(page, vp, `menu SHOP THE LINEUP from ${from}`, "top");
+      }
       // hero slide button goes to the product page, which opens at the top
       await page.goto("/");
       await page.locator("#top .hs-slide[data-active]").getByRole("link", { name: "SHOP RED BURN" }).click();

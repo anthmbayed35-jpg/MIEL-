@@ -83,7 +83,18 @@ const SHARED = {
   /** JOB (announcement strip): the three confirmed facts, always the same. No offer, no countdown, not dismissible. */
   announcement: "FUEL THE GRIND · DELIVERY ACROSS LEBANON · HALAL CERTIFIED",
   /** JOB (header): the floating pill: menu, logo, cart. The menu holds the places a visitor goes and the "shop by moment" panel. */
-  nav: { shop: "SHOP", faq: "FAQ", menu: "MENU", close: "CLOSE MENU", panelTitle: "SHOP BY MOMENT", panelAll: "SEE ALL PRODUCTS" },
+  nav: { shop: "SHOP THE LINEUP", faq: "FAQ", menu: "MENU", close: "CLOSE MENU", panelTitle: "THE LINEUP", panelAll: "SEE ALL PRODUCTS" },
+  /** JOB (collection page, /collections/the-lineup): every product in one place, one line of context, the confirmed facts, nothing else. */
+  collection: {
+    title: "THE LINEUP",
+    line: "Three honeys. One job: fuel the grind.",
+    facts: "HALAL CERTIFIED · 12 SACHETS PER POUCH · DELIVERY ACROSS LEBANON",
+    seoTitle: "The Lineup | MIEL+",
+    seoDescription: "The full MIEL+ lineup of honey sports-nutrition sachets. 12 sachets per pouch, halal certified, delivered across Lebanon.",
+    home: "HOME",
+    notify: "ASK ON WHATSAPP",
+    notifyText: "Hi MIEL+, please tell me when {name} is back.",
+  },
   /** JOB (hero fact pill): where other sites show ratings, we show two confirmed facts. Never a rating, a count of sales or of athletes. */
   heroPill: "HALAL CERTIFIED · 12 SACHETS PER POUCH",
   /** JOB (lineup): three ways to fuel, side by side, with the price and ADD TO CART in reach. */
@@ -415,7 +426,8 @@ export const JOBS = {
   hero: "Say what it is and who it is for in 3 seconds, then one button.",
   ticker: "The true facts that make it feel safe to tap, always moving.",
   announcement: "The three confirmed facts, always the same. No offer, no countdown.",
-  nav: "The four places a visitor goes, and the shop-by-moment panel.",
+  nav: "The places a visitor goes (SHOP THE LINEUP, FAQ, BECOME AN AMBASSADOR) and the product cards.",
+  collection: "Show every product in one short page: one line of context, the confirmed facts, the cards.",
   homeCompare: "Factual, non-disparaging attributes of product types. Every row needs owner approval.",
   miniBar: "Keep buying one tap after the lineup scrolls away (phones).",
   closing: "Mirror the hero: one last clear action.",

@@ -8,6 +8,7 @@ import {
 } from "@/config/content";
 import { sanitizeRecord, type SlideshowRecord } from "@/config/hero-slides";
 import { sanitizeNavLinks, type NavLink } from "@/config/nav-links";
+import { collectionPath, DEFAULT_HANDLE, LINEUP_PATH, PRIMARY_ID, sanitizeCollections, type Collection } from "@/config/collections";
 import { DEFAULT_DELIVERY_FEE, deliveryFee } from "./delivery";
 import { money } from "./format";
 import { getDb, usesDb, type Row } from "./db";
@@ -29,6 +30,10 @@ export type Catalog = {
   heroSlides: SlideshowRecord | null;
   /** The saved side-menu and footer links (admin), or null until someone saves them: the defaults in config/nav-links.ts are used then. */
   navLinks: NavLink[] | null;
+  /** The saved collections (admin), or null until someone saves them: the default Lineup collection (all products) is used then. */
+  collections: Collection[] | null;
+  /** The path of the primary collection (THE LINEUP): where "See all products", "SHOP THE LINEUP" and the breadcrumbs go. */
+  lineupHref: string;
   store: StoreSettings;
   tracking: TrackingSettings;
   policies: Policies;
@@ -60,9 +65,14 @@ const configCatalog = (): Catalog => ({
   products: configProducts.map((p) => applyCopy(p)),
   zones: DEFAULT_ZONES.map((z, i) => ({ id: `z${i}`, active: true, ...z })),
   deliveryFee: DEFAULT_DELIVERY_FEE,
-  faq: withFee(DEFAULT_FAQ, DEFAULT_DELIVERY_FEE), announcement: DEFAULT_ANNOUNCEMENT, hero: defaultHero(), testimonials: [], gallery: [], heroSlides: null, navLinks: null,
+  faq: withFee(DEFAULT_FAQ, DEFAULT_DELIVERY_FEE), announcement: DEFAULT_ANNOUNCEMENT, hero: defaultHero(), testimonials: [], gallery: [], heroSlides: null, navLinks: null, collections: null, lineupHref: LINEUP_PATH,
   store: DEFAULT_STORE, tracking: DEFAULT_TRACKING, policies: DEFAULT_POLICIES, live: false,
 });
+
+/** A saved menu list that still has the old untouched SHOP link (label SHOP, address /#shop) gets the new SHOP THE LINEUP link; anything the team edited stays. */
+function upgradeShopLink(list: NavLink[], href: string): NavLink[] {
+  return list.map((l) => (l.id === "shop" && l.label === "SHOP" && l.href === "/#shop" ? { ...l, label: "SHOP THE LINEUP", href } : l));
+}
 
 /** Nothing left to sell: a tracked product at 0, or a bundle whose components cannot fill one bundle. Untracked products are never sold out. */
 export function isSoldOut(p: Row, stock: Map<string, number>): boolean {
@@ -86,6 +96,8 @@ export async function getCatalog(): Promise<Catalog> {
     const { data: inv } = await db.from("inventory_items").select("product_id, on_hand");
     const stock = new Map<string, number>(((inv ?? []) as Row[]).map((i) => [i.product_id as string, Number(i.on_hand)]));
     const c = (k: string) => (content ?? []).find((x: Row) => x.key === k)?.value;
+    const savedCollections = c("collections") ? sanitizeCollections(c("collections")) : null;
+    const lineupHref = collectionPath(savedCollections?.find((x) => x.id === PRIMARY_ID)?.handle ?? DEFAULT_HANDLE);
     const s = (k: string) => (settings ?? []).find((x: Row) => x.key === k)?.value;
     return {
       products: (prods as Row[]).map((p) => applyCopy({ ...rowToProduct(p, imgs ?? []), soldOut: isSoldOut(p, stock) })),
@@ -98,7 +110,9 @@ export async function getCatalog(): Promise<Catalog> {
       testimonials: (c("testimonials") ?? []).filter((t: Testimonial) => t.approved),
       gallery: ((c("gallery") ?? []) as GalleryItem[]).filter((g) => g.approved && g.src && g.alt),
       heroSlides: c("hero_slides") ? sanitizeRecord(c("hero_slides")) : null,
-      navLinks: Array.isArray(c("nav_links")) ? sanitizeNavLinks(c("nav_links")) : null,
+      navLinks: Array.isArray(c("nav_links")) ? upgradeShopLink(sanitizeNavLinks(c("nav_links")), lineupHref) : null,
+      collections: savedCollections,
+      lineupHref,
       store: { ...DEFAULT_STORE, ...(s("store") ?? {}) },
       tracking: { ...DEFAULT_TRACKING, ...(s("tracking") ?? {}) },
       policies: { ...DEFAULT_POLICIES, ...(s("policies") ?? {}) },

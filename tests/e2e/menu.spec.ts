@@ -30,7 +30,7 @@ for (const [w, h] of SIZES) {
 
     // the new link, after FAQ, with the agreed wording and a 48px tap target
     const labels = await menu.locator("nav[aria-label='Primary'] a").allInnerTexts();
-    expect(labels.map((t) => t.replace(/\s+/g, " ").trim())).toEqual(["SHOP", "FAQ", "BECOME AN AMBASSADOR"]);
+    expect(labels.map((t) => t.replace(/\s+/g, " ").trim())).toEqual(["SHOP THE LINEUP", "FAQ", "BECOME AN AMBASSADOR"]);
     const amb = menu.getByRole("link", { name: "BECOME AN AMBASSADOR" });
     await expect(amb).toHaveAttribute("href", "/ambassadors");
     expect((await amb.boundingBox())!.height).toBeGreaterThanOrEqual(48);
@@ -89,7 +89,8 @@ test("the links come from the saved list: rename, hide from the menu, keep in th
     await page.goto("/", { waitUntil: "load" });
     await openMenu(page);
     const labels = await page.locator("#site-menu nav[aria-label='Primary'] a").allInnerTexts();
-    expect(labels.map((t) => t.trim())).toEqual(["SHOP", "QUESTIONS"]);
+    // the untouched old SHOP link (label SHOP, address /#shop) is upgraded to SHOP THE LINEUP; the renamed FAQ stays as saved
+    expect(labels.map((t) => t.trim())).toEqual(["SHOP THE LINEUP", "QUESTIONS"]);
     await expect(page.locator("footer nav[aria-label='Company']").getByRole("link", { name: "JOIN THE TEAM" })).toBeVisible();
     await ctx.close();
   } finally {

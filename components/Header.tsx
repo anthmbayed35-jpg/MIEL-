@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Product } from "@/config/products";
 import { findPhoto } from "@/config/products";
 import { defaultNavLinks, menuLinks, type NavLink } from "@/config/nav-links";
+import { LINEUP_PATH } from "@/config/collections";
 import { copy } from "@/config/copy";
 import { money } from "@/lib/format";
 import { HeaderBar } from "./HeaderBar";
@@ -62,13 +63,13 @@ function MenuProducts({ products }: { products: Product[] }) {
  * JOB: the way around the site. The floating pill with a menu button, the logo and the cart. The menu holds the links of config/nav-links.ts
  * (SHOP, FAQ, BECOME AN AMBASSADOR; editable in the admin) and the product cards (RED BURN, GOLD, CREATINE in the lineup order).
  */
-export function Header({ products, links }: { products: Product[]; links?: NavLink[] | null }) {
+export function Header({ products, links, lineupHref }: { products: Product[]; links?: NavLink[] | null; lineupHref?: string }) {
   const n = copy().nav;
   const shown = products.filter((p) => p.kind !== "bundle").slice(0, 3);
   const preload = shown.map((p) => {
     const photo = packshot(p);
     return photo ? thumb(photo.src) : null;
   }).filter((u): u is string => !!u);
-  const items = menuLinks(links ?? defaultNavLinks(n)).map((l) => ({ id: l.id, label: l.label, href: l.href }));
-  return <HeaderBar panel={<MenuProducts products={shown} />} nav={n} links={items} preload={preload} />;
+  const items = menuLinks(links ?? defaultNavLinks(n, lineupHref)).map((l) => ({ id: l.id, label: l.label, href: l.href }));
+  return <HeaderBar panel={<MenuProducts products={shown} />} nav={n} links={items} preload={preload} allHref={lineupHref ?? LINEUP_PATH} />;
 }

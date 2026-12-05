@@ -133,7 +133,7 @@ export function BarChart({ series, title = "Overview", fileName = "sales" }: { s
                     <span className="text-muted">.{pd}</span>
                   </span>
                   {p.delta !== null && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-fg px-2 py-0.5 text-[13px] font-bold" style={{ color: p.delta >= 0 ? "#16a34a" : "#e11d48" }}>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-fg px-2 py-0.5 text-[13px] font-bold" style={{ color: p.delta >= 0 ? "#166534" : "#b91c1c" }}>
                       {p.delta >= 0 ? "↗" : "↘"} {Math.abs(p.delta).toFixed(2)}%
                     </span>
                   )}

@@ -37,7 +37,7 @@ test("an empty cart on /checkout says so and points back to the shop", async ({ 
   const page = await ctx.newPage();
   await page.goto("/checkout");
   await expect(page.getByText("Your cart is empty.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "SHOP THE LINEUP" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "SHOP THE LINEUP" })).toBeVisible();
   await expect(page.getByRole("button", { name: /PLACE ORDER/ })).toHaveCount(0);
   await noOverflow(page);
   // a tampered cart in the browser (unknown product, negative and huge quantities) never becomes an order

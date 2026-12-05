@@ -40,9 +40,9 @@ test.describe("home page", () => {
     await page.goto("/");
     for (const slug of FLAVOURS) await expect(page.locator(`#top img[src*='${slug}-pouch-hero']`), slug).toHaveCount(1);
     expect(await loaded(page, "#top img[src*='red-burn-pouch-hero']")).toBe(true);
-    await page.goto("/products");
+    await page.goto("/collections/the-lineup");
     await scrollThrough(page);
-    for (const slug of FLAVOURS) expect(await loaded(page, `#lineup img[src*='${slug}-pouch-hero']`), `lineup ${slug}`).toBe(true);
+    for (const slug of FLAVOURS) expect(await loaded(page, `article[data-product='${slug}'] img[src*='${slug}-pouch-hero']`), `lineup ${slug}`).toBe(true);
   });
 
   test("only the featured hero is preloaded, every photo has explicit width/height, and photos below the fold are lazy", async ({ page }) => {

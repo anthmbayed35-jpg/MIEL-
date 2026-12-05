@@ -73,11 +73,14 @@ const WhatsApp = () => (
  * JOB (footer): the slogan, four columns (Shop, Help, Company, Contact), the policies that are written, the halal badge, how we get paid,
  * where to follow and the doctor line. Mail is optional, so there is no newsletter field: a WhatsApp link replaces it.
  */
-export function Footer({ store, policies, products, navLinks }: { store: StoreSettings; policies?: Policies; products?: Product[]; navLinks?: NavLink[] | null }) {
+export function Footer({ store, policies, products, navLinks, lineupHref }: { store: StoreSettings; policies?: Policies; products?: Product[]; navLinks?: NavLink[] | null; lineupHref?: string }) {
   const f = copy().footer;
   const links = (["shipping", "returns", "privacy", "terms"] as const).filter((k) => policies?.[k]?.trim());
   const col = "text-[14px] font-bold uppercase tracking-[0.14em] text-acid font-[family-name:var(--font-space-mono)]";
   const item = "link text-[17px]";
+  // the footer's first Shop link is the menu's SHOP THE LINEUP link (same label, same address, editable with the menu links)
+  const all = navLinks ?? defaultNavLinks(copy().nav, lineupHref);
+  const shopLink = all.find((l) => l.id === "shop") ?? { label: copy().nav.shop, href: lineupHref ?? "/collections/the-lineup" };
   return (
     <footer className="panel relative isolate overflow-x-clip border-t border-white/10">
       <Blobs spots={[{ x: "65%", y: "-40%" }]} />
@@ -98,7 +101,7 @@ export function Footer({ store, policies, products, navLinks }: { store: StoreSe
           <nav aria-label="Shop" className="md:col-span-1 lg:col-span-2">
             <p className={col}>{f.shop}</p>
             <ul className="mt-2">
-              <li><Link href="/#shop" className={item}>The lineup</Link></li>
+              <li><Link href={shopLink.href} className={item}>{shopLink.label}</Link></li>
               {(products ?? []).filter((p) => p.kind !== "bundle").slice(0, 6).map((p) => (
                 <li key={p.id} className="hidden md:block"><Link href={`/products/${p.slug}`} className={item}>{p.name}</Link></li>
               ))}
@@ -116,7 +119,7 @@ export function Footer({ store, policies, products, navLinks }: { store: StoreSe
           <nav aria-label="Company" className="md:col-span-1 lg:col-span-2">
             <p className={col}>{f.company}</p>
             <ul className="mt-2">
-              {footerCompanyLinks(navLinks ?? defaultNavLinks(copy().nav)).map((l) => (
+              {footerCompanyLinks(all).map((l) => (
                 <li key={l.id}><Link href={l.href} className={item}>{l.label}</Link></li>
               ))}
               <li><Link href="/credits" className={item}>Credits</Link></li>

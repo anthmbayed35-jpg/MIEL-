@@ -13,7 +13,7 @@ import { useCart } from "./CartProvider";
  * action price everything again on the server.
  */
 export function CartDrawer() {
-  const { open, setOpen, lines, total, count, setQty, products, deliveryFee } = useCart();
+  const { open, setOpen, lines, total, count, setQty, products, deliveryFee, lineupHref } = useCart();
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
 
@@ -79,7 +79,7 @@ export function CartDrawer() {
           {items.length === 0 ? (
             <div>
               <p className="body-lg mb-6">Your cart is empty. Fuel up.</p>
-              <Link href="/#shop" onClick={close} className="btn btn-block">
+              <Link href={lineupHref} onClick={close} className="btn btn-block">
                 SHOP THE LINEUP
               </Link>
             </div>

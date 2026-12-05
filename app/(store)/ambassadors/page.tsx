@@ -17,7 +17,7 @@ export default async function AmbassadorsPage() {
   const cat = await getCatalog();
   return (
     <>
-      <Header products={cat.products} links={cat.navLinks} />
+      <Header products={cat.products} links={cat.navLinks} lineupHref={cat.lineupHref} />
       <main>
         <section id="apply" className="relative isolate overflow-x-clip">
           <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "62%", y: "35%", delay: -9 }]} />
@@ -35,7 +35,7 @@ export default async function AmbassadorsPage() {
           </div>
         </section>
       </main>
-      <Footer store={cat.store} navLinks={cat.navLinks} policies={cat.policies} />
+      <Footer store={cat.store} navLinks={cat.navLinks} lineupHref={cat.lineupHref} policies={cat.policies} />
     </>
   );
 }

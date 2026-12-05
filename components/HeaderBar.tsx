@@ -12,7 +12,7 @@ type MenuLink = { id: string; label: string; href: string };
  * the middle and the cart (with its count) on the right. The menu opens a panel under the pill: SHOP, MOMENTS, FAQ and the "Shop by moment"
  * cards (server-rendered, passed in as `panel`). Escape and a click outside close it. The pill stays in view while scrolling.
  */
-export function HeaderBar({ panel, nav, links, preload = [] }: { panel: React.ReactNode; nav: Nav; links: MenuLink[]; preload?: string[] }) {
+export function HeaderBar({ panel, nav, links, preload = [], allHref }: { panel: React.ReactNode; nav: Nav; links: MenuLink[]; preload?: string[]; allHref: string }) {
   const { count, setOpen } = useCart();
   const [menu, setMenu] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -118,7 +118,7 @@ export function HeaderBar({ panel, nav, links, preload = [] }: { panel: React.Re
               <p className="eyebrow mb-3 mt-6">{nav.panelTitle}</p>
               <div onClick={(e) => { if ((e.target as HTMLElement).closest("a")) close(); }}>{panel}</div>
               <p className="mt-3">
-                <Link href="/products" className="link inline-flex min-h-12 items-center text-[15px]" onClick={close}>{nav.panelAll}</Link>
+                <Link href={allHref} className="link inline-flex min-h-12 items-center text-[15px]" onClick={close}>{nav.panelAll}</Link>
               </p>
             </div>
           </div>

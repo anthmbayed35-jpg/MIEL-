@@ -12,8 +12,8 @@ export type NavLink = { id: string; label: string; href: string; enabled: boolea
 export const NAV_MAX = 8;
 export const NAV_LABEL_MAX = 40;
 
-export const defaultNavLinks = (nav: { shop: string; faq: string }): NavLink[] => [
-  { id: "shop", label: nav.shop, href: "/#shop", enabled: true, menu: true, footer: false },
+export const defaultNavLinks = (nav: { shop: string; faq: string }, lineupHref = "/collections/the-lineup"): NavLink[] => [
+  { id: "shop", label: nav.shop, href: lineupHref, enabled: true, menu: true, footer: false },
   { id: "faq", label: nav.faq, href: "/#faq", enabled: true, menu: true, footer: false },
   { id: "ambassador", label: "BECOME AN AMBASSADOR", href: "/ambassadors", enabled: true, menu: true, footer: true },
 ];

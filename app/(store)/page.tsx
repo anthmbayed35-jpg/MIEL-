@@ -32,7 +32,7 @@ export default async function Home() {
     // 3. Ticker: confirmed facts, always moving
     ticker: <Ticker />,
     // 4. The lineup (#shop): three ways to fuel, badges, accordions (and BUILD YOUR BOX only if a bundle exists)
-    lineup: <Lineup products={shown} total={products.length} />,
+    lineup: <Lineup products={shown} allHref={cat.lineupHref} />,
     // 5. Colour blocks: one per product, in the lineup order
     blocks: <ColourBlocks products={shown} />,
     // 8. Honey statement band (approved copy only)
@@ -66,7 +66,7 @@ export default async function Home() {
   };
   return (
     <>
-      <Header products={cat.products} links={cat.navLinks} />
+      <Header products={cat.products} links={cat.navLinks} lineupHref={cat.lineupHref} />
       <main>
         {enabledSections(HOME_SECTIONS).map((id) => {
           const node = sections[id];
@@ -79,7 +79,7 @@ export default async function Home() {
         })}
       </main>
       <MiniCartBar />
-      <Footer store={cat.store} navLinks={cat.navLinks} policies={cat.policies} products={products} />
+      <Footer store={cat.store} navLinks={cat.navLinks} lineupHref={cat.lineupHref} policies={cat.policies} products={products} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );
