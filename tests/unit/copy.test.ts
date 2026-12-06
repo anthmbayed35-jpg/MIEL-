@@ -83,11 +83,11 @@ describe("the agreed wording", () => {
     expect(PRODUCT_COPY_ON.gold.stat).toEqual({ value: "150", unit: "mg", caption: "caffeine + L-theanine" });
     expect(PRODUCT_COPY_ON["red-burn"].stat).toMatchObject({ value: "22", unit: "g" });
     expect(PRODUCT_COPY_ON.creatine.stat).toMatchObject({ value: "5", unit: "g" });
-    for (const m of MODES) for (const c of Object.values(m.products)) expect(c.descriptor3.split(/[\s,]+/).filter(Boolean), c.descriptor3).toHaveLength(3); // three-word descriptors
+    for (const m of MODES) for (const c of Object.values(m.products)) expect(c.descriptor3.split(/[\s,]+/).filter(Boolean), c.descriptor3).toHaveLength(2); // the product names: two words (ENDURANCE HONEY, ENERGY HONEY, STRENGTH HONEY)
     for (const m of MODES) for (const c of Object.values(m.products)) expect(c.stats, "four callouts").toHaveLength(4);
-    expect(PRODUCT_COPY_ON.gold.moment).toEqual({ label: "BEFORE THE WORK", category: "ENERGY AND FOCUS", line: "150 mg of caffeine with L-theanine in vanilla honey. Rip it open in the car park." });
+    expect(PRODUCT_COPY_ON.gold.moment).toEqual({ label: "BEFORE THE WORK", category: "ENERGY HONEY", line: "150 mg of caffeine with L-theanine in vanilla honey. Rip it open in the car park." });
     expect(PRODUCT_COPY_ON["red-burn"].headline).toBe("Built for the long push.");
-    expect(PRODUCT_COPY_ON.creatine.tagline).toBe("HONEY FOR STRENGTH");
+    expect(PRODUCT_COPY_ON.creatine.tagline).toBe("STRENGTH HONEY");
   });
 
   it("the facts-only fallback uses the agreed lines and taglines", () => {
@@ -98,7 +98,7 @@ describe("the agreed wording", () => {
     expect(PRODUCT_COPY_OFF.gold.body).toBe("150 mg caffeine and L-theanine in vanilla honey. Rip it open in the car park.");
     expect(PRODUCT_COPY_OFF["red-burn"].body).toBe("Stim-free beetroot honey. No caffeine. No mixing.");
     expect(PRODUCT_COPY_OFF.creatine.body).toBe("5 g of creatine per sachet. No scoop. No shaker. No clumps.");
-    expect([PRODUCT_COPY_OFF["red-burn"].tagline, PRODUCT_COPY_OFF.gold.tagline, PRODUCT_COPY_OFF.creatine.tagline]).toEqual(["HONEY FOR DISTANCE", "HONEY FOR THE WORK", "CREATINE NO SCOOP"]);
+    expect([PRODUCT_COPY_OFF["red-burn"].tagline, PRODUCT_COPY_OFF.gold.tagline, PRODUCT_COPY_OFF.creatine.tagline]).toEqual(["ENDURANCE HONEY", "ENERGY HONEY", "STRENGTH HONEY"]); // the product names are the same in both modes
   });
 
   it("COPY_CLAIMS defaults ON and only 'off' switches the fallback", () => {
@@ -108,9 +108,9 @@ describe("the agreed wording", () => {
     process.env.COPY_CLAIMS = "OFF";
     expect(claimsOn()).toBe(false);
     const gold = products.find((p) => p.slug === "gold")!;
-    expect(applyCopy(gold).pageCopy?.tagline).toBe("HONEY FOR THE WORK");
+    expect(applyCopy(gold).pageCopy?.tagline).toBe("ENERGY HONEY");
     delete process.env.COPY_CLAIMS;
-    expect(applyCopy(gold).pageCopy?.tagline).toBe("HONEY FOR ENERGY AND FOCUS");
+    expect(applyCopy(gold).pageCopy?.tagline).toBe("ENERGY HONEY");
   });
 
   it("applies to the three launch products (also on rows read from an older database) and leaves unknown products alone", () => {
@@ -231,7 +231,7 @@ describe("docs/COPY.md", () => {
       "",
       ...on.compare.rows.map((r) => `- **${r.label}**: ${on.compare.cols.map((c, i) => `${c} = ${r.cells[i]}`).join("; ")}`),
       "",
-      "Also new in this pass and awaiting approval: the three-word descriptors (`descriptor3`), the four Why honey card bodies, and the usage-guide lines. The row \"No water needed\" was left out because the water answer is TBC.",
+      "Also new in this pass and awaiting approval: the product names (`descriptor3`: ENDURANCE HONEY, ENERGY HONEY, STRENGTH HONEY, the same in both modes), the four Why honey card bodies, and the usage-guide lines. The row \"No water needed\" was left out because the water answer is TBC.",
       "",
       "## Every TBC left",
       "",

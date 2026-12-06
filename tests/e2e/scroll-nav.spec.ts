@@ -140,7 +140,7 @@ for (const [w, h, vp] of [[1440, 900, "desktop"], [390, 844, "phone"]] as const)
       await page.goto("/");
       await bottom(page);
       await domClick(page.getByRole("button", { name: "MENU" }));
-      await domClick(page.locator("#site-menu").getByRole("link", { name: /CREATINE.*HONEY FOR STRENGTH/i }));
+      await domClick(page.locator("#site-menu").getByRole("link", { name: /CREATINE.*STRENGTH HONEY/i }));
       await page.waitForURL(/\/products\/creatine$/);
       await check(page, vp, "menu: shop-by-moment card", "top");
       // menu anchors on the home page

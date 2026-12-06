@@ -88,7 +88,71 @@ export async function syncConfigImages(): Promise<number> {
     done.add(p.slug);
   }
   must(await db.from("settings").upsert({ key: "config_sync", value: { images: [...done] } }, { onConflict: "key" }));
-  return added + (await syncCartonPackaging()).length + (await syncHeroSlideshow()).length;
+  return added + (await syncCartonPackaging()).length + (await syncHeroSlideshow()).length + (await syncProductNames()).length;
+}
+
+/**
+ * The three product names (ENDURANCE HONEY, ENERGY HONEY, STRENGTH HONEY) replace the old taglines. Every old DEFAULT wording a database can still hold,
+ * per product: the claims-on tagline, the COPY_CLAIMS=off fallback and, for GOLD, the short form the user listed. A value is replaced only when it equals
+ * one of these EXACTLY, so anything edited in the admin is never touched.
+ */
+const NAME_MAP: Record<string, { name: string; to: string; old: string[]; seoTitles: string[] }> = {
+  "red-burn": { name: "RED BURN", to: "ENDURANCE HONEY", old: ["HONEY FOR ENDURANCE", "HONEY FOR DISTANCE"], seoTitles: ["RED BURN | HONEY FOR ENDURANCE", "RED BURN | HONEY FOR DISTANCE"] },
+  gold: { name: "GOLD", to: "ENERGY HONEY", old: ["HONEY FOR ENERGY AND FOCUS", "ENERGY AND FOCUS", "HONEY FOR THE WORK"], seoTitles: ["GOLD | HONEY FOR ENERGY AND FOCUS", "GOLD | HONEY FOR THE WORK"] },
+  creatine: { name: "CREATINE", to: "STRENGTH HONEY", old: ["HONEY FOR STRENGTH", "CREATINE NO SCOOP"], seoTitles: ["CREATINE | HONEY FOR STRENGTH", "CREATINE | CREATINE NO SCOOP"] },
+};
+
+/**
+ * The product names, once (settings key "config_sync_names"): (1) in the saved hero slideshow, the second headline line of a slide that still holds the
+ * old default text ("RED BURN" + "HONEY FOR ENDURANCE" or the fallback "HONEY FOR DISTANCE", and the same for GOLD and CREATINE) becomes the new name;
+ * the record's version goes up so a form opened before is refused as stale. (2) A product's SEO title that still equals the old default title is replaced.
+ * The stored product descriptor (Endurance Honey, Energy Honey, Strength Honey) already had the new names and is never touched. Logs and audits what it
+ * changed; returns one line per change.
+ */
+export async function syncProductNames(): Promise<string[]> {
+  const db = getDb();
+  const sqlite = getEngine().sqlite;
+  const flag = (must(await db.from("settings").select("*").eq("key", "config_sync_names")) as { value?: { done?: boolean } }[])[0];
+  if (flag?.value?.done) return [];
+  const log: string[] = [];
+
+  const row = sqlite.prepare("SELECT value, version FROM pages_content WHERE key = 'hero_slides'").get() as { value: string; version: number } | undefined;
+  if (row) {
+    let rec: { slides?: Record<string, any>[] } | null = null;
+    try {
+      rec = JSON.parse(row.value);
+    } catch {
+      rec = null;
+    }
+    let changed = false;
+    for (const s of rec?.slides ?? []) {
+      const lines = String(s.headline ?? "").split("\n");
+      if (lines.length !== 2) continue;
+      const m = Object.values(NAME_MAP).find((x) => x.name === lines[0].trim() && x.old.includes(lines[1].trim()));
+      if (!m) continue;
+      log.push(`slide "${s.name ?? s.id}": headline line 2 "${lines[1].trim()}" -> "${m.to}"`);
+      s.headline = `${lines[0]}\n${m.to}`;
+      changed = true;
+    }
+    if (changed && rec) {
+      const r = sqlite.prepare("UPDATE pages_content SET value = ?, updated_at = ?, version = version + 1 WHERE key = 'hero_slides' AND version = ?").run(JSON.stringify(rec), new Date().toISOString(), row.version);
+      if (!r.changes) return []; // changed under us: try again at the next start
+    }
+  }
+
+  for (const [slug, m] of Object.entries(NAME_MAP)) {
+    const p = sqlite.prepare("SELECT id, seo_title FROM products WHERE slug = ?").get(slug) as { id: string; seo_title: string | null } | undefined;
+    if (!p?.seo_title || !m.seoTitles.includes(p.seo_title.trim())) continue;
+    sqlite.prepare("UPDATE products SET seo_title = ?, version = version + 1, updated_at = ? WHERE id = ?").run(`${m.name} | ${m.to}`, new Date().toISOString(), p.id);
+    log.push(`${slug}: SEO title "${p.seo_title}" -> "${m.name} | ${m.to}"`);
+  }
+
+  must(await db.from("settings").upsert({ key: "config_sync_names", value: { done: true, changes: log } }, { onConflict: "key" }));
+  if (log.length) {
+    must(await db.from("audit_log").insert({ actor_id: null, actor_email: "system", action: "product_names_migrate", entity: "content", entity_id: "hero_slides", details: { changes: log } }));
+    console.log(`[miel] product names sync: ${log.join(" | ")}`);
+  }
+  return log;
 }
 
 const OLD_SLIDE_FILE = /^\/images\/products\/(red-burn|gold|creatine)\/(?:red-burn|gold|creatine)-(?:pouch-hero|flat-lay|sachet-open|ingredients)$/;

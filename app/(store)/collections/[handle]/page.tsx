@@ -59,7 +59,7 @@ export default async function CollectionPage({ params }: Props) {
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: col.products.length,
-      itemListElement: col.products.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(`/products/${p.slug}`), name: p.name })),
+      itemListElement: col.products.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(`/products/${p.slug}`), name: `${p.name} ${p.descriptor}` })),
     },
   };
   return (

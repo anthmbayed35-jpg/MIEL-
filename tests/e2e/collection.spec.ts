@@ -153,7 +153,7 @@ test("SEO: title, description, canonical, Open Graph, CollectionPage with an Ite
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').allInnerTexts())[0]);
   expect(ld["@type"]).toBe("CollectionPage");
   expect(ld.mainEntity["@type"]).toBe("ItemList");
-  expect(ld.mainEntity.itemListElement.map((x: { name: string }) => x.name)).toEqual(["RED BURN", "GOLD", "CREATINE"]);
+  expect(ld.mainEntity.itemListElement.map((x: { name: string }) => x.name)).toEqual(["RED BURN Endurance Honey", "GOLD Energy Honey", "CREATINE Strength Honey"]);
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("/collections/the-lineup");
   expect(sitemap).not.toMatch(/<loc>[^<]*\/products<\/loc>/);

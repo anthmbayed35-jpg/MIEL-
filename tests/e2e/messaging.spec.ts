@@ -30,12 +30,12 @@ const PAGES = [
 
 const WORDS: Record<string, { on: RegExp[]; off: RegExp[] }> = {
   home: {
-    on: [/FUEL THE\s*GRIND/i, /RED BURN/i, /HONEY FOR ENDURANCE/i, /SHOP RED BURN/i, /THREE WAYS\s*TO FUEL/i, /BEFORE THE WORK/i, /THE LONG PUSH/i, /EVERY DAY/i, /NO SCOOP/i, /Honey first/i, /HOW IT COMPARES/i],
-    off: [/FUEL THE\s*GRIND/i, /RED BURN/i, /SHOP RED BURN/i, /THREE WAYS\s*TO FUEL/i, /BEFORE THE WORK/i, /Honey for distance/i, /Honey for work/i, /Creatine, no scoop/i, /Honey first/i],
+    on: [/FUEL THE\s*GRIND/i, /RED BURN/i, /ENDURANCE HONEY/i, /SHOP RED BURN/i, /THREE WAYS\s*TO FUEL/i, /BEFORE THE WORK/i, /THE LONG PUSH/i, /EVERY DAY/i, /NO SCOOP/i, /Honey first/i, /HOW IT COMPARES/i],
+    off: [/FUEL THE\s*GRIND/i, /RED BURN/i, /SHOP RED BURN/i, /THREE WAYS\s*TO FUEL/i, /BEFORE THE WORK/i, /Endurance honey/i, /Energy honey/i, /Strength honey/i, /Honey first/i],
   },
-  gold: { on: [/HONEY FOR ENERGY AND FOCUS/i, /TAKE IT BEFORE THE WORK/i, /Your next session is the reason\./i, /Car park/i, /Measure, mix, wait/i], off: [/HONEY FOR THE WORK/i, /150 mg caffeine and L-theanine in vanilla honey\. Rip it open in the car park\./i, /Your next session is the reason\./i] },
-  creatine: { on: [/HONEY FOR STRENGTH/i, /ONE SACHET\. EVERY DAY\./i, /Creatine builds up in your muscles/i, /Same time daily/i], off: [/CREATINE NO SCOOP/i, /5 g of creatine per sachet\. No scoop\. No shaker\. No clumps\./i] },
-  "red-burn": { on: [/HONEY FOR ENDURANCE/i, /BUILT FOR THE LONG PUSH/i, /Try it on a training day, not on race day\./i, /Long run/i], off: [/HONEY FOR DISTANCE/i, /Stim-free beetroot honey\. No caffeine\. No mixing\./i] },
+  gold: { on: [/ENERGY HONEY/i, /TAKE IT BEFORE THE WORK/i, /Your next session is the reason\./i, /Car park/i, /Measure, mix, wait/i], off: [/ENERGY HONEY/i, /150 mg caffeine and L-theanine in vanilla honey\. Rip it open in the car park\./i, /Your next session is the reason\./i] },
+  creatine: { on: [/STRENGTH HONEY/i, /ONE SACHET\. EVERY DAY\./i, /Creatine builds up in your muscles/i, /Same time daily/i], off: [/STRENGTH HONEY/i, /5 g of creatine per sachet\. No scoop\. No shaker\. No clumps\./i] },
+  "red-burn": { on: [/ENDURANCE HONEY/i, /BUILT FOR THE LONG PUSH/i, /Try it on a training day, not on race day\./i, /Long run/i], off: [/ENDURANCE HONEY/i, /Stim-free beetroot honey\. No caffeine\. No mixing\./i] },
 };
 
 async function scrollThrough(page: Page) {

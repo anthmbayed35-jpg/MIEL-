@@ -26,8 +26,8 @@ describe("default slides", () => {
         expect(validateRecord({ settings: { autoplay: true, seconds: 6, transition: "fade", arrows: true, dots: true }, slides: [x] })).toEqual([]);
       }
     });
-  it("claims on says ENDURANCE / ENERGY AND FOCUS / STRENGTH", () => {
-    expect(withCopy(true).map((x) => x.headline.split("\n")[1])).toEqual(["HONEY FOR ENDURANCE", "HONEY FOR ENERGY AND FOCUS", "HONEY FOR STRENGTH"]);
+  it("the second headline line is the product name, the same in both copy modes", () => {
+    for (const claims of [true, false]) expect(withCopy(claims).map((x) => x.headline.split("\n")[1]), String(claims)).toEqual(["ENDURANCE HONEY", "ENERGY HONEY", "STRENGTH HONEY"]);
   });
 });
 

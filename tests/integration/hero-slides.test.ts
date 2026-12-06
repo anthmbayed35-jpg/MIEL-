@@ -12,7 +12,7 @@ import { h, ID, resetState } from "../support/state";
 import { seedStore } from "../support/seed";
 
 const sql = () => getEngine().sqlite;
-const slide = (o: Partial<Slide> = {}): Slide => blankSlide({ name: "A", enabled: true, headline: "GOLD\nENERGY AND FOCUS", buttonLabel: "SHOP GOLD", buttonHref: "/products/gold", product: "/images/products/gold/gold-pouch-hero", productKind: "photo", ...o });
+const slide = (o: Partial<Slide> = {}): Slide => blankSlide({ name: "A", enabled: true, headline: "GOLD\nENERGY HONEY", buttonLabel: "SHOP GOLD", buttonHref: "/products/gold", product: "/images/products/gold/gold-pouch-hero", productKind: "photo", ...o });
 const form = (slides: Slide[], version = currentVersion("pages_content", "hero_slides"), settings = DEFAULT_SETTINGS) => {
   const fd = new FormData();
   fd.set("payload", JSON.stringify({ settings, slides }));
@@ -31,7 +31,7 @@ beforeEach(async () => {
 describe("hero slideshow editor: save", () => {
   it("creates, reorders, disables and deletes slides, auditing each save", async () => {
     const a = slide({ id: "slide-a", name: "A" });
-    const b = slide({ id: "slide-b", name: "B", headline: "CREATINE\nHONEY FOR STRENGTH", buttonLabel: "SHOP CREATINE", buttonHref: "/products/creatine" });
+    const b = slide({ id: "slide-b", name: "B", headline: "CREATINE\nSTRENGTH HONEY", buttonLabel: "SHOP CREATINE", buttonHref: "/products/creatine" });
     expect(((await saveHeroSlides(null, form([a, b]))) as { ok?: string }).ok).toBeTruthy();
     expect(saved().slides.map((s: Slide) => s.id)).toEqual(["slide-a", "slide-b"]);
     await saveHeroSlides(null, form([b, a])); // reorder
@@ -59,7 +59,7 @@ describe("hero slideshow editor: save", () => {
       const r = (await saveHeroSlides(null, form([slide({ headline: `X\n${bad}` })]))) as { error?: string };
       expect(r.error, bad).toMatch(/not allowed/);
     }
-    expect(((await saveHeroSlides(null, form([slide({ headline: "RED BURN\nHONEY FOR ENDURANCE", buttonLabel: "SHOP RED BURN" })]))) as { ok?: string }).ok).toBeTruthy();
+    expect(((await saveHeroSlides(null, form([slide({ headline: "RED BURN\nENDURANCE HONEY", buttonLabel: "SHOP RED BURN" })]))) as { ok?: string }).ok).toBeTruthy();
   });
 
   it("a stale save is refused and changes nothing", async () => {

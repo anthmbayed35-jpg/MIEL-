@@ -24,9 +24,9 @@ Generated from `config/copy.ts` (do not edit here; edit the file, then `UPDATE_C
 | Lineup | THE LINEUP: Three ways to fuel. (12 SACHETS, per box, per sachet, ADD TO CART); badges: 12 SACHETS / NO MIXING / HALAL CERTIFIED / POCKET-SIZE | Same | Three ways to fuel side by side, with the price and ADD TO CART in reach. |
 | Lineup accordions | WHAT'S IN IT? RED BURN: Beetroot honey. Stim-free. / GOLD: Vanilla honey with 150 mg of caffeine and L-theanine. / CREATINE: 5 g of creatine in every honey sachet.; HOW DO I USE IT? (Rip. Sip. Go.; water guidance TBC is hidden) | Same | Three ways to fuel side by side, with the price and ADD TO CART in reach. |
 | Build your box (only if a bundle product exists) | BUILD YOUR BOX: Pick how many boxes of each flavour. (no discount) | Same | Three ways to fuel side by side, with the price and ADD TO CART in reach. |
-| Colour block: RED BURN | Honey for endurance / 22 g per sachet / 12 sachets per box / 0 caffeine: stim-free / 0 mixing | Honey for distance / 22 g per sachet / 12 sachets per box / 0 caffeine: stim-free / 0 mixing | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
-| Colour block: GOLD | Energy and focus / 150 mg caffeine + L-theanine / ~21 g per sachet / 12 sachets per box / 0 mixing | Honey for work / 150 mg caffeine + L-theanine / ~21 g per sachet / 12 sachets per box / 0 mixing | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
-| Colour block: CREATINE | Honey for strength / 5 g creatine per sachet / 20 g per sachet / 12 sachets per box / 0 scoops | Creatine, no scoop / 5 g creatine per sachet / 20 g per sachet / 12 sachets per box / 0 scoops | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
+| Colour block: RED BURN | Endurance honey / 22 g per sachet / 12 sachets per box / 0 caffeine: stim-free / 0 mixing | Endurance honey / 22 g per sachet / 12 sachets per box / 0 caffeine: stim-free / 0 mixing | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
+| Colour block: GOLD | Energy honey / 150 mg caffeine + L-theanine / ~21 g per sachet / 12 sachets per box / 0 mixing | Energy honey / 150 mg caffeine + L-theanine / ~21 g per sachet / 12 sachets per box / 0 mixing | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
+| Colour block: CREATINE | Strength honey / 5 g creatine per sachet / 20 g per sachet / 12 sachets per box / 0 scoops | Strength honey / 5 g creatine per sachet / 20 g per sachet / 12 sachets per box / 0 scoops | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
 | Ingredients grid (SWITCHED OFF on the home page) | WHAT GOES IN: Honey: Real honey is the base of every sachet. / Beetroot: Beetroot in raw honey. Stim-free. [RED BURN] / Caffeine + L-theanine: 150 mg of caffeine with L-theanine in every GOLD sachet. [GOLD] / Creatine: 5 g of creatine in every CREATINE sachet. [CREATINE] | Same | Show what goes in, as photos. Only confirmed ingredients. |
 | When to use (SWITCHED OFF on the home page) | WHEN TO USE: Pick your moment.; BEFORE THE WORK: Your next session is the reason. / THE LONG PUSH: Try it on a training day, not on race day. / EVERY DAY: Creatine builds up in your muscles over a few weeks of daily use, so the best day to start is today. / ON THE GO: Fits any pocket or gym bag. | Same (CREATINE why-today: One sachet. Every day. Start today.) | Let the visitor spot their moment and go to the right product. |
 | Honey statement (NEEDS OWNER APPROVAL of the headline) | Honey first. Raw honey as the base. Real honey is the base of every sachet. | Same | A calm pause: honey is the base (headline needs owner approval). |
@@ -56,7 +56,7 @@ Generated from `config/copy.ts` (do not edit here; edit the file, then `UPDATE_C
 
 | Block | Copy (default) | Copy (COPY_CLAIMS=off) | Purpose |
 |---|---|---|---|
-| Tagline label | HONEY FOR ENERGY AND FOCUS (short: ENERGY AND FOCUS) | HONEY FOR THE WORK (short: HONEY FOR THE WORK) | Create desire by saying what the product does for them. |
+| Tagline label | ENERGY HONEY (short: ENERGY HONEY) | ENERGY HONEY (short: ENERGY HONEY) | Create desire by saying what the product does for them. |
 | Headline | Take it before the work. | Take it before the work. | Create desire by saying what the product does for them. |
 | Body | 150 mg of caffeine to help you feel alert and focused, with L-theanine and honey's quick-digesting carbohydrates, in smooth vanilla honey. Rip it open in the car park. Nothing to mix. | 150 mg caffeine and L-theanine in vanilla honey. Rip it open in the car park. | Create desire by saying what the product does for them. |
 | Why today (near price and button) | Your next session is the reason. | Your next session is the reason. | A reason to act now without pressure (beside the price and the add-to-cart button). |
@@ -89,7 +89,7 @@ FAQ (Remove the last doubts.)
 
 | Block | Copy (default) | Copy (COPY_CLAIMS=off) | Purpose |
 |---|---|---|---|
-| Tagline label | HONEY FOR STRENGTH (short: STRENGTH) | CREATINE NO SCOOP (short: CREATINE NO SCOOP) | Create desire by saying what the product does for them. |
+| Tagline label | STRENGTH HONEY (short: STRENGTH HONEY) | STRENGTH HONEY (short: STRENGTH HONEY) | Create desire by saying what the product does for them. |
 | Headline | One sachet. Every day. | One sachet. Every day. | Create desire by saying what the product does for them. |
 | Body | Creatine helps your muscles make quick energy for short, hard efforts: heavy sets, sprints, jumps. Taken daily, it supports strength and power over time. 5 g per sachet. No scoop, no shaker, no clumps. | 5 g of creatine per sachet. No scoop. No shaker. No clumps. | Create desire by saying what the product does for them. |
 | Why today (near price and button) | Creatine builds up in your muscles over a few weeks of daily use, so the best day to start is today. | One sachet. Every day. Start today. | A reason to act now without pressure (beside the price and the add-to-cart button). |
@@ -121,7 +121,7 @@ FAQ (Remove the last doubts.)
 
 | Block | Copy (default) | Copy (COPY_CLAIMS=off) | Purpose |
 |---|---|---|---|
-| Tagline label | HONEY FOR ENDURANCE (short: ENDURANCE) | HONEY FOR DISTANCE (short: HONEY FOR DISTANCE) | Create desire by saying what the product does for them. |
+| Tagline label | ENDURANCE HONEY (short: ENDURANCE HONEY) | ENDURANCE HONEY (short: ENDURANCE HONEY) | Create desire by saying what the product does for them. |
 | Headline | Built for the long push. | Built for the long push. | Create desire by saying what the product does for them. |
 | Body | Honey is fast-digesting carbohydrate your muscles can use while you move, past the hour mark when the tank runs low. Beetroot and sea salt in raw honey. No caffeine, so it fits any time of day. | Stim-free beetroot honey. No caffeine. No mixing. | Create desire by saying what the product does for them. |
 | Why today (near price and button) | Try it on a training day, not on race day. | Try it on a training day, not on race day. | A reason to act now without pressure (beside the price and the add-to-cart button). |
@@ -164,7 +164,7 @@ The comparison matrix on the home page (`compare` in `config/copy.ts`). It compa
 - **Halal certified**: MIEL+ = Yes; ENERGY GELS = Varies; ENERGY DRINKS = Varies; PRE-WORKOUT = Varies; COFFEE = Varies
 - **Stim-free option**: MIEL+ = Yes (RED BURN); ENERGY GELS = Varies; ENERGY DRINKS = Varies; PRE-WORKOUT = Varies; COFFEE = Varies
 
-Also new in this pass and awaiting approval: the three-word descriptors (`descriptor3`), the four Why honey card bodies, and the usage-guide lines. The row "No water needed" was left out because the water answer is TBC.
+Also new in this pass and awaiting approval: the product names (`descriptor3`: ENDURANCE HONEY, ENERGY HONEY, STRENGTH HONEY, the same in both modes), the four Why honey card bodies, and the usage-guide lines. The row "No water needed" was left out because the water answer is TBC.
 
 ## Every TBC left
 

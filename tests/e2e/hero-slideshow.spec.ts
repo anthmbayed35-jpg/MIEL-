@@ -19,7 +19,7 @@ const ctxFor = (browser: Browser, w: number, h: number, extra: Record<string, un
   browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 700, extraHTTPHeaders: { "x-forwarded-for": `198.51.101.${ip++}` }, ...extra });
 
 const slide = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
-  id, name, enabled: true, bg: null, bgPhone: null, video: null, poster: null, overlay: "dark", opacity: 60, headline: `${name}\nHONEY FOR WORK`, headlineColor: "off-white",
+  id, name, enabled: true, bg: null, bgPhone: null, video: null, poster: null, overlay: "dark", opacity: 60, headline: `${name}\nENERGY HONEY`, headlineColor: "off-white",
   product: "/images/products/gold/gold-carton-angle", productKind: "cutout", productAlt: "", second: null, secondKind: "photo", position: "center", tilt: -8, text: "A short line.", buttonLabel: `SHOP ${name}`, buttonHref: "/products/gold", pill: "", ...extra,
 });
 function setRecord(slides: unknown[], settings: Record<string, unknown> = {}) {
@@ -34,9 +34,9 @@ test.afterEach(() => clearRecord());
 
 test("three default slides: RED BURN, GOLD, CREATINE with the agreed headlines, buttons and links, at 390, 768 and 1440 (screenshots)", async ({ browser }) => {
   const expected = [
-    { head: /RED BURN/, tag: /HONEY FOR ENDURANCE/, btn: "SHOP RED BURN", href: "/products/red-burn" },
-    { head: /GOLD/, tag: /HONEY FOR ENERGY AND FOCUS|ENERGY AND FOCUS/, btn: "SHOP GOLD", href: "/products/gold" },
-    { head: /CREATINE/, tag: /HONEY FOR STRENGTH/, btn: "SHOP CREATINE", href: "/products/creatine" },
+    { head: /RED BURN/, tag: /ENDURANCE HONEY/, btn: "SHOP RED BURN", href: "/products/red-burn" },
+    { head: /GOLD/, tag: /ENERGY HONEY/, btn: "SHOP GOLD", href: "/products/gold" },
+    { head: /CREATINE/, tag: /STRENGTH HONEY/, btn: "SHOP CREATINE", href: "/products/creatine" },
   ];
   for (const [w, h] of [[390, 844], [768, 1024], [1440, 900]]) {
     const ctx = await ctxFor(browser, w, h);
@@ -184,7 +184,7 @@ test("admin editor: defaults shown, edit + upload a cut-out + save, live on the 
   expect(res.status(), await res.text()).toBe(200);
   await page.waitForTimeout(500);
   await page.getByLabel("Product image alt text").fill("RED BURN carton cut-out");
-  await page.getByRole("textbox", { name: "Headline" }).fill("RED BURN\nHONEY FOR ENDURANCE");
+  await page.getByRole("textbox", { name: "Headline" }).fill("RED BURN\nENDURANCE HONEY");
   // validation shows live: a forbidden word blocks the save
   await page.getByLabel("Bottom text", { exact: false }).first().fill("Boost your run");
   await expect(page.getByLabel("Problems to fix")).toContainText("not allowed");

@@ -78,7 +78,7 @@ test("announcement strip (40px, no offer) and the floating pill header with menu
   for (const n of ["SHOP THE LINEUP", "FAQ"]) await expect(panel.getByRole("link", { name: n, exact: true })).toBeVisible();
   await expect(panel.getByRole("link", { name: "MOMENTS", exact: true })).toHaveCount(0); // that section is gone
   await expect(panel.getByText("THE LINEUP", { exact: true })).toBeVisible();
-  for (const [name, cue] of [["RED BURN", "HONEY FOR ENDURANCE"], ["GOLD", "ENERGY AND FOCUS"], ["CREATINE", "HONEY FOR STRENGTH"]]) await expect(panel.getByRole("link", { name: new RegExp(`${name}.*${cue}`, "i") }), name).toBeVisible();
+  for (const [name, cue] of [["RED BURN", "ENDURANCE HONEY"], ["GOLD", "ENERGY HONEY"], ["CREATINE", "STRENGTH HONEY"]]) await expect(panel.getByRole("link", { name: new RegExp(`${name}.*${cue}`, "i") }), name).toBeVisible();
   for (const l of await panel.getByRole("link").all()) expect((await l.boundingBox())!.height, "tap target").toBeGreaterThanOrEqual(47.5);
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
@@ -222,9 +222,9 @@ test("colour blocks: RED BURN, GOLD, CREATINE in their colours with a huge descr
   const blocks = page.locator("#blocks > section");
   await expect(blocks).toHaveCount(3);
   const expected = [
-    { slug: "red-burn", bg: "rgb(184, 20, 62)", head: /Honey for endurance/i, stat: /22\s*g/, shop: "SHOP RED BURN" },
-    { slug: "gold", bg: "rgb(245, 180, 0)", head: /Energy and focus/i, stat: /150\s*mg/, shop: "SHOP GOLD" },
-    { slug: "creatine", bg: "rgb(77, 163, 255)", head: /Honey for strength/i, stat: /5\s*g/, shop: "SHOP CREATINE" },
+    { slug: "red-burn", bg: "rgb(184, 20, 62)", head: /Endurance honey/i, stat: /22\s*g/, shop: "SHOP RED BURN" },
+    { slug: "gold", bg: "rgb(245, 180, 0)", head: /Energy honey/i, stat: /150\s*mg/, shop: "SHOP GOLD" },
+    { slug: "creatine", bg: "rgb(77, 163, 255)", head: /Strength honey/i, stat: /5\s*g/, shop: "SHOP CREATINE" },
   ];
   for (const [i, e] of expected.entries()) {
     const b = blocks.nth(i);
@@ -397,7 +397,9 @@ test("COPY_CLAIMS=off renders a clean homepage with the same structure and no bl
   expect(report, report.join("\n")).toEqual([]);
   const text = await page.evaluate(() => document.body.innerText);
   expect(text).toMatch(/SHOP RED BURN/);
-  expect(text).toMatch(/Honey for work|Honey for distance|Creatine, no scoop/i);
+  expect(text).toMatch(/Endurance honey/i);
+  expect(text).toMatch(/Energy honey/i);
+  expect(text).toMatch(/Strength honey/i);
   expect(text).not.toMatch(/alert and focused|quick carbs|builds up in your muscles|fast-digesting/i);
   await ctx.close();
 });

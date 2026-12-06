@@ -22,7 +22,7 @@ export type Qa = { q: string; a: string };
 
 /** Copy for one product. Fields marked JOB say what the block is for. */
 export type ProductCopy = {
-  /** JOB: say in four words what moment this is for. Mono label above the headline. Long form may wrap to two lines. */
+  /** JOB: the product's type name, as printed on the pack (ENDURANCE HONEY). Mono label above the headline, the second line of the hero slide, the page title. */
   tagline: string;
   /** Short form of the tagline for tight spaces. */
   taglineShort: string;
@@ -38,7 +38,7 @@ export type ProductCopy = {
   benefits: [Step, Step, Step];
   /** JOB: show what they gain by switching. No brand names. */
   compare: { old: string; now: string };
-  /** Three words under the product name (cards, moment cards, flavour explorer). */
+  /** The product type name shown under the product name: ENDURANCE HONEY, ENERGY HONEY, STRENGTH HONEY (cards, colour blocks, menu, moment cards). Two words; the field keeps its old name. */
   descriptor3: string;
   /** The one confirmed number a product leads with (feature panel numerals). Only facts printed on the pack. */
   stat: { value: string; unit: string; caption: string };
@@ -267,7 +267,7 @@ export const copy = (): Copy => copyFor(claimsOn());
 
 const PRODUCTS_ON: Record<string, ProductCopy> = {
   gold: {
-    descriptor3: "Energy and focus",
+    descriptor3: "Energy honey",
     stat: { value: "150", unit: "mg", caption: "caffeine + L-theanine" },
     stats: [
       { value: "150", unit: "mg", caption: "caffeine + L-theanine" },
@@ -275,8 +275,8 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
       { value: "12", unit: "", caption: "sachets per box" },
       { value: "0", unit: "", caption: "mixing" },
     ],
-    tagline: "HONEY FOR ENERGY AND FOCUS",
-    taglineShort: "ENERGY AND FOCUS",
+    tagline: "ENERGY HONEY",
+    taglineShort: "ENERGY HONEY",
     headline: "Take it before the work.",
     body: "150 mg of caffeine to help you feel alert and focused, with L-theanine and honey's quick-digesting carbohydrates, in smooth vanilla honey. Rip it open in the car park. Nothing to mix.",
     whyToday: "Your next session is the reason.",
@@ -288,14 +288,14 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
     ],
     compare: { old: "Measure, mix, wait", now: "Rip, sip, go" },
     description: "150 mg of caffeine with L-theanine in vanilla honey. Take it before the work.",
-    moment: { label: "BEFORE THE WORK", category: "ENERGY AND FOCUS", line: "150 mg of caffeine with L-theanine in vanilla honey. Rip it open in the car park." },
+    moment: { label: "BEFORE THE WORK", category: "ENERGY HONEY", line: "150 mg of caffeine with L-theanine in vanilla honey. Rip it open in the car park." },
     chips: ["12 SACHETS", "~21 G EACH", "150 MG CAFFEINE"],
     spec: "~21G · 150 MG CAFFEINE",
     warning: `Contains 150 mg of caffeine per sachet. Full caffeine advice: ${TBC}.`,
     faqs: [...common(), { q: "How much caffeine is in a sachet?", a: "150 mg of caffeine per sachet." }],
   },
   "red-burn": {
-    descriptor3: "Honey for endurance",
+    descriptor3: "Endurance honey",
     stat: { value: "22", unit: "g", caption: "per sachet" },
     stats: [
       { value: "22", unit: "g", caption: "per sachet" },
@@ -303,8 +303,8 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
       { value: "0", unit: "", caption: "caffeine: stim-free" },
       { value: "0", unit: "", caption: "mixing" },
     ],
-    tagline: "HONEY FOR ENDURANCE",
-    taglineShort: "ENDURANCE",
+    tagline: "ENDURANCE HONEY",
+    taglineShort: "ENDURANCE HONEY",
     headline: "Built for the long push.",
     body: "Honey is fast-digesting carbohydrate your muscles can use while you move, past the hour mark when the tank runs low. Beetroot and sea salt in raw honey. No caffeine, so it fits any time of day.",
     whyToday: "Try it on a training day, not on race day.",
@@ -316,14 +316,14 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
     ],
     compare: { old: "Bottle, powder, mixing", now: "A sachet in your pocket" },
     description: "Fast-digesting honey carbs with beetroot. Stim-free.",
-    moment: { label: "THE LONG PUSH", category: "ENDURANCE", line: "Fast-digesting honey carbs for past the hour mark. Stim-free." },
+    moment: { label: "THE LONG PUSH", category: "ENDURANCE HONEY", line: "Fast-digesting honey carbs for past the hour mark. Stim-free." },
     chips: ["12 SACHETS", "22 G EACH", "STIM-FREE"],
     spec: "22G · STIM-FREE",
     warning: null,
     faqs: [...common(), { q: "Is it stim-free?", a: "Yes. RED BURN has no caffeine." }],
   },
   creatine: {
-    descriptor3: "Honey for strength",
+    descriptor3: "Strength honey",
     stat: { value: "5", unit: "g", caption: "creatine per sachet" },
     stats: [
       { value: "5", unit: "g", caption: "creatine per sachet" },
@@ -331,8 +331,8 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
       { value: "12", unit: "", caption: "sachets per box" },
       { value: "0", unit: "", caption: "scoops" },
     ],
-    tagline: "HONEY FOR STRENGTH",
-    taglineShort: "STRENGTH",
+    tagline: "STRENGTH HONEY",
+    taglineShort: "STRENGTH HONEY",
     headline: "One sachet. Every day.",
     body: "Creatine helps your muscles make quick energy for short, hard efforts: heavy sets, sprints, jumps. Taken daily, it supports strength and power over time. 5 g per sachet. No scoop, no shaker, no clumps.",
     whyToday: "Creatine builds up in your muscles over a few weeks of daily use, so the best day to start is today.",
@@ -344,7 +344,7 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
     ],
     compare: { old: "Scoop, shaker, water, washing up", now: "Rip, sip, go" },
     description: "5 g of creatine in every honey sachet. No scoop. No shaker. No clumps.",
-    moment: { label: "EVERY DAY", category: "STRENGTH", line: "5 g of creatine in every sachet. No scoop. No shaker. No clumps." },
+    moment: { label: "EVERY DAY", category: "STRENGTH HONEY", line: "5 g of creatine in every sachet. No scoop. No shaker. No clumps." },
     chips: ["12 SACHETS", "20 G EACH", "5 G CREATINE", "STIM-FREE"],
     spec: "20G · 5 G CREATINE · STIM-FREE",
     warning: null,
@@ -352,13 +352,14 @@ const PRODUCTS_ON: Record<string, ProductCopy> = {
   },
 };
 
-/** The facts-only fallback (COPY_CLAIMS=off): what is on the pack and how it is used, nothing about what it does for you. */
+/**
+ * The facts-only fallback (COPY_CLAIMS=off): what is on the pack and how it is used, nothing about what it does for you. The product names
+ * (ENDURANCE HONEY, ENERGY HONEY, STRENGTH HONEY: descriptor3, tagline, taglineShort, moment category) are plain product-type names that match the
+ * packaging, so they are the same in both modes and are inherited from PRODUCTS_ON.
+ */
 const PRODUCTS_OFF: Record<string, ProductCopy> = {
   gold: {
     ...PRODUCTS_ON.gold,
-    descriptor3: "Honey for work",
-    tagline: "HONEY FOR THE WORK",
-    taglineShort: "HONEY FOR THE WORK",
     body: "150 mg caffeine and L-theanine in vanilla honey. Rip it open in the car park.",
     benefits: [
       { title: "150 mg caffeine with L-theanine", text: "In every sachet, in vanilla honey." },
@@ -366,13 +367,10 @@ const PRODUCTS_OFF: Record<string, ProductCopy> = {
       { title: "Nothing to mix", text: "No powder, no shaker, no waiting: tear, sip, go." },
     ],
     description: "150 mg caffeine and L-theanine in vanilla honey.",
-    moment: { label: "BEFORE THE WORK", category: "HONEY FOR THE WORK", line: "150 mg caffeine and L-theanine in vanilla honey. Rip it open in the car park." },
+    moment: { label: "BEFORE THE WORK", category: "ENERGY HONEY", line: "150 mg caffeine and L-theanine in vanilla honey. Rip it open in the car park." },
   },
   "red-burn": {
     ...PRODUCTS_ON["red-burn"],
-    descriptor3: "Honey for distance",
-    tagline: "HONEY FOR DISTANCE",
-    taglineShort: "HONEY FOR DISTANCE",
     body: "Stim-free beetroot honey. No caffeine. No mixing.",
     benefits: [
       { title: "Beetroot honey", text: "Made with real honey, 22 g in every sachet." },
@@ -380,13 +378,10 @@ const PRODUCTS_OFF: Record<string, ProductCopy> = {
       { title: "Nothing to mix, nothing to carry but the sachet", text: "Tear it, take it, keep going." },
     ],
     description: "Stim-free beetroot honey.",
-    moment: { label: "THE LONG PUSH", category: "HONEY FOR DISTANCE", line: "Stim-free beetroot honey. No caffeine. No mixing." },
+    moment: { label: "THE LONG PUSH", category: "ENDURANCE HONEY", line: "Stim-free beetroot honey. No caffeine. No mixing." },
   },
   creatine: {
     ...PRODUCTS_ON.creatine,
-    descriptor3: "Creatine, no scoop",
-    tagline: "CREATINE NO SCOOP",
-    taglineShort: "CREATINE NO SCOOP",
     body: "5 g of creatine per sachet. No scoop. No shaker. No clumps.",
     whyToday: "One sachet. Every day. Start today.",
     benefits: [
@@ -395,11 +390,11 @@ const PRODUCTS_OFF: Record<string, ProductCopy> = {
       { title: "No scoop. No shaker. No clumps.", text: "The dose is already measured." },
     ],
     description: "5 g of creatine per sachet. No scoop. No shaker. No clumps.",
-    moment: { label: "EVERY DAY", category: "CREATINE NO SCOOP", line: "5 g of creatine per sachet. No scoop. No shaker. No clumps." },
+    moment: { label: "EVERY DAY", category: "STRENGTH HONEY", line: "5 g of creatine per sachet. No scoop. No shaker. No clumps." },
   },
 };
 
-/** "HONEY FOR ENERGY AND FOCUS" -> "Honey for energy and focus" (for titles and descriptions). */
+/** "ENERGY HONEY" -> "Energy honey" (for titles and descriptions). */
 export const sentence = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
 export const PRODUCT_COPY_ON = PRODUCTS_ON;
