@@ -23,7 +23,7 @@ export async function seedBase() {
 
   for (const [i, p] of configProducts.entries()) {
     if (existing.includes(p.slug)) continue;
-    const weight = Number(p.chips.find((c) => /G EACH/.test(c))?.match(/[\d.]+/)?.[0]) || null;
+    const weight = Number(p.chips.find((c) => /g each/i.test(c))?.match(/[\d.]+/)?.[0]) || null;
     const prod = must(
       await db.from("products").insert({
         slug: p.slug, kind: "single", name: p.name, descriptor: p.descriptor, flavor: p.flavor, description: p.description,
@@ -88,7 +88,7 @@ export async function syncConfigImages(): Promise<number> {
     done.add(p.slug);
   }
   must(await db.from("settings").upsert({ key: "config_sync", value: { images: [...done] } }, { onConflict: "key" }));
-  return added + (await syncCartonPackaging()).length + (await syncHeroSlideshow()).length + (await syncProductNames()).length;
+  return added + (await syncCartonPackaging()).length + (await syncHeroSlideshow()).length + (await syncProductNames()).length + (await syncValueLabels()).length;
 }
 
 /**
@@ -151,6 +151,68 @@ export async function syncProductNames(): Promise<string[]> {
   if (log.length) {
     must(await db.from("audit_log").insert({ actor_id: null, actor_email: "system", action: "product_names_migrate", entity: "content", entity_id: "hero_slides", details: { changes: log } }));
     console.log(`[miel] product names sync: ${log.join(" | ")}`);
+  }
+  return log;
+}
+
+/** The chips and fact values the three products were seeded with in capitals; only a value that equals one of these exactly is replaced. */
+const OLD_CHIPS: Record<string, string[][]> = {
+  "red-burn": [["12 SACHETS", "22G EACH", "STIM-FREE"], ["12 SACHETS", "22 G EACH", "STIM-FREE"]],
+  gold: [["12 SACHETS", "~21G EACH", "150MG CAFFEINE"], ["12 SACHETS", "~21 G EACH", "150 MG CAFFEINE"]],
+  creatine: [["12 SACHETS", "20G EACH", "5G CREATINE"], ["12 SACHETS", "20 G EACH", "5 G CREATINE", "STIM-FREE"]],
+};
+const OLD_FACT_VALUES: Record<string, string> = {
+  BEETROOT: "Beetroot", VANILLA: "Vanilla", "STIM-FREE": "Stim-free", "22G": "22 g", "17G": "17 g", "~21G": "~21 g", "150MG": "150 mg", "20G": "20 g", "5G": "5 g",
+};
+
+/**
+ * The small value text of the product page in sentence case (settings key "config_sync_labels", once): the chips ("12 SACHETS" -> "12 sachets") and the
+ * facts table values ("22G" -> "22 g", "STIM-FREE" -> "Stim-free") of the three launch products, only where the stored value still equals the old
+ * capitals exactly. The text is STORED in sentence case (no CSS transform). Anything edited in the admin is left alone. Returns one line per change.
+ */
+export async function syncValueLabels(): Promise<string[]> {
+  const db = getDb();
+  const sqlite = getEngine().sqlite;
+  const flag = (must(await db.from("settings").select("*").eq("key", "config_sync_labels")) as { value?: { done?: boolean } }[])[0];
+  if (flag?.value?.done) return [];
+  const log: string[] = [];
+  for (const p of configProducts) {
+    const row = sqlite.prepare("SELECT id, chips, facts FROM products WHERE slug = ?").get(p.slug) as { id: string; chips: string | null; facts: string | null } | undefined;
+    if (!row) continue;
+    const patch: Record<string, string> = {};
+    try {
+      const chips = row.chips ? (JSON.parse(row.chips) as string[]) : null;
+      if (chips && (OLD_CHIPS[p.slug] ?? []).some((o) => JSON.stringify(o) === JSON.stringify(chips))) {
+        patch.chips = JSON.stringify(p.chips);
+        log.push(`${p.slug}: chips "${chips.join(" / ")}" -> "${p.chips.join(" / ")}"`);
+      }
+      const facts = row.facts ? (JSON.parse(row.facts) as { label: string; value: string | null }[]) : null;
+      if (facts) {
+        const changed: string[] = [];
+        const next = facts.map((f) => {
+          if (typeof f.value === "string" && OLD_FACT_VALUES[f.value]) {
+            changed.push(`${f.label} "${f.value}" -> "${OLD_FACT_VALUES[f.value]}"`);
+            return { ...f, value: OLD_FACT_VALUES[f.value] };
+          }
+          return f;
+        });
+        if (changed.length) {
+          patch.facts = JSON.stringify(next);
+          log.push(`${p.slug}: facts ${changed.join(", ")}`);
+        }
+      }
+    } catch {
+      continue; // unreadable JSON: leave the row alone
+    }
+    if (Object.keys(patch).length) {
+      const sets = Object.keys(patch).map((k) => `${k} = ?`).join(", ");
+      sqlite.prepare(`UPDATE products SET ${sets}, version = version + 1, updated_at = ? WHERE id = ?`).run(...Object.values(patch), new Date().toISOString(), row.id);
+    }
+  }
+  must(await db.from("settings").upsert({ key: "config_sync_labels", value: { done: true, changes: log } }, { onConflict: "key" }));
+  if (log.length) {
+    must(await db.from("audit_log").insert({ actor_id: null, actor_email: "system", action: "value_labels_migrate", entity: "product", entity_id: "labels", details: { changes: log } }));
+    console.log(`[miel] value labels sync: ${log.join(" | ")}`);
   }
   return log;
 }

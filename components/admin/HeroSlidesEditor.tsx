@@ -320,6 +320,12 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
                 <select value={cur.position} onChange={(e) => patch({ position: e.target.value as Slide["position"] })} className="a-input">{POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}</select>
               </Field>
               <Field label={`Tilt: ${cur.tilt} degrees`}><input type="range" min={-15} max={15} value={cur.tilt} onChange={(e) => patch({ tilt: Number(e.target.value) })} className="h-12 w-full accent-[#DAFC69]" /></Field>
+              <Field label={`Product size: ${cur.scale}%`}><input type="range" min={80} max={120} value={cur.scale} onChange={(e) => patch({ scale: Number(e.target.value) })} className="h-12 w-full accent-[#DAFC69]" /></Field>
+              <Field label={`Move left / right: ${cur.offsetX}%`}><input type="range" min={-30} max={30} value={cur.offsetX} onChange={(e) => patch({ offsetX: Number(e.target.value) })} className="h-12 w-full accent-[#DAFC69]" /></Field>
+              <Field label={`Move up / down: ${cur.offsetY}%`}><input type="range" min={-30} max={30} value={cur.offsetY} onChange={(e) => patch({ offsetY: Number(e.target.value) })} className="h-12 w-full accent-[#DAFC69]" /></Field>
+              <div className="min-w-0">
+                <button type="button" className="pill-btn pill-glass" disabled={cur.scale === 100 && cur.offsetX === 0 && cur.offsetY === 0} onClick={() => patch({ scale: 100, offsetX: 0, offsetY: 0 })}>Reset size</button>
+              </div>
               <Field label={`Bottom text (${cur.text.length}/${LIMITS.text})`}><input value={cur.text} maxLength={LIMITS.text} onChange={(e) => patch({ text: e.target.value })} className="a-input" /></Field>
               <Field label={`Button label (${cur.buttonLabel.length}/${LIMITS.button})`}><input value={cur.buttonLabel} maxLength={LIMITS.button} onChange={(e) => patch({ buttonLabel: e.target.value })} className="a-input" /></Field>
               <Field label="Button link">

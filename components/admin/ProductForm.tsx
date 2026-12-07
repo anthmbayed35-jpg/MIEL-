@@ -64,7 +64,7 @@ export function ProductForm({ product, others }: { product?: Row; others: Row[] 
       <Card>
         <SectionTitle>Storefront details</SectionTitle>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Field label="Chips (one per line)" hint="e.g. 12 SACHETS / 22G EACH / STIM-FREE"><textarea name="chips" rows={4} defaultValue={(p.chips ?? []).join("\n")} className="a-input" /></Field>
+          <Field label="Chips (one per line)" hint="e.g. 12 sachets / 22 g each / Stim-free"><textarea name="chips" rows={4} defaultValue={(p.chips ?? []).join("\n")} className="a-input" /></Field>
           <div className="space-y-4">
             <Field label="Card spec line"><input name="spec" defaultValue={p.spec} className="a-input" placeholder="22G · CARBS 17G · STIM-FREE" /></Field>
             <Field label="Compare-strip spec"><input name="compare_spec" defaultValue={p.compare_spec} className="a-input" /></Field>

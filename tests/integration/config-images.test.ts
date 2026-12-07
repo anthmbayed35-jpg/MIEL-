@@ -61,7 +61,7 @@ describe("an existing database picks up the carton packaging once", () => {
     const red = product("red-burn");
     expect(red.flavor).toBe("Beetroot");
     expect(red.description).toBe(cfg("red-burn").description);
-    expect(JSON.parse(red.facts)).toEqual([{ label: "Flavor", value: "BEETROOT" }, { label: "Sachets per box", value: "12" }]);
+    expect(JSON.parse(red.facts)).toEqual([{ label: "Flavor", value: "Beetroot" }, { label: "Sachets per box", value: "12" }]);
     expect(JSON.parse(red.faqs)[0].a).toBe(cfg("red-burn").faqs[0].a);
     expect(red.ingredients).toBe("Raw Honey, Beetroot Powder, Potassium Citrate, Sea Salt, Citric Acid");
     expect(JSON.stringify(red)).not.toMatch(/pomegranate/i);

@@ -66,7 +66,7 @@ Generated from `config/copy.ts` (do not edit here; edit the file, then `UPDATE_C
 | Benefit 3 | Nothing to mix: No powder, no shaker, no waiting: tear, sip, go. | Nothing to mix: No powder, no shaker, no waiting: tear, sip, go. | Three reasons to believe it. |
 | Old routine vs the sachet | Measure, mix, wait vs Rip, sip, go | Measure, mix, wait vs Rip, sip, go | Show what they gain by switching (no brand names). |
 | Rip. Sip. Go. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Make it feel effortless: three verbs, one line each. |
-| What you get (chips) | 12 SACHETS / ~21 G EACH / 150 MG CAFFEINE; price per box and per sachet from the price config | 12 SACHETS / ~21 G EACH / 150 MG CAFFEINE | Make the value clear and soften the price. |
+| What you get (chips) | 12 sachets / ~21 g each / 150 mg caffeine; price per box and per sachet from the price config | 12 sachets / ~21 g each / 150 mg caffeine | Make the value clear and soften the price. |
 | Notice | Contains 150 mg of caffeine per sachet. Full caffeine advice: TBC. | Contains 150 mg of caffeine per sachet. Full caffeine advice: TBC. | A caffeine notice next to the buy box (full advice TBC). |
 | Card / search line | 150 mg of caffeine with L-theanine in vanilla honey. Take it before the work. | 150 mg caffeine and L-theanine in vanilla honey. | Let the visitor spot their moment and go to the right product. |
 | Sticky add-to-cart bar (phone) | Product name, quantity, price, ADD TO CART | Same | Make buying one tap on a phone (shows the price). |
@@ -99,7 +99,7 @@ FAQ (Remove the last doubts.)
 | Benefit 3 | No scoop. No shaker. No clumps.: The dose is already measured. | No scoop. No shaker. No clumps.: The dose is already measured. | Three reasons to believe it. |
 | Old routine vs the sachet | Scoop, shaker, water, washing up vs Rip, sip, go | Scoop, shaker, water, washing up vs Rip, sip, go | Show what they gain by switching (no brand names). |
 | Rip. Sip. Go. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Make it feel effortless: three verbs, one line each. |
-| What you get (chips) | 12 SACHETS / 20 G EACH / 5 G CREATINE / STIM-FREE; price per box and per sachet from the price config | 12 SACHETS / 20 G EACH / 5 G CREATINE / STIM-FREE | Make the value clear and soften the price. |
+| What you get (chips) | 12 sachets / 20 g each / 5 g creatine / Stim-free; price per box and per sachet from the price config | 12 sachets / 20 g each / 5 g creatine / Stim-free | Make the value clear and soften the price. |
 | Card / search line | 5 g of creatine in every honey sachet. No scoop. No shaker. No clumps. | 5 g of creatine per sachet. No scoop. No shaker. No clumps. | Let the visitor spot their moment and go to the right product. |
 | Sticky add-to-cart bar (phone) | Product name, quantity, price, ADD TO CART | Same | Make buying one tap on a phone (shows the price). |
 
@@ -131,7 +131,7 @@ FAQ (Remove the last doubts.)
 | Benefit 3 | Nothing to mix, nothing to carry but the sachet: Tear it, take it, keep going. | Nothing to mix, nothing to carry but the sachet: Tear it, take it, keep going. | Three reasons to believe it. |
 | Old routine vs the sachet | Bottle, powder, mixing vs A sachet in your pocket | Bottle, powder, mixing vs A sachet in your pocket | Show what they gain by switching (no brand names). |
 | Rip. Sip. Go. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Make it feel effortless: three verbs, one line each. |
-| What you get (chips) | 12 SACHETS / 22 G EACH / STIM-FREE; price per box and per sachet from the price config | 12 SACHETS / 22 G EACH / STIM-FREE | Make the value clear and soften the price. |
+| What you get (chips) | 12 sachets / 22 g each / Stim-free; price per box and per sachet from the price config | 12 sachets / 22 g each / Stim-free | Make the value clear and soften the price. |
 | Card / search line | Fast-digesting honey carbs with beetroot. Stim-free. | Stim-free beetroot honey. | Let the visitor spot their moment and go to the right product. |
 | Sticky add-to-cart bar (phone) | Product name, quantity, price, ADD TO CART | Same | Make buying one tap on a phone (shows the price). |
 

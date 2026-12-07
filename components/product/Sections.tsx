@@ -2,6 +2,7 @@ import Link from "next/link";
 import { copy } from "@/config/copy";
 import { findPhoto, scenes, type Product } from "@/config/products";
 import { slideFor } from "@/lib/media";
+import { inkFor, solid } from "@/lib/colour";
 import { PicView } from "../media/PicView";
 import { money, perSachet } from "@/lib/format";
 import { Blobs } from "../Blobs";
@@ -35,7 +36,7 @@ export function Chips({ product }: { product: Product }) {
   return (
     <ul className="flex flex-wrap gap-2">
       {product.chips.map((c) => (
-        <li key={c} className="glass-flat mono flex min-h-10 items-center px-4 !text-[13px]">
+        <li key={c} className="glass-flat flex min-h-10 items-center px-4 text-[16px] font-medium leading-snug text-fg">
           {c}
         </li>
       ))}
@@ -48,7 +49,7 @@ export function Notice({ product }: { product: Product }) {
   if (!product.warning) return null;
   return (
     <div role="note" className="glass-flat mt-5 border-l-4 !border-l-acid p-4">
-      <p className="mono mb-1">CAFFEINE NOTICE</p>
+      <p className="mb-1 text-[16px] font-medium text-fg">Caffeine notice</p>
       <p className="text-[16px] leading-[1.5] text-fg">{product.warning}</p>
     </div>
   );
@@ -58,8 +59,8 @@ export function PriceBlock({ product, deliveryFee }: { product: Product; deliver
   return (
     <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
       <span className="display text-[40px] leading-none md:text-[48px]">{money(product.price)}</span>
-      <span className="mono !text-[15px]">
-        {money(perSachet(product.price), 2)} / SACHET
+      <span className="text-[16px] font-medium text-fg">
+        <span className="accent">{money(perSachet(product.price), 2)}</span> / sachet
       </span>
       <span className="w-full text-[16px] text-body">{copy().deliveryNote(money(deliveryFee))}</span>
     </div>
@@ -69,18 +70,28 @@ export function PriceBlock({ product, deliveryFee }: { product: Product; deliver
 export function FlavorSwitcher({ current, products }: { current: string; products: Product[] }) {
   return (
     <nav aria-label="Choose flavour">
-      <p className="mono !text-body mb-3">FLAVOUR</p>
+      <p className="mb-3 text-[16px] font-medium text-body">Flavour</p>
       <ul className="grid grid-cols-3 gap-2">
         {products.map((p) => {
           const on = p.slug === current;
+          const bg = solid(p.glow);
+          const ink = inkFor(bg);
           return (
             <li key={p.id}>
               <Link
                 href={`/products/${p.slug}`}
                 aria-current={on ? "page" : undefined}
-                className={`glass-flat flex min-h-14 flex-col items-center justify-center px-1 py-2 text-center ${on ? "glass-accent" : "glass-hover"}`}
+                data-flavour={p.slug}
+                data-selected={on ? "true" : "false"}
+                className={`flav-btn flex min-h-14 items-center justify-center gap-1 px-1 py-2 text-center ${on ? "flav-on" : "glass-flat"}`}
+                style={{ ["--flav" as string]: bg, ...(on ? { background: bg, color: ink } : {}) }}
               >
-                <span className="display text-[13px] sm:text-[15px]">{p.name}</span>
+                {on && (
+                  <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                    <path d="m4 12.5 5 5L20 6.5" />
+                  </svg>
+                )}
+                <span className="display text-[13px] sm:text-[15px]" style={on ? { color: ink } : undefined}>{p.name}</span>
               </Link>
             </li>
           );
@@ -95,7 +106,7 @@ export function TrustRow() {
   return (
     <ul className="mt-5 grid grid-cols-3 gap-2">
       {items.map((t) => (
-        <li key={t} className="glass-flat mono flex min-h-14 items-center justify-center px-2 text-center !text-[13px] !text-fg">
+        <li key={t} className="glass-flat flex min-h-14 items-center justify-center px-3 py-2 text-center text-[15px] font-medium leading-snug text-fg sm:text-[16px]">
           {t}
         </li>
       ))}
@@ -121,8 +132,8 @@ export function Inside({ product }: { product: Product }) {
           <dl className="divide-y divide-white/10">
             {product.facts.map((f) => (
               <div key={f.label} className="flex min-h-12 items-center justify-between gap-4 py-3">
-                <dt className="mono !text-body">{f.label}</dt>
-                <dd className="mono text-right">{f.value ?? <Tbc />}</dd>
+                <dt className="text-[16px] text-body">{f.label}</dt>
+                <dd className="text-right text-[16px] font-medium text-fg">{f.value ?? <Tbc />}</dd>
               </div>
             ))}
           </dl>
@@ -157,7 +168,7 @@ export function WhatYouGet({ product }: { product: Product }) {
       </div>
       <p className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className="display text-[32px] leading-none">{money(product.price)}</span>
-        <span className="mono !text-[15px]">per box · {money(perSachet(product.price), 2)} / sachet</span>
+        <span className="text-[16px] font-medium text-body">per box · {money(perSachet(product.price), 2)} / sachet</span>
       </p>
     </Reveal>
   );
@@ -193,7 +204,7 @@ export function ProductHowTo({ product }: { product: Product }) {
       <Reveal>
         <p className="eyebrow mb-3">{copy().howTo.kicker}</p>
         <h2 className="display h-section mb-8">{copy().howTo.title}</h2>
-        <p className="mono !text-body -mt-5 mb-8 !text-[14px]">{copy().howTo.timingNote}</p>
+        <p className="-mt-5 mb-8 text-[16px] text-body">{copy().howTo.timingNote}</p>
       </Reveal>
       {photo ? (
         // Image beside the steps on desktop, stacked on mobile. Photo stays 4:5 so the sachet and its label are never cropped.
@@ -341,11 +352,11 @@ export function OldVsSachet({ product }: { product: Product }) {
       </Reveal>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Reveal className="glass-flat p-5 md:p-8">
-          <p className="mono !text-body">{t.compareOld}</p>
+          <p className="text-[16px] font-medium text-body">{t.compareOld}</p>
           <p className="display mt-3 text-[22px] leading-tight text-body md:text-[28px]">{c.old}</p>
         </Reveal>
         <Reveal delay={80} className="glass glass-accent p-5 md:p-8">
-          <p className="mono">{t.compareNew}</p>
+          <p className="text-[16px] font-medium text-fg">{t.compareNew}</p>
           <p className="display mt-3 text-[22px] leading-tight md:text-[28px]">{c.now}</p>
         </Reveal>
       </div>

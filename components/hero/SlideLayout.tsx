@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { OVERLAYS, type Slide } from "@/config/hero-slides";
+import { HS_BOX, OVERLAYS, type Slide } from "@/config/hero-slides";
 import { FallbackImg } from "../FallbackImg";
 import { SlideVideo } from "./SlideVideo";
 import type { Pic, SlidePics } from "./pics";
@@ -23,7 +23,8 @@ function PicEl({ pic, alt, name, className, priority = false, style }: { pic: Pi
   );
 }
 
-const ratioOf = (pic: Pic | null, kind: "cutout" | "photo") => (kind === "photo" || !pic?.width || !pic?.height ? 4 / 5 : pic.width / pic.height);
+/** The shape of a product box: scenes are 4:5, every cut-out gets the same fixed box (config/hero-slides.ts HS_BOX), never its own picture's shape. */
+const boxRatio = (kind: "cutout" | "photo", cutout: number) => (kind === "photo" ? 4 / 5 : cutout);
 
 /**
  * One slide, drawn the same way on the storefront (server resolved pictures: components/hero/SlideView.tsx) and in the admin previews (browser
@@ -39,8 +40,8 @@ export function SlideLayout({ slide, pics, index, heading = "h2", eager = false 
   const color = slide.headlineColor === "acid" ? "#DAFC69" : slide.headlineColor === "flavour" ? ov.tint : "#F2EFE8";
   const alt = slide.productAlt || `${lines[0] ?? "MIEL+"} carton`;
   const base = `radial-gradient(120% 90% at 50% 15%, color-mix(in srgb, ${ov.color} 55%, #23201C) 0%, #23201C 78%)`;
-  const r = ratioOf(pics.product, slide.productKind);
-  const r2 = ratioOf(pics.second, slide.secondKind);
+  const r = boxRatio(slide.productKind, HS_BOX.carton);
+  const r2 = boxRatio(slide.secondKind, HS_BOX.sachets);
   return (
     <div className="hs-root" style={{ background: base }}>
       {pics.bg && <PicEl pic={pics.bg} alt="" priority={first} className="hs-bg" style={{ objectPosition: `${slide.focal.x}% ${slide.focal.y}%` }} />}
@@ -59,7 +60,7 @@ export function SlideLayout({ slide, pics, index, heading = "h2", eager = false 
           </Head>
         </div>
         {pics.product && (
-          <div className={`hs-product hs-pos-${slide.position}`} style={{ ["--r" as string]: r }}>
+          <div className={`hs-product hs-pos-${slide.position}`} style={{ ["--r" as string]: r, ["--hs-s" as string]: slide.scale / 100, ["--hs-x" as string]: `${slide.offsetX}%`, ["--hs-y" as string]: `${slide.offsetY}%` }}>
             <div className="hs-pouch">
               <div className={`hs-main ${slide.productKind === "photo" ? "tilt" : "hs-cutout"}`} style={{ ["--tilt" as string]: `${slide.tilt}deg` }}>
                 <PicEl pic={pics.product} alt={alt} name={lines[0]} priority={first} className={`hs-pic ${slide.productKind === "photo" ? "hs-fit-cover" : "hs-fit-contain"}`} />

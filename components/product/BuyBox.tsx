@@ -72,7 +72,7 @@ export function BuyBox({ product }: { product: Product }) {
             +
           </button>
         </div>
-        <p className="mono !text-body">{qty === 1 ? "1 BOX" : `${qty} BOXES`}</p>
+        <p className="text-[16px] font-medium text-body">{qty === 1 ? "1 box" : `${qty} boxes`}</p>
       </div>
 
       <button ref={btn} onClick={addToCart} className="btn btn-block mt-4 !w-full">

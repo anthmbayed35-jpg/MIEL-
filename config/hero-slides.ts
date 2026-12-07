@@ -8,6 +8,13 @@ import { forbiddenWord } from "./copy-rules";
  * overwrite a slideshow somebody has edited. This file is pure (types, limits, defaults, validation); lib/hero-slides.ts reads the record.
  */
 export const MAX_SLIDES = 6;
+
+/**
+ * The product box of every slide has the SAME shape, whatever the picture inside it is (width / height of the box): a cut-out is drawn inside it with
+ * object-fit contain, anchored at the bottom centre, so every carton is exactly as tall as the box and every slide shows the same size. The carton box is a
+ * little wider than the widest carton picture (RED BURN, 0.838), so no carton is limited by the width; the sachets box likewise (widest 1.30).
+ */
+export const HS_BOX = { carton: 0.86, sachets: 1.32 } as const;
 export const LIMITS = { name: 40, headlineLine: 22, headlineLines: 2, text: 90, button: 24, pill: 40, href: 200 };
 
 /** `color` tints the background, `tint` is the brighter shade used when the headline colour is "flavour" (readable on its own overlay). */
@@ -51,6 +58,10 @@ export type Slide = {
   focal: { x: number; y: number };
   /** Degrees, -15 to 15. */
   tilt: number;
+  /** Size of the product group in percent (80 to 120; 100 = the standard box, the same for every slide) and its shift in percent of its own size (-30 to 30). */
+  scale: number;
+  offsetX: number;
+  offsetY: number;
   text: string;
   buttonLabel: string;
   buttonHref: string;
@@ -68,7 +79,7 @@ export const newSlideId = () => `s${Math.random().toString(36).slice(2, 8)}${Dat
 export const blankSlide = (over: Partial<Slide> = {}): Slide => ({
   id: newSlideId(), name: "New slide", enabled: false, bg: null, bgPhone: null, video: null, poster: null, overlay: "dark", opacity: 60,
   headline: "", headlineColor: "off-white", product: null, productKind: "cutout", productAlt: "", second: null, secondKind: "cutout",
-  position: "center", focal: { x: 50, y: 50 }, tilt: -8, text: "", buttonLabel: "", buttonHref: "/#shop", pill: "", ...over,
+  position: "center", focal: { x: 50, y: 50 }, tilt: -8, scale: 100, offsetX: 0, offsetY: 0, text: "", buttonLabel: "", buttonHref: "/#shop", pill: "", ...over,
 });
 
 const DEFAULT_ORDER: { slug: string; overlay: OverlayKey; name: string; short: string }[] = [
@@ -150,6 +161,9 @@ export function sanitizeRecord(raw: unknown): SlideshowRecord {
       position: (POSITIONS as readonly unknown[]).includes(x.position) ? (x.position as Position) : "center",
       focal: { x: clamp((x.focal as { x?: unknown } | undefined)?.x, 0, 100, 50), y: clamp((x.focal as { y?: unknown } | undefined)?.y, 0, 100, 50) },
       tilt: clamp(x.tilt, -15, 15, -8),
+      scale: clamp(x.scale, 80, 120, 100),
+      offsetX: clamp(x.offsetX, -30, 30, 0),
+      offsetY: clamp(x.offsetY, -30, 30, 0),
       text: str(x.text, LIMITS.text),
       buttonLabel: str(x.buttonLabel, LIMITS.button),
       buttonHref: str(x.buttonHref, LIMITS.href) || "/#shop",
