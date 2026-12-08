@@ -68,7 +68,7 @@ describe("the customer order page data and markup", () => {
     expect(JSON.stringify(v)).not.toMatch(/Hamra|cinema|dog bites|3555859|03 555|\+96103/);
 
     const { default: Page } = await import("@/app/(store)/o/[token]/page");
-    const html = renderToStaticMarkup(createElement(CartProvider, { products: [], children: await Page({ params: Promise.resolve({ token }) }) }));
+    const html = renderToStaticMarkup(createElement(CartProvider as never, { products: [] } as never, await Page({ params: Promise.resolve({ token }) })));
     expect(html).toContain("MP-1001");
     expect(html).not.toContain("+961 ** *** 859"); // the QR page shows no phone at all
     expect(html).toContain("Mira");
