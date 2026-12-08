@@ -325,6 +325,7 @@ textarea.a-input { border-radius: 18px; }
   .print-area { position: absolute; inset: 0; background: #fff; color: #000; padding: 24px; }
   .no-print { display: none !important; }
   .print-area section { max-width: 100%; overflow-wrap: anywhere; }
+  .qr-block, .qr-block * { break-inside: avoid; page-break-inside: avoid; }
 }
 @page { margin: 12mm; }
 

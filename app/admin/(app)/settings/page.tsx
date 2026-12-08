@@ -6,7 +6,8 @@ import { DEFAULT_NOTIFICATIONS, DEFAULT_POLICIES, DEFAULT_STORE } from "@/config
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { Card, Field, PageHeader, SectionTitle } from "@/components/admin/ui";
 import { SETTINGS_TABS, SubNav } from "@/components/admin/SubNav";
-import { backupNow, saveNotifications, savePolicies, saveSecurity, saveStore, seedStoreAction } from "./actions";
+import { getPrintBranding } from "@/lib/print-branding";
+import { backupNow, saveNotifications, savePolicies, savePrintBranding, saveSecurity, saveStore, seedStoreAction } from "./actions";
 
 export const metadata = { title: "Settings" };
 
@@ -20,6 +21,7 @@ export default async function SettingsPage() {
   const notif = { ...DEFAULT_NOTIFICATIONS, ...(s("notifications") ?? {}) };
   const pol = { ...DEFAULT_POLICIES, ...(s("policies") ?? {}) };
   const security = { require_2fa: false, ...(s("security") ?? {}) } as { require_2fa: boolean };
+  const branding = getPrintBranding();
   const owner = admin.role === "owner";
   const backups = owner ? listBackups().slice(0, 5) : [];
   const backupAge = owner ? lastBackupAgeHours() : null;
@@ -96,6 +98,31 @@ export default async function SettingsPage() {
             )}
           </Card>
         </div>
+
+        <Card className="lg:col-span-2">
+          <SectionTitle>Printed documents: logo and tagline</SectionTitle>
+          <p className="mb-4 text-[14px] text-body">Shown at the top of the invoice and the packing slip (white paper, so use a dark logo on a transparent or white background). PNG, JPEG or WebP, up to 900 KB, at least 1000 px wide is best.</p>
+          {lock(
+            <ActionForm action={savePrintBranding} className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <input type="hidden" name="version" value={branding.version} />
+              <div>
+                <p className="a-label">Preview (on white paper)</p>
+                <div className="mt-2 rounded-2xl bg-white p-5 text-black" data-testid="print-logo-preview">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={branding.logo} alt="Printed logo" className="h-[42px] w-auto max-w-full" />
+                  <p className="mt-2 text-[12px] uppercase tracking-widest">{branding.tagline}</p>
+                </div>
+                <p className="mt-2 text-[13px] text-muted">{branding.custom ? "Using your uploaded logo." : "Using the MIEL+ logo."}</p>
+              </div>
+              <div className="space-y-4">
+                <Field label="Upload a new logo"><input name="logo" type="file" accept="image/png,image/jpeg,image/webp" className="a-input" /></Field>
+                {branding.custom && <label className="flex min-h-12 items-center gap-3 text-[16px] text-fg"><input type="checkbox" name="reset_logo" className="h-6 w-6 accent-[#DAFC69]" />Go back to the MIEL+ logo</label>}
+                <Field label="Tagline under the logo"><input name="tagline" defaultValue={branding.tagline} maxLength={80} className="a-input" /></Field>
+                <SubmitButton variant="lime">Save printed branding</SubmitButton>
+              </div>
+            </ActionForm>,
+          )}
+        </Card>
 
         <Card className="lg:col-span-2">
           <SectionTitle>Policy pages</SectionTitle>

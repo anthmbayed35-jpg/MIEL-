@@ -7,6 +7,7 @@ import { requirePerm } from "@/lib/auth";
 import { getDb, must, type Row } from "@/lib/db";
 import { formVersion, guarded, orFail } from "@/lib/version";
 import { addEvent, createOrder, setOrderStatus } from "@/lib/orders";
+import { regenerateOrderToken } from "@/lib/order-link";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/status";
 import type { ActionState } from "@/components/admin/ActionForm";
 
@@ -153,4 +154,15 @@ export async function createManualOrder(_p: ActionState, fd: FormData): Promise<
   }
   done(id);
   redirect(`/admin/orders/${id}`);
+}
+
+/** A new private link for the customer's order page. The old link and every QR code already printed with it stop working. */
+export async function regenerateCustomerLink(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await requirePerm("orders.write");
+  const id = String(fd.get("id") ?? "");
+  const token = regenerateOrderToken(id);
+  if (!token) return { error: "Order not found." };
+  await audit(admin, "order_link_regenerate", "order", id, {}); // the token itself is never logged
+  done(id);
+  return { ok: "New customer link created. The old link and the QR codes printed with it no longer work." };
 }

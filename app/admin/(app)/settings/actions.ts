@@ -7,6 +7,7 @@ import { runBackup } from "@/lib/backup";
 import { seedBase } from "@/lib/seed";
 import { getDb, must, type Row } from "@/lib/db";
 import { saveVersioned } from "@/lib/versioned";
+import { deletePrintLogo, getPrintBranding, savePrintLogo } from "@/lib/print-branding";
 import { orFail } from "@/lib/version";
 import type { ActionState } from "@/components/admin/ActionForm";
 
@@ -97,4 +98,30 @@ async function saveSecurityImpl(_p: ActionState, fd: FormData): Promise<ActionSt
   putSetting("security", { require_2fa: require2fa }, fd);
   await audit(admin, "settings_security", "settings", "security", { require_2fa: require2fa });
   return { ok: require2fa ? "Two-factor authentication is now required for everyone." : "Two-factor authentication is optional again." };
+}
+
+/** The logo and tagline printed at the top of the invoice and packing slip (owner only). A new file replaces the old one; "use the MIEL+ logo" goes back to the default. */
+export async function savePrintBranding(_p: ActionState, fd: FormData): Promise<ActionState> {
+  return orFail(() => savePrintBrandingImpl(_p, fd));
+}
+
+async function savePrintBrandingImpl(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await requirePerm("settings.write");
+  const cur = getPrintBranding();
+  const tagline = String(fd.get("tagline") ?? "").trim().slice(0, 80);
+  const file = fd.get("logo");
+  let logo = cur.custom ? cur.logo.replace(/^\/uploads\//, "") : "";
+  const oldUrl = cur.custom ? cur.logo : "";
+  if (fd.get("reset_logo") === "on") logo = "";
+  if (file instanceof File && file.size > 0) {
+    try {
+      logo = await savePrintLogo(file);
+    } catch (e) {
+      return { error: (e as Error).message };
+    }
+  }
+  putSetting("print_branding", { logo, tagline }, fd);
+  if (oldUrl && oldUrl !== `/uploads/${logo}`) deletePrintLogo(oldUrl);
+  await audit(admin, "settings_print_branding", "settings", "print_branding", { customLogo: !!logo, tagline: !!tagline });
+  return { ok: "Printed document branding saved." };
 }

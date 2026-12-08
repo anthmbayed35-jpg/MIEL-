@@ -8,7 +8,10 @@ import { NEXT_STATUS, ORDER_STATUSES, STATUS_LABEL, type OrderStatus } from "@/l
 import { Card, KV, Money, PageHeader, PayBadge, PillLink, SectionTitle, StatusBadge } from "@/components/admin/ui";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { getEngine } from "@/lib/db";
-import { addComment, cancelOrder, changeStatus, returnOrder, saveDelivery, toggleCod } from "../actions";
+import { customerOrderUrl, ensureOrderToken } from "@/lib/order-link";
+import { qrSvg } from "@/lib/qr";
+import { CopyLinkButton } from "@/components/admin/CopyLinkButton";
+import { addComment, cancelOrder, changeStatus, regenerateCustomerLink, returnOrder, saveDelivery, toggleCod } from "../actions";
 
 export const metadata = { title: "Order" };
 
@@ -22,6 +25,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const { order: o, items, events, customer, partner, partners, orderCount } = d;
   const affiliate = o.affiliate_id ? (getEngine().sqlite.prepare("SELECT id, name FROM affiliates WHERE id = ?").get(o.affiliate_id) as { id: string; name: string } | undefined) : undefined;
   const status = o.status as OrderStatus;
+  const customerUrl = customerOrderUrl(ensureOrderToken(String(o.id)));
+  const qr = await qrSvg(customerUrl);
   const next = NEXT_STATUS[status];
   const closed = ["cancelled", "returned", "refused"].includes(status);
   const msg = customerStatusMessage({ number: o.order_number, status, total: Number(o.cod_amount_due), customerName: customer?.name ?? "there", tracking: o.tracking_number, cod: !o.cod_collected });
@@ -127,6 +132,20 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </div>
 
         <div className="space-y-5">
+          <Card className="no-print">
+            <SectionTitle>Customer order page</SectionTitle>
+            <p className="text-[14px] text-body">The QR code on the invoice and packing slip opens this private page. Anyone with the link can see it, so share it only with the customer.</p>
+            <div className="mt-3 w-[160px] rounded-xl bg-white p-1" data-testid="admin-qr" dangerouslySetInnerHTML={{ __html: qr }} />
+            <div className="mt-3 flex flex-wrap gap-3">
+              <CopyLinkButton value={customerUrl} />
+              <a href={customerUrl} target="_blank" rel="noopener noreferrer" className="pill-btn pill-glass">Open customer page</a>
+            </div>
+            <ActionForm action={regenerateCustomerLink} className="mt-3">
+              <input type="hidden" name="id" value={o.id} />
+              <SubmitButton variant="glass" confirm="Create a new customer link? The old link and every QR code already printed with it will stop working.">Regenerate link</SubmitButton>
+            </ActionForm>
+          </Card>
+
           <Card>
             <SectionTitle>Customer</SectionTitle>
             {customer ? (

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { uploadsDir } from "@/lib/db";
 import { FILE_RE, VIDEO_RE } from "@/lib/storage";
+import { PRINT_LOGO_RE } from "@/lib/print-branding";
 
 const HEADERS = { "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff", "Content-Disposition": "inline" };
 
@@ -13,6 +14,14 @@ const HEADERS = { "Cache-Control": "public, max-age=31536000, immutable", "X-Con
  */
 export async function GET(req: Request, ctx: { params: Promise<{ file: string }> }) {
   const { file } = await ctx.params;
+  if (PRINT_LOGO_RE.test(file)) {
+    try {
+      const logo = fs.readFileSync(/* turbopackIgnore: true */ path.join(uploadsDir(), file));
+      return new Response(new Uint8Array(logo), { headers: { ...HEADERS, "Content-Type": "image/png" } });
+    } catch {
+      return new Response("Not found", { status: 404 });
+    }
+  }
   const img = FILE_RE.exec(file);
   const vid = img ? null : VIDEO_RE.exec(file);
   if (!img && !vid) return new Response("Not found", { status: 404 });

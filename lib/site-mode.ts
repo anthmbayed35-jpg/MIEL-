@@ -18,6 +18,7 @@ const STATIC_EXT = /\.(png|jpe?g|webp|avif|gif|svg|ico|css|js|mjs|woff2?|ttf|otf
 export function staysOpenInMaintenance(path: string): boolean {
   if (path === "/robots.txt") return true; // serves "disallow everything"
   if (path === "/api/health" || path.startsWith("/api/health/")) return true;
+  if (path.startsWith("/o/")) return true; // a customer's private order page (the QR code on their invoice): reachable by anyone with a valid token
   if (path === "/admin" || path.startsWith("/admin/")) return true; // admin, its login, admin APIs, auth pages, exports, backups
   if (path.startsWith("/uploads/") || path.startsWith("/_next/") || path.startsWith("/brand/") || path.startsWith("/images/") || path.startsWith("/media/")) return true;
   return STATIC_EXT.test(path); // icons, fonts, images. NOT sitemap.xml: it is hidden with the rest

@@ -91,6 +91,23 @@ const SHARED = {
     whatsapp: "WHATSAPP US",
     continue: "CONTINUE SHOPPING",
     replay: "REPLAY ANIMATION",
+    /** The private customer page /o/<token> (the QR code on the invoice and packing slip). */
+    page: {
+      title: "YOUR ORDER",
+      line: "FUEL THE GRIND.",
+      sub: "Your sachets are on the way. Keep this page: it follows your order.",
+      steps: { placed: "Placed", confirmed: "Confirmed", out_for_delivery: "Out for delivery", delivered: "Delivered", cancelled: "Cancelled", refused: "Refused", returned: "Returned" },
+      cod: (amount: string) => `Cash on delivery: pay ${amount} when your order arrives.`,
+      area: "DELIVERY AREA",
+      phone: "PHONE",
+      whatsapp: "WHATSAPP US ABOUT THIS ORDER",
+      again: "ORDER AGAIN",
+      testLabel: "TEST ORDER",
+      testNote: "This is a test order. It is not a real sale.",
+      notFoundTitle: "Order not found",
+      notFoundText: "We could not find that order. Check the link or the QR code and try again.",
+      print: { scan: "SCAN TO VIEW YOUR ORDER", tagline: "HONEY SPORTS NUTRITION · LEBANON" },
+    },
   },
   /** JOB (header): the floating pill: menu, logo, cart. The menu holds the places a visitor goes and the "shop by moment" panel. */
   nav: { shop: "SHOP THE LINEUP", faq: "FAQ", menu: "MENU", close: "CLOSE MENU", panelTitle: "THE LINEUP", panelAll: "SEE ALL PRODUCTS" },

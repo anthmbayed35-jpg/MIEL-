@@ -20,7 +20,7 @@ type Min = "any" | "manager" | "owner";
 const MATRIX: Record<string, Min> = {
   // orders
   "orders/actions::changeStatus": "any", "orders/actions::bulkStatus": "any", "orders/actions::toggleCod": "any", "orders/actions::saveDelivery": "any",
-  "orders/actions::addComment": "any", "orders/actions::cancelOrder": "any", "orders/actions::returnOrder": "any", "orders/actions::createManualOrder": "any",
+  "orders/actions::addComment": "any", "orders/actions::regenerateCustomerLink": "any", "orders/actions::cancelOrder": "any", "orders/actions::returnOrder": "any", "orders/actions::createManualOrder": "any",
   // inventory, customers
   "inventory/actions::adjustStock": "any", "inventory/actions::setThreshold": "any", "inventory/actions::addBatch": "any", "inventory/actions::receiveBatch": "any",
   "customers/actions::saveCustomer": "any", "customers/actions::toggleBlock": "manager",
@@ -36,7 +36,7 @@ const MATRIX: Record<string, Min> = {
   // shipping
   "settings/locations/actions::updateLocation": "manager", "settings/locations/unlisted/actions::approveUnlistedAction": "manager", "settings/locations/unlisted/actions::mergeUnlistedAction": "manager", "settings/locations/unlisted/actions::dismissUnlistedAction": "manager", "settings/locations/actions::addRegionAction": "manager", "settings/shipping/actions::saveDeliveryFee": "manager", "settings/shipping/actions::saveFreeOver": "manager", "settings/shipping/actions::savePartner": "manager", "settings/shipping/actions::settlePartner": "manager",
   // settings & team: owner only
-  "settings/actions::seedStoreAction": "owner", "settings/actions::saveStore": "owner", "settings/actions::saveNotifications": "owner",
+  "settings/actions::seedStoreAction": "owner", "settings/actions::saveStore": "owner", "settings/actions::saveNotifications": "owner", "settings/actions::savePrintBranding": "owner",
   "settings/actions::savePolicies": "owner", "settings/actions::saveSecurity": "owner", "settings/actions::backupNow": "owner",
   "settings/team/actions::inviteMember": "owner", "settings/team/actions::setRole": "owner", "settings/team/actions::setActive": "owner", "settings/team/actions::sendReset": "owner", "settings/team/actions::cancelInvite": "owner", "settings/team/actions::addMember": "owner", "settings/team/actions::regenerateTemporaryPasswordAction": "owner", "settings/team/actions::resetMfa": "owner",
   // any signed-in team member (their own account)

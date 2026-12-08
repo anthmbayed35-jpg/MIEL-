@@ -2,6 +2,10 @@ import { notFound } from "next/navigation";
 import { requirePerm } from "@/lib/auth";
 import { orderDetail } from "@/lib/queries";
 import { PrintButton } from "@/components/admin/PrintButton";
+import { copy } from "@/config/copy";
+import { customerOrderUrl, ensureOrderToken } from "@/lib/order-link";
+import { getPrintBranding } from "@/lib/print-branding";
+import { qrSvg } from "@/lib/qr";
 
 export const metadata = { title: "Print" };
 
@@ -13,6 +17,10 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
   const invoice = sp.type === "invoice";
   const docs = (await Promise.all(ids.map((id) => orderDetail(id)))).filter((d): d is NonNullable<typeof d> => !!d);
   if (!docs.length) notFound();
+  const brand = getPrintBranding();
+  const scan = copy().order.page.print.scan;
+  // one QR code per order, from its own private token (a URL is never printed as text)
+  const qrs = await Promise.all(docs.map((d) => qrSvg(customerOrderUrl(ensureOrderToken(String(d.order.id))))));
 
   return (
     <div className="fixed inset-0 z-[100] overflow-auto bg-neutral-200 text-black">
@@ -21,12 +29,13 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
         <PrintButton />
       </div>
       <div className="print-area mx-auto max-w-[800px] space-y-6 p-4 print:space-y-0">
-        {docs.map(({ order: o, items, customer }) => (
+        {docs.map(({ order: o, items, customer }, n) => (
           <section key={o.id} className="break-after-page bg-white p-8 text-[14px] leading-relaxed shadow print:shadow-none">
             <div className="flex items-start justify-between border-b-2 border-black pb-4">
-              <div>
-                <p className="text-[28px] font-extrabold tracking-tight">MIEL+</p>
-                <p className="text-[13px] uppercase tracking-widest">Honey sports nutrition · Lebanon</p>
+              <div className="min-w-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={brand.logo} alt="MIEL+" data-testid="print-logo" style={{ height: "11mm", width: "auto", maxWidth: "100%" }} />
+                <p className="mt-1 text-[13px] uppercase tracking-widest [overflow-wrap:anywhere] print:text-[11px]">{brand.tagline}</p>
               </div>
               <div className="text-right">
                 <p className="text-[22px] font-bold">{invoice ? "INVOICE" : "PACKING SLIP"}</p>
@@ -39,7 +48,7 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
                 <p className="text-[13px] font-bold uppercase tracking-widest">Deliver to</p>
                 <p className="text-[16px] font-semibold">{customer?.name}</p>
                 <p className="break-words [overflow-wrap:anywhere]">{customer?.phone}</p>
-                <p className="break-words [overflow-wrap:anywhere]">{[o.address, o.region].filter(Boolean).join(", ")}</p>
+                <p className="break-words [overflow-wrap:anywhere]">{o.region && !String(o.address).includes(String(o.region)) ? `${o.address}, ${o.region}` : o.address}</p>
               </div>
               <div className="min-w-0 text-right">
                 <p className="text-[13px] font-bold uppercase tracking-widest">Payment</p>
@@ -74,7 +83,13 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
               </dl>
             )}
             {o.customer_notes && <p className="mt-6 border border-black p-3 [overflow-wrap:anywhere]"><b>Customer note:</b> {o.customer_notes}</p>}
-            <p className="mt-10 text-center text-[13px] uppercase tracking-widest">Fuel the grind. Thank you for ordering from MIEL+.</p>
+            <div className="qr-block mt-10 flex items-end justify-between gap-6">
+              <p className="min-w-0 flex-1 text-[13px] uppercase tracking-widest">Fuel the grind. Thank you for ordering from MIEL+.</p>
+              <div className="shrink-0 text-center" style={{ width: "34mm" }} data-testid="order-qr">
+                <div style={{ width: "29mm", height: "29mm", margin: "0 auto" }} className="[&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qrs[n] }} />
+                <p className="mt-1 text-[13px] font-bold uppercase leading-tight tracking-wider print:text-[9px]">{scan}</p>
+              </div>
+            </div>
           </section>
         ))}
       </div>

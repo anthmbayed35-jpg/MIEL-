@@ -98,7 +98,7 @@ test("storefront order -> the live alert reaches the admin that already has the 
   const before = stockOf("red-burn");
   const n = await placeOrder(browser, { slug: "red-burn", name: "Alert Customer" });
   await expect(owner.getByRole("status").filter({ hasText: "NEW ORDER" })).toBeVisible({ timeout: 20_000 });
-  await expect(owner.getByRole("status")).toContainText("Alert Customer");
+  await expect(owner.getByRole("status").filter({ hasText: "NEW ORDER" })).toContainText("Alert Customer");
   expect(n).toBeGreaterThanOrEqual(1001);
   expect(stockOf("red-burn")).toBe(before - 1);
   await ctx.close();
@@ -114,7 +114,7 @@ test("alerts fall back to polling when the live stream is blocked", async ({ bro
   await owner.waitForTimeout(1500);
   await placeOrder(browser, { slug: "red-burn", name: "Polling Customer" });
   await expect(owner.getByRole("status").filter({ hasText: "NEW ORDER" })).toBeVisible({ timeout: 45_000 }); // 30 s poll
-  await expect(owner.getByRole("status")).toContainText("Polling Customer");
+  await expect(owner.getByRole("status").filter({ hasText: "NEW ORDER" })).toContainText("Polling Customer");
   await ctx.close();
 });
 
