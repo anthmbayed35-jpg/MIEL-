@@ -167,6 +167,7 @@ describe("docs/COPY.md", () => {
       row("Hero fact pill", on.heroPill, off.heroPill, JOBS.heroPill),
       row("Hero button", on.hero.cta, off.hero.cta, JOBS.hero),
       row("Announcement strip", on.announcement, off.announcement, JOBS.announcement),
+      row("Order confirmation page", `${on.order.headline}. ${on.order.line} ${on.order.next} [${on.order.whatsapp}] [${on.order.continue}]`, "Same", JOBS.order),
       row("Header menu", `${on.nav.shop} / ${on.nav.faq}; panel: ${on.nav.panelTitle} (cards link to the product pages), ${on.nav.panelAll}`, "Same", JOBS.nav),
       row("Collection page (THE LINEUP)", `${on.collection.title}: ${on.collection.line} / ${on.collection.facts}; SEO: ${on.collection.seoTitle}, ${on.collection.seoDescription}`, "Same", JOBS.collection),
       row("Facts ticker", on.ticker.join(" / "), off.ticker.join(" / "), JOBS.ticker),

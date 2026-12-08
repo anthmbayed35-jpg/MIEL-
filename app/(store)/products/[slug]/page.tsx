@@ -3,9 +3,7 @@ import { notFound } from "next/navigation";
 import { getCatalog } from "@/lib/catalog";
 import { CURRENCY, SITE } from "@/config/site";
 import { sentence } from "@/config/copy";
-import { Header } from "@/components/Header";
 import { Blobs } from "@/components/Blobs";
-import { Footer } from "@/components/Sections";
 import { ClosingCta } from "@/components/HomeSections";
 import { closingMedia } from "@/lib/media";
 import { galleryPhotos, packshot } from "@/config/products";
@@ -84,7 +82,6 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
-      <Header products={cat.products} links={cat.navLinks} lineupHref={cat.lineupHref} />
       {/* Bottom padding on mobile so the sticky bar never covers content */}
       <main className="pb-24 md:pb-0">
         <section className="relative isolate overflow-x-clip">
@@ -92,22 +89,28 @@ export default async function ProductPage({ params }: Props) {
           <div className="mx-auto max-w-7xl px-5 pb-14 pt-[calc(var(--header-h,72px)+32px)] md:px-8 md:pt-[calc(var(--header-h,88px)+40px)]">
             <Breadcrumb product={p} lineup={{ title: primaryOf(cat).title, href: cat.lineupHref }} />
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
-              <div className="lg:sticky lg:top-[calc(var(--header-h,88px)+var(--preview-h,0px)+28px)] lg:self-start"><Gallery product={gallery} /></div>
+              <div data-pswap="gallery" className="lg:sticky lg:top-[calc(var(--header-h,88px)+var(--preview-h,0px)+28px)] lg:self-start"><Gallery product={gallery} /></div>
               <div>
-                <h1 className="display text-[clamp(2.25rem,1.4rem+4vw,4.5rem)]">{p.name}</h1>
-                <HeadlineBlock product={p} />
-                <Notice product={p} />
-                <div className="mt-6">
-                  <PriceBlock product={p} deliveryFee={cat.deliveryFee} />
+                <div data-pswap="title">
+                  <h1 className="display text-[clamp(2.25rem,1.4rem+4vw,4.5rem)]">{p.name}</h1>
+                  <HeadlineBlock product={p} />
+                  <Notice product={p} />
                 </div>
-                <WhyToday product={p} />
-                <div className="mt-7">
-                  <FlavorSwitcher current={p.slug} products={cat.products} />
+                <div data-pswap="price">
+                  <div className="mt-6">
+                    <PriceBlock product={p} deliveryFee={cat.deliveryFee} />
+                  </div>
+                  <WhyToday product={p} />
                 </div>
-                <div className="mt-7">
-                  <BuyBox product={p} />
+                <div data-pswap="buy">
+                  <div className="mt-7">
+                    <FlavorSwitcher current={p.slug} products={cat.products} />
+                  </div>
+                  <div className="mt-7">
+                    <BuyBox product={p} />
+                  </div>
+                  <TrustRow />
                 </div>
-                <TrustRow />
               </div>
             </div>
           </div>
@@ -122,7 +125,6 @@ export default async function ProductPage({ params }: Props) {
         <ProductFaq product={p} />
         <ClosingCta media={closingMedia(cat.products)} action={<AddOneButton product={p} />} />
       </main>
-      <Footer store={cat.store} navLinks={cat.navLinks} lineupHref={cat.lineupHref} policies={cat.policies} products={cat.products} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );

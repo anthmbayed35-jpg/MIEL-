@@ -82,6 +82,16 @@ const SHARED = {
   moments: { kicker: "PICK YOUR MOMENT", title1: "What are you", title2: "training for?", cta: "SHOP" },
   /** JOB (announcement strip): the three confirmed facts, always the same. No offer, no countdown, not dismissible. */
   announcement: "FUEL THE GRIND · DELIVERY ACROSS LEBANON · HALAL CERTIFIED",
+  /** JOB (order confirmation, /order/<token>): celebrate the order, say what happens next, then two buttons. No claims, no offer. */
+  order: {
+    headline: "Order placed",
+    line: "FUEL THE GRIND. Your sachets are on the way to you.",
+    next: "We will confirm delivery details with you on WhatsApp.",
+    refLabel: "ORDER",
+    whatsapp: "WHATSAPP US",
+    continue: "CONTINUE SHOPPING",
+    replay: "REPLAY ANIMATION",
+  },
   /** JOB (header): the floating pill: menu, logo, cart. The menu holds the places a visitor goes and the "shop by moment" panel. */
   nav: { shop: "SHOP THE LINEUP", faq: "FAQ", menu: "MENU", close: "CLOSE MENU", panelTitle: "THE LINEUP", panelAll: "SEE ALL PRODUCTS" },
   /** JOB (collection page, /collections/the-lineup): every product in one place, one line of context, the confirmed facts, nothing else. */
@@ -417,6 +427,7 @@ export const isLegacyFaq = (items: Qa[] | undefined): boolean =>
 
 /** The ONE JOB of each block (the Purpose column of docs/COPY.md). Keep the intent when editing the words. */
 export const JOBS = {
+  order: "Celebrate the order, say what happens next, then offer WhatsApp or more shopping. No claims.",
   hero: "Say what it is and who it is for in 3 seconds, then one button.",
   ticker: "The true facts that make it feel safe to tap, always moving.",
   announcement: "The three confirmed facts, always the same. No offer, no countdown.",

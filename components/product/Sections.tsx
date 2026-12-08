@@ -3,6 +3,7 @@ import { copy } from "@/config/copy";
 import { findPhoto, scenes, type Product } from "@/config/products";
 import { slideFor } from "@/lib/media";
 import { inkFor, solid } from "@/lib/colour";
+import { FlavorLinks } from "./FlavorLinks";
 import { PicView } from "../media/PicView";
 import { money, perSachet } from "@/lib/format";
 import { Blobs } from "../Blobs";
@@ -71,32 +72,7 @@ export function FlavorSwitcher({ current, products }: { current: string; product
   return (
     <nav aria-label="Choose flavour">
       <p className="mb-3 text-[16px] font-medium text-body">Flavour</p>
-      <ul className="grid grid-cols-3 gap-2">
-        {products.map((p) => {
-          const on = p.slug === current;
-          const bg = solid(p.glow);
-          const ink = inkFor(bg);
-          return (
-            <li key={p.id}>
-              <Link
-                href={`/products/${p.slug}`}
-                aria-current={on ? "page" : undefined}
-                data-flavour={p.slug}
-                data-selected={on ? "true" : "false"}
-                className={`flav-btn flex min-h-14 items-center justify-center gap-1 px-1 py-2 text-center ${on ? "flav-on" : "glass-flat"}`}
-                style={{ ["--flav" as string]: bg, ...(on ? { background: bg, color: ink } : {}) }}
-              >
-                {on && (
-                  <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-                    <path d="m4 12.5 5 5L20 6.5" />
-                  </svg>
-                )}
-                <span className="display text-[13px] sm:text-[15px]" style={on ? { color: ink } : undefined}>{p.name}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <FlavorLinks items={products.map((p) => ({ id: p.id, slug: p.slug, name: p.name, bg: solid(p.glow), ink: inkFor(solid(p.glow)), on: p.slug === current }))} />
     </nav>
   );
 }

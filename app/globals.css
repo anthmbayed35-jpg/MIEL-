@@ -562,3 +562,65 @@ footer li + li { margin-top: 8px; }
 .flav-on { border-color: transparent; outline: 2px solid #dafc69; outline-offset: 0; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); }
 .flav-btn:focus-visible { outline: 3px solid #f2efe8; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .flav-btn { transition: none; } }
+
+/* ---- Product page: switching flavour is one smooth page (components/product/ProductSwap.tsx) ----
+   View Transitions API (html[data-pswap-vt]): the named regions fade out in 150ms, the new content slides up 24px and fades in over ~420ms, staggered
+   (title, price, buy box); the gallery crossfades with a scale from 0.98 to 1; the glow and the selected flavour crossfade with their regions. The names
+   exist only during the transition (a permanent view-transition-name would make every region a stacking context). Only opacity and transform animate. */
+@keyframes pswap-out { to { opacity: 0; } }
+@keyframes pswap-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pswap-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pswap-gallery-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+html[data-pswap-vt] [data-pswap="gallery"] { view-transition-name: pt-gallery; }
+html[data-pswap-vt] [data-pswap="title"] { view-transition-name: pt-title; }
+html[data-pswap-vt] [data-pswap="price"] { view-transition-name: pt-price; }
+html[data-pswap-vt] [data-pswap="buy"] { view-transition-name: pt-buy; }
+::view-transition-group(pt-gallery), ::view-transition-group(pt-title), ::view-transition-group(pt-price), ::view-transition-group(pt-buy) { animation-duration: 0s; }
+::view-transition-old(root) { animation: pswap-out 160ms ease-out both; }
+::view-transition-new(root) { animation: pswap-fade-in 260ms ease-out 60ms both; }
+::view-transition-old(pt-gallery) { animation: pswap-out 200ms ease-out both; }
+::view-transition-new(pt-gallery) { animation: pswap-gallery-in 440ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; }
+::view-transition-old(pt-title), ::view-transition-old(pt-price), ::view-transition-old(pt-buy) { animation: pswap-out 150ms ease-out both; }
+::view-transition-new(pt-title) { animation: pswap-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both; }
+::view-transition-new(pt-price) { animation: pswap-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) 210ms both; }
+::view-transition-new(pt-buy) { animation: pswap-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) 270ms both; }
+/* Without the API: the same motion with classes on <html>. */
+html[data-pswap="out"] [data-pswap] { opacity: 0; transition: opacity 150ms ease-out; }
+html[data-pswap="in"] [data-pswap="gallery"] { animation: pswap-gallery-in 440ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+html[data-pswap="in"] [data-pswap="title"] { animation: pswap-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+html[data-pswap="in"] [data-pswap="price"] { animation: pswap-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both; }
+html[data-pswap="in"] [data-pswap="buy"] { animation: pswap-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; }
+/* Reduced motion: an immediate swap with a simple fade, no movement. */
+html[data-pswap="fade"] [data-pswap] { animation: pswap-fade-in 220ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Order placed celebration (/order/<token>). The page is the FINAL state by default; an inline script sets html[data-cele] before the first paint on the
+   first view of an order: "play" = the full sequence, "fade" = prefers-reduced-motion (one simple fade, no movement). Only opacity, transform and
+   stroke-dashoffset animate; `backwards` keeps each piece hidden until its delay. */
+.cele-disc-wrap { position: relative; display: grid; place-items: center; }
+.cele-ring { position: absolute; inset: 0; border-radius: 9999px; border: 3px solid var(--color-acid); opacity: 0; pointer-events: none; }
+.cele-disc { display: block; position: relative; }
+@keyframes cele-pop { 0% { transform: scale(0.2); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes cele-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cele-ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes cele-slam { 0% { transform: translateY(32px); opacity: 0; } 55% { transform: translateY(-8px); opacity: 1; } 78% { transform: translateY(3px); } 100% { transform: translateY(0); opacity: 1; } }
+@keyframes cele-up { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes cele-fade { from { opacity: 0; } to { opacity: 1; } }
+.cele-check { stroke-dasharray: 1; stroke-dashoffset: 0; }
+html[data-cele="play"] .cele-disc { animation: cele-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+html[data-cele="play"] .cele-check { animation: cele-draw 0.45s ease-out 0.25s backwards; }
+html[data-cele="play"] .cele-ring { animation: cele-ring 0.7s ease-out 0.35s backwards; }
+html[data-cele="play"] .cele-head { animation: cele-slam 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) 0.6s backwards; }
+html[data-cele="play"] .cele-line { animation: cele-up 0.45s ease-out 0.95s backwards; }
+html[data-cele="play"] .cele-ref { animation: cele-up 0.4s ease-out 1.2s backwards; }
+html[data-cele="play"] .cele-card { animation: cele-up 0.45s ease-out calc(1.6s + var(--i, 0) * 0.2s) backwards; }
+html[data-cele="play"] .cele-actions { animation: cele-up 0.45s ease-out 2.2s backwards; }
+html[data-cele="fade"] .cele-disc-wrap, html[data-cele="fade"] .cele-head, html[data-cele="fade"] .cele-line, html[data-cele="fade"] .cele-ref,
+html[data-cele="fade"] .cele-card, html[data-cele="fade"] .cele-actions { animation: cele-fade 0.3s ease-out backwards; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-cele="play"] .cele-disc, html[data-cele="play"] .cele-check, html[data-cele="play"] .cele-ring, html[data-cele="play"] .cele-head,
+  html[data-cele="play"] .cele-line, html[data-cele="play"] .cele-ref, html[data-cele="play"] .cele-card, html[data-cele="play"] .cele-actions { animation: cele-fade 0.3s ease-out backwards; }
+  html[data-cele="play"] .cele-ring { display: none; }
+}
