@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { TrustLine } from "@/components/product/TrustLine";
+import { getTrustLine } from "@/lib/trust-line";
 import { notFound } from "next/navigation";
 import { getCatalog } from "@/lib/catalog";
 import { CURRENCY, SITE } from "@/config/site";
@@ -24,7 +26,6 @@ import {
   ProductFaq,
   ProductHowTo,
   TakeWhen,
-  TrustRow,
   WhatYouGet,
   WhyToday,
 } from "@/components/product/Sections";
@@ -109,7 +110,7 @@ export default async function ProductPage({ params }: Props) {
                   <div className="mt-7">
                     <BuyBox product={p} />
                   </div>
-                  <TrustRow />
+                  <TrustLine items={getTrustLine()} />
                 </div>
               </div>
             </div>

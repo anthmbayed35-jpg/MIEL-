@@ -234,7 +234,7 @@ describe("docs/COPY.md", () => {
       "",
       "Also new in this pass and awaiting approval: the product names (`descriptor3`: ENDURANCE HONEY, ENERGY HONEY, STRENGTH HONEY, the same in both modes), the four Why honey card bodies, and the usage-guide lines. The row \"No water needed\" was left out because the water answer is TBC.",
       "",
-      "## Every TBC left",
+      "The claim **\"100% real honey\"** (trust line under ADD TO CART, hero chips, product benefits, descriptions, FAQ and SEO text, and the hidden honey statement). It replaces \"Real honey\" everywhere. The products also contain other ingredients (beetroot powder, sea salt and potassium citrate in RED BURN; caffeine and L-theanine in GOLD; creatine in CREATINE), so it is always worded \"made with 100% real honey\" and never says or implies the whole sachet is honey. Confirm the claim is true for the honey used before launch; edit the trust line in Admin > Settings > Product page.",
       "",
       "Copy answers marked TBC (shown on the site as a clearly marked placeholder):",
       "",

@@ -28,11 +28,11 @@ const switcher = (page: Page) => page.getByRole("navigation", { name: "Choose fl
 const dir = () => (process.env.PAGE_UI_SHOTS_DIR ? path.join(ROOT, ".scratch", "page-ui", process.env.PAGE_UI_SHOTS_DIR) : null);
 
 for (const [w, h] of [[360, 740], [390, 844], [1440, 900]] as [number, number][]) {
-  test(`badges and small labels at ${w}px: sentence case, body font, 15-16px, medium, no overflow`, async ({ browser }) => {
+  test(`trust line and small labels at ${w}px: sentence case, body font, 14-15px, medium, no overflow`, async ({ browser }) => {
     const { ctx, page } = await open(browser, w, h);
     await page.goto("/products/gold", { waitUntil: "load" });
-    const badges = page.locator("ul:has(> li:text-is('Real honey')) > li");
-    await expect(badges).toHaveText(["Real honey", "Halal certified", "Cash on delivery"]);
+    const badges = page.locator("ul.trust-line > li");
+    await expect(badges).toHaveText(["100% real honey", "Halal certified", "Cash on delivery"]);
     const styles = await badges.evaluateAll((els) =>
       (els as HTMLElement[]).map((e) => {
         const c = getComputedStyle(e);
@@ -43,10 +43,9 @@ for (const [w, h] of [[360, 740], [390, 844], [1440, 900]] as [number, number][]
     for (const s of styles) {
       expect(s.tt, `${s.t}: no text-transform`).toBe("none");
       expect(s.ff, `${s.t}: body font`).not.toMatch(/mono/i);
-      expect(s.fs, `${s.t}: 15 to 16px`).toBeGreaterThanOrEqual(15);
-      expect(s.fs, `${s.t}: 15 to 16px`).toBeLessThanOrEqual(16);
+      expect(s.fs, `${s.t}: 14 to 15px`).toBeGreaterThanOrEqual(14);
+      expect(s.fs, `${s.t}: 14 to 15px`).toBeLessThanOrEqual(15);
       expect(Number(s.fw), `${s.t}: medium weight`).toBeGreaterThanOrEqual(500);
-      expect(s.h, `${s.t}: tap-sized`).toBeGreaterThanOrEqual(48);
       expect(s.left, `${s.t} inside the screen`).toBeGreaterThanOrEqual(0);
       expect(s.right, `${s.t} inside the screen`).toBeLessThanOrEqual(w);
     }
@@ -85,19 +84,21 @@ for (const [w, h] of [[360, 740], [390, 844], [1440, 900]] as [number, number][]
   });
 }
 
-test("a long badge wraps to two lines on a 360px phone instead of overflowing", async ({ browser }) => {
+test("the trust line on a 360px phone wraps at a separator and never overflows or breaks inside a phrase", async ({ browser }) => {
   const { ctx, page } = await open(browser, 360, 740);
   await page.goto("/products/red-burn", { waitUntil: "load" });
-  const badge = page.locator("li:text-is('Cash on delivery')");
-  const box = (await badge.boundingBox())!;
-  expect(box.x + box.width).toBeLessThanOrEqual(360);
-  const lines = await badge.evaluate((e) => {
-    const r = document.createRange();
-    r.selectNodeContents(e);
-    return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; // the lines of the text itself
-  });
-  expect(lines).toBeLessThanOrEqual(2);
-  expect(await badge.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+  const items = page.locator("ul.trust-line > li");
+  for (const t of ["100% real honey", "Halal certified", "Cash on delivery"]) {
+    const li = items.filter({ hasText: t });
+    const box = (await li.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    const lines = await li.locator("span:last-child").evaluate((e) => {
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+    });
+    expect(lines, t).toBe(1);
+  }
   await ctx.close();
 });
 

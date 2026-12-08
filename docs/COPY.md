@@ -14,7 +14,7 @@ Generated from `config/copy.ts` (do not edit here; edit the file, then `UPDATE_C
 |---|---|---|---|
 | Hero label | HONEY FOR PERFORMANCE | HONEY FOR TRAINING | Say what it is and who it is for in 3 seconds, then one button. |
 | Hero headline | Fuel the grind. | Fuel the grind. | Say what it is and who it is for in 3 seconds, then one button. |
-| Hero subline | Honey fuel that does the work: quick carbs, the exact dose, nothing to mix. Rip. Sip. Go. | Real honey in a sachet with the dose already set. Nothing to mix. Rip. Sip. Go. | Say what it is and who it is for in 3 seconds, then one button. |
+| Hero subline | Honey fuel that does the work: quick carbs, the exact dose, nothing to mix. Rip. Sip. Go. | Made with 100% real honey, in a sachet with the dose already set. Nothing to mix. Rip. Sip. Go. | Say what it is and who it is for in 3 seconds, then one button. |
 | Hero fact pill | HALAL CERTIFIED · 12 SACHETS PER BOX | HALAL CERTIFIED · 12 SACHETS PER BOX | Where other sites show ratings, two confirmed facts. Never a rating, a sales count or an athlete count. |
 | Hero button | SHOP THE LINEUP | SHOP THE LINEUP | Say what it is and who it is for in 3 seconds, then one button. |
 | Announcement strip | FUEL THE GRIND · DELIVERY ACROSS LEBANON · HALAL CERTIFIED | FUEL THE GRIND · DELIVERY ACROSS LEBANON · HALAL CERTIFIED | The three confirmed facts, always the same. No offer, no countdown. |
@@ -28,9 +28,9 @@ Generated from `config/copy.ts` (do not edit here; edit the file, then `UPDATE_C
 | Colour block: RED BURN | Endurance honey / 22 g per sachet / 12 sachets per box / 0 caffeine: stim-free / 0 mixing | Endurance honey / 22 g per sachet / 12 sachets per box / 0 caffeine: stim-free / 0 mixing | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
 | Colour block: GOLD | Energy honey / 150 mg caffeine + L-theanine / ~21 g per sachet / 12 sachets per box / 0 mixing | Energy honey / 150 mg caffeine + L-theanine / ~21 g per sachet / 12 sachets per box / 0 mixing | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
 | Colour block: CREATINE | Strength honey / 5 g creatine per sachet / 20 g per sachet / 12 sachets per box / 0 scoops | Strength honey / 5 g creatine per sachet / 20 g per sachet / 12 sachets per box / 0 scoops | One full-bleed colour block per product: a huge descriptor and four confirmed callouts. |
-| Ingredients grid (SWITCHED OFF on the home page) | WHAT GOES IN: Honey: Real honey is the base of every sachet. / Beetroot: Beetroot in raw honey. Stim-free. [RED BURN] / Caffeine + L-theanine: 150 mg of caffeine with L-theanine in every GOLD sachet. [GOLD] / Creatine: 5 g of creatine in every CREATINE sachet. [CREATINE] | Same | Show what goes in, as photos. Only confirmed ingredients. |
+| Ingredients grid (SWITCHED OFF on the home page) | WHAT GOES IN: Honey: Made with 100% real honey. / Beetroot: Beetroot in raw honey. Stim-free. [RED BURN] / Caffeine + L-theanine: 150 mg of caffeine with L-theanine in every GOLD sachet. [GOLD] / Creatine: 5 g of creatine in every CREATINE sachet. [CREATINE] | Same | Show what goes in, as photos. Only confirmed ingredients. |
 | When to use (SWITCHED OFF on the home page) | WHEN TO USE: Pick your moment.; BEFORE THE WORK: Your next session is the reason. / THE LONG PUSH: Try it on a training day, not on race day. / EVERY DAY: Creatine builds up in your muscles over a few weeks of daily use, so the best day to start is today. / ON THE GO: Fits any pocket or gym bag. | Same (CREATINE why-today: One sachet. Every day. Start today.) | Let the visitor spot their moment and go to the right product. |
-| Honey statement (NEEDS OWNER APPROVAL of the headline) | Honey first. Raw honey as the base. Real honey is the base of every sachet. | Same | A calm pause: honey is the base (headline needs owner approval). |
+| Honey statement (NEEDS OWNER APPROVAL of the headline) | Honey first. Raw honey as the base. Made with 100% real honey. | Same | A calm pause: honey is the base (headline needs owner approval). |
 | Comparison matrix (NEEDS OWNER APPROVAL) | MIEL+ / ENERGY GELS / ENERGY DRINKS / PRE-WORKOUT / COFFEE: Fits in a pocket = Yes / Yes / Varies / Varies / No; No scoop or mixing = Yes / Yes / Yes / Varies / No; Halal certified = Yes / Varies / Varies / Varies / Varies; Stim-free option = Yes (RED BURN) / Varies / Varies / Varies / Varies | Same | Factual, non-disparaging attributes of product types. Every row needs owner approval. |
 | Social proof (hidden until real: config/social-proof.ts) | BACKED BY / PEOPLE WHO TRAIN / ATHLETES / FUELED BY YOU / TRUSTED BY / HI, I'M <name> | Same | Real words, faces and names, only when they exist. Never placeholders. |
 | Footer | Fuel the grind. / HALAL CERTIFIED / We take cash on delivery. / If you have a medical condition, are pregnant or breastfeeding, or are under 18, check with your doctor first. | Same | The slogan, the ways to reach us, where to follow. |
@@ -42,7 +42,7 @@ Generated from `config/copy.ts` (do not edit here; edit the file, then `UPDATE_C
 
 | Question | Answer | Purpose |
 |---|---|---|
-| What is MIEL+? | Honey fuel in single-serve sachets: real honey, the dose already set, nothing to mix. | Remove the last doubts about delivery and the basics. |
+| What is MIEL+? | Honey fuel in single-serve sachets: made with 100% real honey, the dose already set, nothing to mix. | Remove the last doubts about delivery and the basics. |
 | How many sachets are in a box? | 12 sachets in every box. | Remove the last doubts about delivery and the basics. |
 | How much caffeine is in GOLD? | 150 mg of caffeine per sachet, with L-theanine. | Remove the last doubts about delivery and the basics. |
 | Is it halal certified? | Every pack carries the HALAL CERTIFIED mark. | Remove the last doubts about delivery and the basics. |
@@ -63,7 +63,7 @@ Generated from `config/copy.ts` (do not edit here; edit the file, then `UPDATE_C
 | Why today (near price and button) | Your next session is the reason. | Your next session is the reason. | A reason to act now without pressure (beside the price and the add-to-cart button). |
 | Take it when | Car park / Desk / Pre-session | Car park / Desk / Pre-session | Make them picture the exact moment of use. |
 | Benefit 1 | Alert and focused, before you start: 150 mg of caffeine with L-theanine. | 150 mg caffeine with L-theanine: In every sachet, in vanilla honey. | Three reasons to believe it. |
-| Benefit 2 | Quick carbs in every sachet: Honey's fast-digesting carbohydrates in the same sachet. | Real honey base: Smooth vanilla, made with real honey. | Three reasons to believe it. |
+| Benefit 2 | Quick carbs in every sachet: Honey's fast-digesting carbohydrates in the same sachet. | 100% real honey: Smooth vanilla, made with 100% real honey. | Three reasons to believe it. |
 | Benefit 3 | Nothing to mix: No powder, no shaker, no waiting: tear, sip, go. | Nothing to mix: No powder, no shaker, no waiting: tear, sip, go. | Three reasons to believe it. |
 | Old routine vs the sachet | Measure, mix, wait vs Rip, sip, go | Measure, mix, wait vs Rip, sip, go | Show what they gain by switching (no brand names). |
 | Rip. Sip. Go. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Rip: Tear the notch. / Sip: Squeeze or sip straight. / Go: Get on with it. | Make it feel effortless: three verbs, one line each. |
@@ -95,7 +95,7 @@ FAQ (Remove the last doubts.)
 | Body | Creatine helps your muscles make quick energy for short, hard efforts: heavy sets, sprints, jumps. Taken daily, it supports strength and power over time. 5 g per sachet. No scoop, no shaker, no clumps. | 5 g of creatine per sachet. No scoop. No shaker. No clumps. | Create desire by saying what the product does for them. |
 | Why today (near price and button) | Creatine builds up in your muscles over a few weeks of daily use, so the best day to start is today. | One sachet. Every day. Start today. | A reason to act now without pressure (beside the price and the add-to-cart button). |
 | Take it when | Same time daily / Training days / Rest days | Same time daily / Training days / Rest days | Make them picture the exact moment of use. |
-| Benefit 1 | Fuel for short, hard efforts: Heavy sets, sprints, jumps. | 5 g of creatine per sachet: In real honey. | Three reasons to believe it. |
+| Benefit 1 | Fuel for short, hard efforts: Heavy sets, sprints, jumps. | 5 g of creatine per sachet: Made with 100% real honey. | Three reasons to believe it. |
 | Benefit 2 | Daily is the whole point: It builds up in your muscles over weeks, so the habit counts: 5 g, one sachet, every day. | One sachet, every day: The same simple routine each day. | Three reasons to believe it. |
 | Benefit 3 | No scoop. No shaker. No clumps.: The dose is already measured. | No scoop. No shaker. No clumps.: The dose is already measured. | Three reasons to believe it. |
 | Old routine vs the sachet | Scoop, shaker, water, washing up vs Rip, sip, go | Scoop, shaker, water, washing up vs Rip, sip, go | Show what they gain by switching (no brand names). |
@@ -127,7 +127,7 @@ FAQ (Remove the last doubts.)
 | Body | Honey is fast-digesting carbohydrate your muscles can use while you move, past the hour mark when the tank runs low. Beetroot and sea salt in raw honey. No caffeine, so it fits any time of day. | Stim-free beetroot honey. No caffeine. No mixing. | Create desire by saying what the product does for them. |
 | Why today (near price and button) | Try it on a training day, not on race day. | Try it on a training day, not on race day. | A reason to act now without pressure (beside the price and the add-to-cart button). |
 | Take it when | Long run / Long ride / Hour two | Long run / Long ride / Hour two | Make them picture the exact moment of use. |
-| Benefit 1 | Carbs that keep moving with you: Fast-digesting carbohydrate you can use while you move. | Beetroot honey: Made with real honey, 22 g in every sachet. | Three reasons to believe it. |
+| Benefit 1 | Carbs that keep moving with you: Fast-digesting carbohydrate you can use while you move. | Beetroot honey: Made with 100% real honey. 22 g per sachet. | Three reasons to believe it. |
 | Benefit 2 | Stim-free: No caffeine, so it fits any time of day. | Stim-free: No caffeine, so it fits any time of day. | Three reasons to believe it. |
 | Benefit 3 | Nothing to mix, nothing to carry but the sachet: Tear it, take it, keep going. | Nothing to mix, nothing to carry but the sachet: Tear it, take it, keep going. | Three reasons to believe it. |
 | Old routine vs the sachet | Bottle, powder, mixing vs A sachet in your pocket | Bottle, powder, mixing vs A sachet in your pocket | Show what they gain by switching (no brand names). |
@@ -152,7 +152,7 @@ FAQ (Remove the last doubts.)
 
 ## Page titles and sharing
 
-- Site title: MIEL+ | Performance Honey. Description: Honey fuel for your next session. Real honey sachets with the exact dose and nothing to mix. Rip. Sip. Go. Delivered across Lebanon.
+- Site title: MIEL+ | Performance Honey. Description: Honey fuel for your next session. Made with 100% real honey, in sachets with the exact dose and nothing to mix. Rip. Sip. Go. Delivered across Lebanon.
 - Product pages: `<NAME> | <TAGLINE>`; description starts with the tagline. Open Graph and Twitter text reuse them. noindex stays while `SITE_MODE=maintenance`.
 - Alt text describes only what is visible in the image.
 
@@ -167,7 +167,7 @@ The comparison matrix on the home page (`compare` in `config/copy.ts`). It compa
 
 Also new in this pass and awaiting approval: the product names (`descriptor3`: ENDURANCE HONEY, ENERGY HONEY, STRENGTH HONEY, the same in both modes), the four Why honey card bodies, and the usage-guide lines. The row "No water needed" was left out because the water answer is TBC.
 
-## Every TBC left
+The claim **"100% real honey"** (trust line under ADD TO CART, hero chips, product benefits, descriptions, FAQ and SEO text, and the hidden honey statement). It replaces "Real honey" everywhere. The products also contain other ingredients (beetroot powder, sea salt and potassium citrate in RED BURN; caffeine and L-theanine in GOLD; creatine in CREATINE), so it is always worded "made with 100% real honey" and never says or implies the whole sachet is honey. Confirm the claim is true for the honey used before launch; edit the trust line in Admin > Settings > Product page.
 
 Copy answers marked TBC (shown on the site as a clearly marked placeholder):
 

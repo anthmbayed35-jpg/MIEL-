@@ -276,7 +276,7 @@ test("honey band: cream background with approved copy", async ({ browser }) => {
   await expect(band).toHaveCSS("background-color", "rgb(242, 239, 232)");
   await expect(band.locator("h2")).toContainText(/Honey\s*first/i);
   await expect(band).toContainText("Raw honey as the base.");
-  await expect(band).toContainText("Real honey is the base of every sachet.");
+  await expect(band).toContainText("Made with 100% real honey.");
   await ctx.close();
 });
 

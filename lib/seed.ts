@@ -88,7 +88,7 @@ export async function syncConfigImages(): Promise<number> {
     done.add(p.slug);
   }
   must(await db.from("settings").upsert({ key: "config_sync", value: { images: [...done] } }, { onConflict: "key" }));
-  return added + (await syncCartonPackaging()).length + (await syncHeroSlideshow()).length + (await syncProductNames()).length + (await syncValueLabels()).length;
+  return added + (await syncCartonPackaging()).length + (await syncHeroSlideshow()).length + (await syncProductNames()).length + (await syncValueLabels()).length + (await syncRealHoney()).length;
 }
 
 /**
@@ -361,5 +361,94 @@ export async function syncCartonPackaging(): Promise<string[]> {
   }
   must(await db.from("settings").upsert({ key: "config_sync_cartons", value: { done: [...done] } }, { onConflict: "key" }));
   if (log.length) console.log(`[miel] carton packaging sync: ${log.join(" | ")}`);
+  return log;
+}
+
+/**
+ * "100% real honey" replaces "Real honey" as a claim. EVERY old default wording (the text the storefront config and the seed used to carry) maps to its
+ * new wording; a stored value is replaced only when the WHOLE string still equals the old default exactly, so anything the team edited is never touched.
+ * Sentences that would have implied the whole sachet is honey were rewritten ("Made with 100% real honey").
+ */
+export const REAL_HONEY_MAP: Record<string, string> = {
+  "REAL HONEY": "100% REAL HONEY",
+  "Real honey": "100% real honey",
+  "Real honey is the base of every sachet.": "Made with 100% real honey.",
+  "Honey fuel in single-serve sachets: real honey, the dose already set, nothing to mix.": "Honey fuel in single-serve sachets: made with 100% real honey, the dose already set, nothing to mix.",
+  "Honey fuel for your next session. Real honey sachets with the exact dose and nothing to mix. Rip. Sip. Go. Delivered across Lebanon.": "Honey fuel for your next session. Made with 100% real honey, in sachets with the exact dose and nothing to mix. Rip. Sip. Go. Delivered across Lebanon.",
+  "Real honey in a sachet with the dose already set. Nothing to mix. Rip. Sip. Go.": "Made with 100% real honey, in a sachet with the dose already set. Nothing to mix. Rip. Sip. Go.",
+  "Performance honey. Real honey sachets with the dose already set and nothing to mix. Delivered across Lebanon.": "Performance honey. Made with 100% real honey, in sachets with the dose already set and nothing to mix. Delivered across Lebanon.",
+  "Real honey base": "100% real honey",
+  "Smooth vanilla, made with real honey.": "Smooth vanilla, made with 100% real honey.",
+  "Made with real honey, 22 g in every sachet.": "Made with 100% real honey. 22 g per sachet.",
+  "In real honey.": "Made with 100% real honey.",
+  "Beetroot in real honey. Built for the long run, the long ride, the long grind.": "Made with beetroot and 100% real honey. Built for the long run, the long ride, the long grind.",
+};
+
+function swapReal(v: unknown, log: string[], where: string): unknown {
+  if (typeof v === "string") {
+    const n = REAL_HONEY_MAP[v];
+    if (n) {
+      log.push(`${where}: "${v}" -> "${n}"`);
+      return n;
+    }
+    return v;
+  }
+  if (Array.isArray(v)) return v.map((x) => swapReal(x, log, where));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swapReal(x, log, where)]));
+  return v;
+}
+
+/**
+ * Once (settings key "config_sync_realhoney"): applies REAL_HONEY_MAP to the product text columns (description, SEO title and description, chips, facts,
+ * FAQs, benefits, how-to) and to every pages_content and settings record (hero slides, FAQ, announcement, SEO ...), string by string. Logs and audits what it
+ * changed; returns one line per change. A record that changed gets a new version, so a form opened before is refused as stale.
+ */
+export async function syncRealHoney(): Promise<string[]> {
+  const db = getDb();
+  const sqlite = getEngine().sqlite;
+  const flag = (must(await db.from("settings").select("*").eq("key", "config_sync_realhoney")) as { value?: { done?: boolean } }[])[0];
+  if (flag?.value?.done) return [];
+  const log: string[] = [];
+  const now = new Date().toISOString();
+  const productText = ["description", "seo_title", "seo_description"];
+  const productJson = ["chips", "facts", "faqs", "why", "how_to"];
+  for (const p of sqlite.prepare("SELECT * FROM products").all() as Record<string, unknown>[]) {
+    const patch: Record<string, string> = {};
+    for (const c of productText) {
+      if (typeof p[c] === "string" && REAL_HONEY_MAP[p[c] as string]) patch[c] = swapReal(p[c], log, `product ${p.slug} ${c}`) as string;
+    }
+    for (const c of productJson) {
+      if (typeof p[c] !== "string") continue;
+      try {
+        const before = JSON.parse(p[c] as string);
+        const n = log.length;
+        const after = swapReal(before, log, `product ${p.slug} ${c}`);
+        if (log.length > n) patch[c] = JSON.stringify(after);
+      } catch {
+        /* unreadable JSON: leave it */
+      }
+    }
+    if (Object.keys(patch).length) {
+      const sets = Object.keys(patch).map((k) => `${k} = ?`).join(", ");
+      sqlite.prepare(`UPDATE products SET ${sets}, version = version + 1, updated_at = ? WHERE id = ?`).run(...Object.values(patch), now, p.id);
+    }
+  }
+  for (const table of ["pages_content", "settings"] as const) {
+    for (const r of sqlite.prepare(`SELECT key, value FROM ${table}`).all() as { key: string; value: string }[]) {
+      if (r.key.startsWith("config_sync")) continue;
+      try {
+        const n = log.length;
+        const after = swapReal(JSON.parse(r.value), log, `${table} ${r.key}`);
+        if (log.length > n) sqlite.prepare(`UPDATE ${table} SET value = ?, version = version + 1, updated_at = ? WHERE key = ?`).run(JSON.stringify(after), now, r.key);
+      } catch {
+        /* unreadable JSON: leave it */
+      }
+    }
+  }
+  must(await db.from("settings").upsert({ key: "config_sync_realhoney", value: { done: true, changes: log } }, { onConflict: "key" }));
+  if (log.length) {
+    must(await db.from("audit_log").insert({ actor_id: null, actor_email: "system", action: "real_honey_migrate", entity: "content", entity_id: "real_honey", details: { changes: log } }));
+    console.log(`[miel] "100% real honey" sync: ${log.length} change(s)`);
+  }
   return log;
 }

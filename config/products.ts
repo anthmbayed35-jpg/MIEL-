@@ -111,7 +111,7 @@ const baseProducts: Product[] = [
       { kind: "extra", src: "/images/products/red-burn/red-burn-gallery-3", label: "SACHET", alt: "RED BURN sachet with red honey pouring, beside sliced beetroot and sea salt" },
     ],
     ogImage: "/images/og/red-burn.png",
-    description: "Beetroot in real honey. Built for the long run, the long ride, the long grind.",
+    description: "Made with beetroot and 100% real honey. Built for the long run, the long ride, the long grind.",
     chips: ["12 sachets", "22 g each", "Stim-free"],
     compareSpec: "22G · STIM-FREE",
     facts: [

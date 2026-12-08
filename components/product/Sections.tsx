@@ -77,19 +77,6 @@ export function FlavorSwitcher({ current, products }: { current: string; product
   );
 }
 
-export function TrustRow() {
-  const items = copy().product.trust;
-  return (
-    <ul className="mt-5 grid grid-cols-3 gap-2">
-      {items.map((t) => (
-        <li key={t} className="glass-flat flex min-h-14 items-center justify-center px-3 py-2 text-center text-[15px] font-medium leading-snug text-fg sm:text-[16px]">
-          {t}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function Inside({ product }: { product: Product }) {
   const acc = [
     { t: "Ingredients", v: product.ingredients },

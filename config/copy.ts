@@ -75,7 +75,7 @@ const SHARED = {
   /** JOB (facts ticker): the true facts that make it feel safe to tap, always moving, in one line. */
   ticker: ["HALAL CERTIFIED", "STIM-FREE (RED BURN)", "RAW HONEY", "NO MIXING", "NO SCOOP", "12 SACHETS PER BOX"],
   /** JOB (hero chips): the three facts that matter before scrolling. */
-  heroChips: ["12 SACHETS", "HALAL CERTIFIED", "REAL HONEY"],
+  heroChips: ["12 SACHETS", "HALAL CERTIFIED", "100% REAL HONEY"],
   /** JOB (hero): say what it is and who it is for in 3 seconds, then one button. */
   hero: { headline1: "Fuel the", headline2: "grind.", cta: "SHOP THE LINEUP" },
   /** JOB (pick your moment): let the visitor spot themselves and route them to the right flavour. */
@@ -151,7 +151,7 @@ const SHARED = {
     title1: "What goes",
     title2: "in.",
     cards: [
-      { key: "honey", name: "Honey", line: "Real honey is the base of every sachet.", tag: "" },
+      { key: "honey", name: "Honey", line: "Made with 100% real honey.", tag: "" },
       { key: "beetroot", name: "Beetroot", line: "Beetroot in raw honey. Stim-free.", tag: "RED BURN" },
       { key: "caffeine", name: "Caffeine + L-theanine", line: "150 mg of caffeine with L-theanine in every GOLD sachet.", tag: "GOLD" },
       { key: "creatine", name: "Creatine", line: "5 g of creatine in every CREATINE sachet.", tag: "CREATINE" },
@@ -166,7 +166,7 @@ const SHARED = {
     cta: "SHOP THE LINEUP",
   },
   /** JOB (honey statement): a calm pause that says honey is the base. NEEDS OWNER APPROVAL of the headline; the lines are approved copy. */
-  honey: { kicker: "THE BASE", title1: "Honey", title2: "first.", lines: ["Raw honey as the base.", "Real honey is the base of every sachet."] },
+  honey: { kicker: "THE BASE", title1: "Honey", title2: "first.", lines: ["Raw honey as the base.", "Made with 100% real honey."] },
   /** JOB (comparison): factual, non-disparaging attributes of product TYPES (no brand names). EVERY ROW NEEDS OWNER APPROVAL before launch (docs/COPY.md). */
   compare: {
     kicker: "HOW IT COMPARES",
@@ -246,11 +246,11 @@ const SHARED = {
     insideTitle: "Full details.",
     faqKicker: "FAQ",
     faqTitle: "Questions.",
-    trust: ["Real honey", "Halal certified", "Cash on delivery"],
+    trust: ["100% real honey", "Halal certified", "Cash on delivery"],
   },
   /** JOB (home FAQ): remove the last doubts about delivery and the basics. */
   homeFaq: [
-    { q: "What is MIEL+?", a: "Honey fuel in single-serve sachets: real honey, the dose already set, nothing to mix." },
+    { q: "What is MIEL+?", a: "Honey fuel in single-serve sachets: made with 100% real honey, the dose already set, nothing to mix." },
     { q: "How many sachets are in a box?", a: "12 sachets in every box." },
     { q: "How much caffeine is in GOLD?", a: "150 mg of caffeine per sachet, with L-theanine." },
     { q: "Is it halal certified?", a: "Every pack carries the HALAL CERTIFIED mark." },
@@ -272,7 +272,7 @@ const ON = {
     sub: "Honey fuel that does the work: quick carbs, the exact dose, nothing to mix. Rip. Sip. Go.",
   },
   /** JOB (site title and share text): the brand in one line. */
-  site: { title: "MIEL+ | Performance Honey", description: "Honey fuel for your next session. Real honey sachets with the exact dose and nothing to mix. Rip. Sip. Go. Delivered across Lebanon." },
+  site: { title: "MIEL+ | Performance Honey", description: "Honey fuel for your next session. Made with 100% real honey, in sachets with the exact dose and nothing to mix. Rip. Sip. Go. Delivered across Lebanon." },
 };
 
 const OFF = {
@@ -280,9 +280,9 @@ const OFF = {
   brandTagline: "HONEY FOR TRAINING",
   hero: {
     ...SHARED.hero,
-    sub: "Real honey in a sachet with the dose already set. Nothing to mix. Rip. Sip. Go.",
+    sub: "Made with 100% real honey, in a sachet with the dose already set. Nothing to mix. Rip. Sip. Go.",
   },
-  site: { title: "MIEL+ | Performance Honey", description: "Performance honey. Real honey sachets with the dose already set and nothing to mix. Delivered across Lebanon." },
+  site: { title: "MIEL+ | Performance Honey", description: "Performance honey. Made with 100% real honey, in sachets with the dose already set and nothing to mix. Delivered across Lebanon." },
 };
 
 export type Copy = typeof ON;
@@ -390,7 +390,7 @@ const PRODUCTS_OFF: Record<string, ProductCopy> = {
     body: "150 mg caffeine and L-theanine in vanilla honey. Rip it open in the car park.",
     benefits: [
       { title: "150 mg caffeine with L-theanine", text: "In every sachet, in vanilla honey." },
-      { title: "Real honey base", text: "Smooth vanilla, made with real honey." },
+      { title: "100% real honey", text: "Smooth vanilla, made with 100% real honey." },
       { title: "Nothing to mix", text: "No powder, no shaker, no waiting: tear, sip, go." },
     ],
     description: "150 mg caffeine and L-theanine in vanilla honey.",
@@ -400,7 +400,7 @@ const PRODUCTS_OFF: Record<string, ProductCopy> = {
     ...PRODUCTS_ON["red-burn"],
     body: "Stim-free beetroot honey. No caffeine. No mixing.",
     benefits: [
-      { title: "Beetroot honey", text: "Made with real honey, 22 g in every sachet." },
+      { title: "Beetroot honey", text: "Made with 100% real honey. 22 g per sachet." },
       { title: "Stim-free", text: "No caffeine, so it fits any time of day." },
       { title: "Nothing to mix, nothing to carry but the sachet", text: "Tear it, take it, keep going." },
     ],
@@ -412,7 +412,7 @@ const PRODUCTS_OFF: Record<string, ProductCopy> = {
     body: "5 g of creatine per sachet. No scoop. No shaker. No clumps.",
     whyToday: "One sachet. Every day. Start today.",
     benefits: [
-      { title: "5 g of creatine per sachet", text: "In real honey." },
+      { title: "5 g of creatine per sachet", text: "Made with 100% real honey." },
       { title: "One sachet, every day", text: "The same simple routine each day." },
       { title: "No scoop. No shaker. No clumps.", text: "The dose is already measured." },
     ],

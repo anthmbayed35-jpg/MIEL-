@@ -7,6 +7,7 @@ import { runBackup } from "@/lib/backup";
 import { seedBase } from "@/lib/seed";
 import { getDb, must, type Row } from "@/lib/db";
 import { saveVersioned } from "@/lib/versioned";
+import { TRUST_MAX_LEN } from "@/lib/trust-line";
 import { deletePrintLogo, getPrintBranding, savePrintLogo } from "@/lib/print-branding";
 import { orFail } from "@/lib/version";
 import type { ActionState } from "@/components/admin/ActionForm";
@@ -124,4 +125,29 @@ async function savePrintBrandingImpl(_p: ActionState, fd: FormData): Promise<Act
   if (oldUrl && oldUrl !== `/uploads/${logo}`) deletePrintLogo(oldUrl);
   await audit(admin, "settings_print_branding", "settings", "print_branding", { customLogo: !!logo, tagline: !!tagline });
   return { ok: "Printed document branding saved." };
+}
+
+/** The three phrases of the trust line under ADD TO CART (owner only). Stored in sentence case, exactly as typed; "default" goes back to the wording in config/copy.ts. */
+export async function saveTrustLine(_p: ActionState, fd: FormData): Promise<ActionState> {
+  return orFail(() => saveTrustLineImpl(_p, fd));
+}
+
+async function saveTrustLineImpl(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await requirePerm("settings.write");
+  if (fd.get("reset_trust") === "on") {
+    putSetting("product_page", { trust: null }, fd);
+    await audit(admin, "settings_trust_line", "settings", "product_page", { reset: true });
+    revalidatePath("/", "layout");
+    return { ok: "Trust line reset to the default wording." };
+  }
+  const items = [1, 2, 3].map((i) => String(fd.get(`trust${i}`) ?? "").replace(/\s+/g, " ").trim());
+  for (const [i, t] of items.entries()) {
+    if (!t) return { error: `Phrase ${i + 1} is empty.` };
+    if (t.length > TRUST_MAX_LEN) return { error: `Phrase ${i + 1} is too long (${TRUST_MAX_LEN} characters at most).` };
+    if (/[A-Z]/.test(t) && t === t.toUpperCase()) return { error: `Phrase ${i + 1}: write it in sentence case, not all capitals.` };
+  }
+  putSetting("product_page", { trust: items }, fd);
+  await audit(admin, "settings_trust_line", "settings", "product_page", { trust: items });
+  revalidatePath("/", "layout"); // every product page shows it
+  return { ok: "Trust line saved." };
 }

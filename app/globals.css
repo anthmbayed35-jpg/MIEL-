@@ -243,7 +243,7 @@ body {
 
 input, textarea { border-radius: 14px; }
 
-/* Glass look WITHOUT backdrop-filter: for small elements (chips, tiles, trust items) so the
+/* Glass look WITHOUT backdrop-filter: for small elements (chips, tiles) so the
    number of live backdrop-filter layers stays low on mobile. */
 .glass-flat {
   background: rgba(255, 255, 255, 0.06);
@@ -626,4 +626,15 @@ html[data-cele="fade"] .cele-card, html[data-cele="fade"] .cele-actions { animat
   html[data-cele="play"] .cele-disc, html[data-cele="play"] .cele-check, html[data-cele="play"] .cele-ring, html[data-cele="play"] .cele-head,
   html[data-cele="play"] .cele-line, html[data-cele="play"] .cele-ref, html[data-cele="play"] .cele-card, html[data-cele="play"] .cele-actions { animation: cele-fade 0.3s ease-out backwards; }
   html[data-cele="play"] .cele-ring { display: none; }
+}
+
+/* The trust line under ADD TO CART (components/product/TrustLine.tsx): one centred line, acid dot separators, no boxes. */
+.trust-wrap { container-type: inline-size; }
+.trust-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; row-gap: 4px; margin: 0; padding: 0; list-style: none; text-align: center; text-transform: none; font-size: 14px; font-weight: 500; line-height: 1.45; color: #CFCBC2; }
+@media (min-width: 640px) { .trust-line { font-size: 15px; } }
+.trust-item { display: inline-flex; align-items: center; white-space: nowrap; }
+.trust-dot { flex: none; width: 5px; height: 5px; margin: 0 12px; border-radius: 9999px; background: #DAFC69; }
+@container (max-width: 420px) {
+  .trust-item:nth-child(3) { flex-basis: 100%; justify-content: center; }
+  .trust-item:nth-child(3) .trust-dot { display: none; }
 }

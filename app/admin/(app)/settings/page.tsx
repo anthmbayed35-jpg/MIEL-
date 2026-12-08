@@ -7,7 +7,10 @@ import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { Card, Field, PageHeader, SectionTitle } from "@/components/admin/ui";
 import { SETTINGS_TABS, SubNav } from "@/components/admin/SubNav";
 import { getPrintBranding } from "@/lib/print-branding";
-import { backupNow, saveNotifications, savePolicies, savePrintBranding, saveSecurity, saveStore, seedStoreAction } from "./actions";
+import { getTrustSetting, TRUST_MAX_LEN } from "@/lib/trust-line";
+import { copy } from "@/config/copy";
+import { TrustLineEditor } from "@/components/admin/TrustLineEditor";
+import { backupNow, saveNotifications, savePolicies, savePrintBranding, saveSecurity, saveTrustLine, saveStore, seedStoreAction } from "./actions";
 
 export const metadata = { title: "Settings" };
 
@@ -22,6 +25,7 @@ export default async function SettingsPage() {
   const pol = { ...DEFAULT_POLICIES, ...(s("policies") ?? {}) };
   const security = { require_2fa: false, ...(s("security") ?? {}) } as { require_2fa: boolean };
   const branding = getPrintBranding();
+  const trust = getTrustSetting();
   const owner = admin.role === "owner";
   const backups = owner ? listBackups().slice(0, 5) : [];
   const backupAge = owner ? lastBackupAgeHours() : null;
@@ -98,6 +102,19 @@ export default async function SettingsPage() {
             )}
           </Card>
         </div>
+
+        <Card className="lg:col-span-2">
+          <SectionTitle>Product page: trust line</SectionTitle>
+          <p className="mb-4 text-[14px] text-body">The three facts under ADD TO CART on every product page, on one centred line with an acid dot between them. Only write what is true and confirmed.</p>
+          {lock(
+            <ActionForm action={saveTrustLine} className="space-y-4">
+              <input type="hidden" name="version" value={trust.version} />
+              <TrustLineEditor initial={trust.items ?? copy().product.trust} max={TRUST_MAX_LEN} />
+              {trust.items && <label className="flex min-h-12 items-center gap-3 text-[16px] text-fg"><input type="checkbox" name="reset_trust" className="h-6 w-6 accent-[#DAFC69]" />Go back to the default wording</label>}
+              <SubmitButton variant="lime">Save trust line</SubmitButton>
+            </ActionForm>,
+          )}
+        </Card>
 
         <Card className="lg:col-span-2">
           <SectionTitle>Printed documents: logo and tagline</SectionTitle>
