@@ -8,6 +8,7 @@ import { seedBase } from "@/lib/seed";
 import { getDb, must, type Row } from "@/lib/db";
 import { saveVersioned } from "@/lib/versioned";
 import { TRUST_MAX_LEN } from "@/lib/trust-line";
+import { PLACEHOLDERS, UPDATE_KEYS, UPDATE_LABEL, UPDATE_MAX_LEN } from "@/lib/whatsapp-updates";
 import { deletePrintLogo, getPrintBranding, savePrintLogo } from "@/lib/print-branding";
 import { orFail } from "@/lib/version";
 import type { ActionState } from "@/components/admin/ActionForm";
@@ -150,4 +151,24 @@ async function saveTrustLineImpl(_p: ActionState, fd: FormData): Promise<ActionS
   await audit(admin, "settings_trust_line", "settings", "product_page", { trust: items });
   revalidatePath("/", "layout"); // every product page shows it
   return { ok: "Trust line saved." };
+}
+
+/** The WhatsApp update templates (owner only): per status, with {first_name}, {order_number} and {tracking_link}. A blank template goes back to the default wording. Nothing is sent automatically. */
+export async function saveWhatsappUpdates(_p: ActionState, fd: FormData): Promise<ActionState> {
+  return orFail(() => saveWhatsappUpdatesImpl(_p, fd));
+}
+
+async function saveWhatsappUpdatesImpl(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await requirePerm("settings.write");
+  const value: Record<string, string> = {};
+  for (const k of UPDATE_KEYS) {
+    const t = String(fd.get(k) ?? "").replace(/\r\n/g, "\n").trim();
+    if (t.length > UPDATE_MAX_LEN) return { error: `${UPDATE_LABEL[k]}: too long (${UPDATE_MAX_LEN} characters at most).` };
+    const unknown = (t.match(/\{[^}]*\}/g) ?? []).filter((p) => !(PLACEHOLDERS as readonly string[]).includes(p));
+    if (unknown.length) return { error: `${UPDATE_LABEL[k]}: unknown placeholder ${unknown[0]}. Use ${PLACEHOLDERS.join(", ")}.` };
+    if (t) value[k] = t;
+  }
+  putSetting("whatsapp_updates", value, fd);
+  await audit(admin, "settings_whatsapp_updates", "settings", "whatsapp_updates", { custom: Object.keys(value) });
+  return { ok: "WhatsApp update messages saved." };
 }

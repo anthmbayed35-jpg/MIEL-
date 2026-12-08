@@ -3,13 +3,13 @@
 import { useState } from "react";
 
 /** Copies a link to the clipboard (the admin order page: "Copy customer link"). Never shown in print. */
-export function CopyLinkButton({ value, label = "Copy customer link" }: { value: string; label?: string }) {
+export function CopyLinkButton({ value, label = "Copy customer link", testId = "copy-customer-link" }: { value: string; label?: string; testId?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
       type="button"
       className="pill-btn pill-glass no-print"
-      data-testid="copy-customer-link"
+      data-testid={testId}
       data-link={value}
       onClick={async () => {
         try {

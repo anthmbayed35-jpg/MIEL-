@@ -2,6 +2,8 @@ import "server-only";
 import { getEngine } from "./db";
 
 export type OrderView = {
+  /** the separate token of the tracking page /t/<token> (not the QR code's) */
+  trackingToken: string;
   number: number;
   status: string;
   isTest: boolean;
@@ -26,7 +28,7 @@ export function orderByToken(token: string): OrderView | null {
   const sqlite = getEngine().sqlite;
   const o = sqlite
     .prepare(
-      `SELECT o.id, o.order_number, o.status, o.is_test, o.created_at, o.address, o.customer_notes, o.payment_method,
+      `SELECT o.id, o.tracking_token, o.order_number, o.status, o.is_test, o.created_at, o.address, o.customer_notes, o.payment_method,
               o.subtotal_cents, o.discount_total_cents, o.shipping_fee_cents, o.total_cents, c.name
        FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.public_token = ?`,
     )
@@ -34,6 +36,7 @@ export function orderByToken(token: string): OrderView | null {
   if (!o) return null;
   const items = sqlite.prepare("SELECT name, qty, unit_price_cents FROM order_items WHERE order_id = ?").all(o.id) as { name: string; qty: number; unit_price_cents: number }[];
   return {
+    trackingToken: String(o.tracking_token ?? ""),
     number: Number(o.order_number),
     status: String(o.status),
     isTest: !!o.is_test,

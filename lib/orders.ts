@@ -258,7 +258,7 @@ export function placeOrder(input: CreateOrderInput): PlacedOrder {
     const stamp = input.createdAt ?? new Date().toISOString();
     const order = one(
       q1("orders").insert({
-        order_number: number, customer_id: customer.id, status, payment_method: pay.id, payment_status: "pending", public_token: crypto.randomBytes(16).toString("hex"),
+        order_number: number, customer_id: customer.id, status, payment_method: pay.id, payment_status: "pending", public_token: crypto.randomBytes(16).toString("hex"), tracking_token: crypto.randomBytes(16).toString("hex"),
         subtotal: q.subtotal, discount_total: q.discount, shipping_fee: q.shipping, total: q.total, cod_amount_due: pay.collectOnDelivery ? q.total : 0, cod_collected: false,
         discount_code: q.code ?? null, attribution: aff ? (input.attribution === "link" ? "link" : "code") : null,
         heard_from: input.heardFrom?.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 80) || null,

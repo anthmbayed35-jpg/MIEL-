@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { whatsappUpdateHref } from "@/lib/whatsapp-updates";
 import { can, requirePerm } from "@/lib/auth";
 import { affiliateOptions } from "@/lib/affiliates";
 import type { Row } from "@/lib/db";
@@ -100,7 +101,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         <OrdersTable
           rows={data.orders.map((o: Row) => ({
             id: o.id, number: o.order_number, date: o.created_at, customer: o.customer?.name ?? "—", phone: o.customer?.phone ?? "",
-            region: o.region_name ? `${o.region_name}, ${o.district}` : o.district || o.region, total: Number(o.total), status: o.status, collected: !!o.cod_collected, source: o.source, test: !!o.is_test,
+            region: o.region_name ? `${o.region_name}, ${o.district}` : o.district || o.region, total: Number(o.total), status: o.status, collected: !!o.cod_collected, source: o.source, test: !!o.is_test, waUpdate: whatsappUpdateHref(o as never, o.customer),
             affiliate: o.affiliate ? { id: o.affiliate.id, name: o.affiliate.name, code: o.affiliate.code, discount: Number(o.discount_amount), commission: Number(o.commission_amount), commissionStatus: o.commission_status } : undefined,
           }))}
         />

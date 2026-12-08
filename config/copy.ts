@@ -95,19 +95,48 @@ const SHARED = {
     page: {
       title: "YOUR ORDER",
       line: "FUEL THE GRIND.",
-      sub: "Your sachets are on the way. Keep this page: it follows your order.",
+      sub: "Run it back whenever you are ready.",
+      status: { placed: "Placed", confirmed: "Confirmed", out_for_delivery: "Out for delivery", delivered: (date: string) => `Delivered on ${date}`, cancelled: "Cancelled", refused: "Refused", returned: "Returned" },
+      different: "Choose different flavours",
+      reorderAdded: "Added to your cart.",
+      reorderMissing: (names: string) => `We could not add: ${names}. It is sold out or not available right now. The rest is in your cart.`,
+      reorderNone: "Nothing from this order is available right now. Choose from the lineup instead.",
       steps: { placed: "Placed", confirmed: "Confirmed", out_for_delivery: "Out for delivery", delivered: "Delivered", cancelled: "Cancelled", refused: "Refused", returned: "Returned" },
       cod: (amount: string) => `Cash on delivery: pay ${amount} when your order arrives.`,
       area: "DELIVERY AREA",
       phone: "PHONE",
       whatsapp: "WHATSAPP US ABOUT THIS ORDER",
       again: "ORDER AGAIN",
+      /** The tracking page /t/<token> and the lookup page /track. */
+      track: {
+        title: "TRACK YOUR ORDER",
+        lookupTitle: "Track your order",
+        lookupSub: "Enter your order number and the phone number you used.",
+        orderNumber: "Order number",
+        phone: "Phone number",
+        button: "TRACK",
+        notFound: "We could not find that order. Check the number and the phone and try again.",
+        locked: "Too many tries. Please wait a few minutes, or message us on WhatsApp.",
+        pay: (amount: string) => `Pay ${amount} in cash when your order arrives.`,
+        items: "YOUR ITEMS",
+        confirmBtn: "TRACK YOUR ORDER",
+        copy: "Copy link",
+        copied: "Copied",
+        share: "Share on WhatsApp",
+        shareText: (ref: string, link: string) => `My MIEL+ order ${ref}. Track it here: ${link}`,
+      },
       testLabel: "TEST ORDER",
       testNote: "This is a test order. It is not a real sale.",
       notFoundTitle: "Order not found",
       notFoundText: "We could not find that order. Check the link or the QR code and try again.",
-      print: { scan: "SCAN TO VIEW YOUR ORDER", tagline: "HONEY SPORTS NUTRITION · LEBANON" },
+      print: { scan: "SCAN TO ORDER AGAIN", tagline: "HONEY SPORTS NUTRITION · LEBANON" },
     },
+  },
+  /** JOB (WhatsApp updates the team opens from the admin): the default message per status, with {first_name}, {order_number} and {tracking_link}. Editable in Admin > Settings. Brand voice, no claims. */
+  whatsappUpdates: {
+    confirmed: "Hi {first_name}, it's MIEL+. Your order {order_number} is confirmed. Follow it here: {tracking_link}",
+    out_for_delivery: "Hi {first_name}, it's MIEL+. Your order {order_number} is out for delivery. Follow it here: {tracking_link}",
+    delivered: "Hi {first_name}, it's MIEL+. Your order {order_number} was delivered. Fuel the grind. Details: {tracking_link}",
   },
   /** JOB (header): the floating pill: menu, logo, cart. The menu holds the places a visitor goes and the "shop by moment" panel. */
   nav: { shop: "SHOP THE LINEUP", faq: "FAQ", menu: "MENU", close: "CLOSE MENU", panelTitle: "THE LINEUP", panelAll: "SEE ALL PRODUCTS" },
@@ -444,6 +473,7 @@ export const isLegacyFaq = (items: Qa[] | undefined): boolean =>
 
 /** The ONE JOB of each block (the Purpose column of docs/COPY.md). Keep the intent when editing the words. */
 export const JOBS = {
+  whatsappUpdates: "The message the team opens on WhatsApp for a status change: first name, order number, tracking link. Nothing is sent automatically.",
   order: "Celebrate the order, say what happens next, then offer WhatsApp or more shopping. No claims.",
   hero: "Say what it is and who it is for in 3 seconds, then one button.",
   ticker: "The true facts that make it feel safe to tap, always moving.",

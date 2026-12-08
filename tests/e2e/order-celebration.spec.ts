@@ -27,7 +27,7 @@ test("plays once: confetti and the sequence on the first view, none after a refr
   await expect(confetti(page)).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Order placed");
   await expect(page.locator("#cele-ref")).toHaveText(/MP-\d+/);
-  for (const sel of [".cele-head", ".cele-card >> nth=0", ".cele-actions"]) {
+  for (const sel of [".cele-head", ".cele-card >> nth=0", ".cele-actions >> nth=1"]) {
     expect(await page.locator(sel).evaluate((e) => getComputedStyle(e).opacity), sel).toBe("1");
   }
   await expect(page.getByRole("link", { name: "CONTINUE SHOPPING" })).toBeVisible();
@@ -37,7 +37,7 @@ test("plays once: confetti and the sequence on the first view, none after a refr
   expect(await page.evaluate(() => document.documentElement.hasAttribute("data-cele"))).toBe(false);
   await page.waitForTimeout(800);
   await expect(confetti(page)).toHaveCount(0);
-  await expect(page.locator(".cele-actions")).toBeVisible();
+  await expect(page.locator(".cele-actions").last()).toBeVisible();
   expect(errors).toEqual([]);
   await ctx.close();
 });
@@ -54,7 +54,7 @@ test("reduced motion: a plain fade, no confetti, final content at once", async (
   await expect(page.locator("html")).toHaveAttribute("data-cele", "fade");
   await page.waitForTimeout(1200);
   await expect(confetti(page)).toHaveCount(0);
-  await expect(page.locator(".cele-actions")).toBeVisible();
+  await expect(page.locator(".cele-actions").last()).toBeVisible();
   expect(await page.locator(".cele-head").evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
   expect(errors).toEqual([]);
   await ctx.close();

@@ -8,10 +8,12 @@ import { NEXT_STATUS, ORDER_STATUSES, STATUS_LABEL, type OrderStatus } from "@/l
 import { Card, KV, Money, PageHeader, PayBadge, PillLink, SectionTitle, StatusBadge } from "@/components/admin/ui";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { getEngine } from "@/lib/db";
-import { customerOrderUrl, ensureOrderToken } from "@/lib/order-link";
+import { customerOrderUrl, ensureOrderToken, ensureTrackingToken, trackingUrl } from "@/lib/order-link";
+import { whatsappUpdateHref } from "@/lib/whatsapp-updates";
+import { WhatsAppUpdateButton } from "@/components/admin/WhatsAppUpdateButton";
 import { qrSvg } from "@/lib/qr";
 import { CopyLinkButton } from "@/components/admin/CopyLinkButton";
-import { addComment, cancelOrder, changeStatus, regenerateCustomerLink, returnOrder, saveDelivery, toggleCod } from "../actions";
+import { addComment, cancelOrder, changeStatus, regenerateCustomerLink, regenerateTrackingLink, returnOrder, saveDelivery, toggleCod } from "../actions";
 
 export const metadata = { title: "Order" };
 
@@ -27,6 +29,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const status = o.status as OrderStatus;
   const customerUrl = customerOrderUrl(ensureOrderToken(String(o.id)));
   const qr = await qrSvg(customerUrl);
+  const trackUrl = trackingUrl(ensureTrackingToken(String(o.id)));
+  const waUpdate = whatsappUpdateHref(o as never, customer);
   const next = NEXT_STATUS[status];
   const closed = ["cancelled", "returned", "refused"].includes(status);
   const msg = customerStatusMessage({ number: o.order_number, status, total: Number(o.cod_amount_due), customerName: customer?.name ?? "there", tracking: o.tracking_number, cod: !o.cod_collected });
@@ -39,6 +43,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         actions={
           <>
             {customer && <a href={waLink(customer.phone, msg)} target="_blank" rel="noopener noreferrer" className="pill-btn pill-glass">Message on WhatsApp</a>}
+            {waUpdate && <WhatsAppUpdateButton href={waUpdate} orderId={String(o.id)} />}
             <PillLink href={`/admin/print?type=packing&ids=${o.id}`} variant="glass">Packing slip</PillLink>
             <PillLink href={`/admin/print?type=invoice&ids=${o.id}`} variant="glass">Invoice</PillLink>
           </>
@@ -133,17 +138,38 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
         <div className="space-y-5">
           <Card className="no-print">
-            <SectionTitle>Customer order page</SectionTitle>
-            <p className="text-[14px] text-body">The QR code on the invoice and packing slip opens this private page. Anyone with the link can see it, so share it only with the customer.</p>
+            <SectionTitle>QR code and tracking</SectionTitle>
+            <p className="mono">QR CODE: ORDER AGAIN</p>
+            <p className="mt-1 text-[14px] text-body">The QR code on the invoice and packing slip opens the order-again page. Anyone with the link can see it, so share it only with the customer.</p>
             <div className="mt-3 w-[160px] rounded-xl bg-white p-1" data-testid="admin-qr" dangerouslySetInnerHTML={{ __html: qr }} />
+            <p className="mt-3 text-[15px] text-fg" data-testid="qr-stats">
+              {Number(o.qr_scan_count) > 0
+                ? `QR scanned ${o.qr_scan_count} time${Number(o.qr_scan_count) === 1 ? "" : "s"}, last on ${new Date(String(o.qr_last_scanned_at)).toLocaleString("en-GB", { timeZone: "Asia/Beirut", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}`
+                : "QR not scanned yet"}
+              {Number(o.reorder_clicks) > 0 ? `; reordered from this page ${o.reorder_clicks} time${Number(o.reorder_clicks) === 1 ? "" : "s"}` : ""}.
+            </p>
             <div className="mt-3 flex flex-wrap gap-3">
-              <CopyLinkButton value={customerUrl} />
-              <a href={customerUrl} target="_blank" rel="noopener noreferrer" className="pill-btn pill-glass">Open customer page</a>
+              <CopyLinkButton value={customerUrl} label="Copy QR link" />
+              <a href={customerUrl} target="_blank" rel="noopener noreferrer" className="pill-btn pill-glass">Open QR page</a>
             </div>
             <ActionForm action={regenerateCustomerLink} className="mt-3">
               <input type="hidden" name="id" value={o.id} />
-              <SubmitButton variant="glass" confirm="Create a new customer link? The old link and every QR code already printed with it will stop working.">Regenerate link</SubmitButton>
+              <SubmitButton variant="glass" confirm="Create a new QR link? The old link and every QR code already printed with it will stop working. The tracking link is not affected.">Regenerate QR link</SubmitButton>
             </ActionForm>
+
+            <div className="mt-6 border-t border-white/10 pt-5">
+              <p className="mono">TRACKING LINK</p>
+              <p className="mt-1 text-[14px] text-body">A separate link with the status timeline. The customer gets it on the confirmation screen and in your WhatsApp updates.</p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                <CopyLinkButton value={trackUrl} label="Copy tracking link" testId="copy-tracking-link" />
+                <a href={trackUrl} target="_blank" rel="noopener noreferrer" className="pill-btn pill-glass" data-testid="open-tracking">Open tracking page</a>
+                {waUpdate && <WhatsAppUpdateButton href={waUpdate} orderId={String(o.id)} />}
+              </div>
+              <ActionForm action={regenerateTrackingLink} className="mt-3">
+                <input type="hidden" name="id" value={o.id} />
+                <SubmitButton variant="glass" confirm="Create a new tracking link? The old tracking link will stop working. The QR code is not affected.">Regenerate tracking link</SubmitButton>
+              </ActionForm>
+            </div>
           </Card>
 
           <Card>

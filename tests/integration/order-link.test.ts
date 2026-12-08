@@ -6,6 +6,7 @@ vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { CartProvider } from "@/components/CartProvider";
 import jsQR from "jsqr";
 import sharp from "sharp";
 import { getEngine } from "../../lib/db/core";
@@ -66,10 +67,10 @@ describe("the customer order page data and markup", () => {
     expect(v).toMatchObject({ number: 1001, firstName: "Mira", phoneMasked: "+961 ** *** 859", total: 35 });
     expect(JSON.stringify(v)).not.toMatch(/Hamra|cinema|dog bites|3555859|03 555|\+96103/);
 
-    const { default: Page } = await import("@/app/o/[token]/page");
-    const html = renderToStaticMarkup(createElement("div", null, await Page({ params: Promise.resolve({ token }) })));
+    const { default: Page } = await import("@/app/(store)/o/[token]/page");
+    const html = renderToStaticMarkup(createElement(CartProvider, { products: [], children: await Page({ params: Promise.resolve({ token }) }) }));
     expect(html).toContain("MP-1001");
-    expect(html).toContain("+961 ** *** 859");
+    expect(html).not.toContain("+961 ** *** 859"); // the QR page shows no phone at all
     expect(html).toContain("Mira");
     for (const secret of ["Hamra", "cinema", "dog bites", "03 555", "961035", "3555859", "google.com/maps"]) expect(html, secret).not.toContain(secret);
   });

@@ -4,10 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { audit } from "@/lib/audit";
 import { requirePerm } from "@/lib/auth";
-import { getDb, must, type Row } from "@/lib/db";
+import { getDb, getEngine, must, type Row } from "@/lib/db";
 import { formVersion, guarded, orFail } from "@/lib/version";
 import { addEvent, createOrder, setOrderStatus } from "@/lib/orders";
-import { regenerateOrderToken } from "@/lib/order-link";
+import { regenerateOrderToken, regenerateTrackingToken } from "@/lib/order-link";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/status";
 import type { ActionState } from "@/components/admin/ActionForm";
 
@@ -165,4 +165,24 @@ export async function regenerateCustomerLink(_p: ActionState, fd: FormData): Pro
   await audit(admin, "order_link_regenerate", "order", id, {}); // the token itself is never logged
   done(id);
   return { ok: "New customer link created. The old link and the QR codes printed with it no longer work." };
+}
+
+/** A new tracking link for the customer. The old tracking link stops working; the QR code's link is not touched. */
+export async function regenerateTrackingLink(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await requirePerm("orders.write");
+  const id = String(fd.get("id") ?? "");
+  const token = regenerateTrackingToken(id);
+  if (!token) return { error: "Order not found." };
+  await audit(admin, "order_tracking_link_regenerate", "order", id, {}); // the token itself is never logged
+  done(id);
+  return { ok: "New tracking link created. The old tracking link no longer works (the QR code is unchanged)." };
+}
+
+/** The admin opened the WhatsApp update for this order: write it in the order history (nothing is sent by the system). */
+export async function logWhatsappUpdate(orderId: string): Promise<void> {
+  const admin = await requirePerm("orders.write");
+  const o = getEngine().sqlite.prepare("SELECT status FROM orders WHERE id = ?").get(String(orderId)) as { status: string } | undefined;
+  if (!o) return;
+  await addEvent(String(orderId), "delivery", `WhatsApp update opened (${o.status.replace(/_/g, " ")})`, admin.email);
+  done(String(orderId));
 }

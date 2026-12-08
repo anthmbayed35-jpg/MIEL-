@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { bulkStatus } from "@/app/admin/(app)/orders/actions";
 import { ORDER_STATUSES, STATUS_LABEL, type OrderStatus } from "@/lib/status";
+import { WhatsAppUpdateButton } from "./WhatsAppUpdateButton";
 import { DataTable, Money, PayBadge, StatusBadge, Empty, type Col } from "./ui";
 
 export type OrderRow = {
@@ -18,6 +19,8 @@ export type OrderRow = {
   collected: boolean;
   source: string;
   test?: boolean;
+  /** wa.me link with the update for the current status already written (null: nothing to send for this status) */
+  waUpdate?: string | null;
   /** The affiliate whose code was used, with what it earned: shown in the list so a team member sees it without opening the order. */
   affiliate?: { id: string; name: string; code: string; discount: number; commission: number; commissionStatus: string | null };
 };
@@ -54,6 +57,10 @@ export function OrdersTable({ rows }: { rows: OrderRow[] }) {
     { key: "total", label: "Total", render: (r) => <Money value={r.total} className="text-[18px]" />, className: "tnum" },
     { key: "pay", label: "Payment", render: (r) => (["cancelled", "refused", "draft"].includes(r.status) ? <span className="text-muted">—</span> : <PayBadge collected={r.collected} refunded={r.status === "returned" && r.collected} />) },
     { key: "status", label: "Status", render: (r) => <StatusBadge status={r.status} /> },
+    {
+      key: "wa", label: "WhatsApp", noLink: true,
+      render: (r) => (r.waUpdate ? <WhatsAppUpdateButton href={r.waUpdate} orderId={r.id} className="pill-btn pill-glass" label="WhatsApp update" /> : <span className="text-muted">—</span>),
+    },
     {
       key: "sel", label: "Select", noLink: true, className: "w-12",
       render: (r) => (

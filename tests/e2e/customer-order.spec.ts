@@ -51,13 +51,12 @@ test("the customer page at 390px: private, no overflow, a masked phone and the a
   expect(res?.headers()["x-robots-tag"]).toMatch(/noindex/);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(`MP-${o!.order_number}`);
-  await expect(page.getByTestId("tracker")).toBeVisible();
-  await expect(page.getByRole("link", { name: "ORDER AGAIN" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "ORDER AGAIN" })).toBeVisible();
+  await expect(page.getByTestId("tracker")).toHaveCount(0); // tracking has its own page
   await expect(page.getByRole("link", { name: /WHATSAPP US ABOUT THIS ORDER/ })).toBeVisible();
   const html = (await page.content()) + (await page.locator("body").innerText());
   const digits = o!.phone.replace(/\D/g, "");
   for (const secret of [SECRET_STREET, SECRET_NOTE, digits, o!.phone, "google.com/maps"]) expect(html, secret).not.toContain(secret);
-  await expect(page.locator("body")).toContainText(/\+961 \*\* \*\*\* \d{3}/);
   await noOverflow(page);
   const p = shots("customer-390");
   if (p) await page.screenshot({ path: p, fullPage: true });
@@ -120,14 +119,14 @@ test("admin: the order page has the QR code, copy, open and regenerate; regenera
   await page.goto(`/admin/orders/${o!.id}`);
   await expect(page.getByTestId("admin-qr").locator("svg")).toBeVisible();
   await expect(page.getByTestId("copy-customer-link")).toHaveAttribute("data-link", new RegExp(`/o/${o!.public_token}$`));
-  const open = page.getByRole("link", { name: "Open customer page" });
+  const open = page.getByRole("link", { name: "Open QR page" });
   await expect(open).toHaveAttribute("target", "_blank");
   await expect(open).toHaveAttribute("href", new RegExp(`/o/${o!.public_token}$`));
   const p = shots("admin-order-qr");
   if (p) await page.screenshot({ path: p, fullPage: true });
 
   page.once("dialog", (d) => void d.accept());
-  await page.getByRole("button", { name: "Regenerate link" }).click();
+  await page.getByRole("button", { name: "Regenerate QR link" }).click();
   await expect(page.getByText(/New customer link created/)).toBeVisible();
   const fresh = one<{ public_token: string }>("SELECT public_token FROM orders WHERE id = ?", o!.id)!.public_token;
   expect(fresh).not.toBe(o!.public_token);
@@ -148,6 +147,7 @@ test("print views: the real logo, a QR per order, no URL text, nothing outside t
       await page.goto(`/admin/print?ids=${ids}&type=${type}`);
       await page.emulateMedia({ media: "print" });
       await expect(page.getByTestId("order-qr")).toHaveCount(rows.length);
+      await expect(page.locator(".print-area")).toContainText("SCAN TO ORDER AGAIN");
       await expect(page.getByTestId("print-logo").first()).toBeVisible();
       expect(await page.getByTestId("print-logo").first().evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
       const html = await page.content();

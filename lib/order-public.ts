@@ -12,6 +12,10 @@ export function maskPhone(phone: string | null | undefined): string {
 
 export type TrackStep = { key: "placed" | "confirmed" | "out_for_delivery" | "delivered"; at: string | null; done: boolean; current: boolean };
 export type PublicOrder = {
+  /** when the order was delivered (a status line on the QR page) */
+  deliveredAt: string | null;
+  /** the amount the courier collects (cash on delivery, not yet delivered or ended), else null */
+  payDue: number | null;
   number: number;
   isTest: boolean;
   createdAt: string;
@@ -37,14 +41,15 @@ const STEP_STATUSES = [["placed", ["new", "draft"]], ["confirmed", ["confirmed",
  * What the CUSTOMER may see of their own order, found only by its private token. The query selects only these fields: no street address, landmark,
  * note, email, full phone number, internal ids, partner, tracking or admin data, and never another order.
  */
-export function publicOrderByToken(token: string): PublicOrder | null {
+export function publicOrderByToken(token: string, kind: "qr" | "track" = "qr"): PublicOrder | null {
   if (!TOKEN_RE.test(token)) return null;
+  const column = kind === "track" ? "o.tracking_token" : "o.public_token"; // two separate tokens: the QR code's and the tracking page's
   const sqlite = getEngine().sqlite;
   const o = sqlite
     .prepare(
       `SELECT o.id, o.order_number, o.status, o.is_test, o.created_at, o.delivered_at, o.payment_method, o.subtotal_cents, o.discount_total_cents,
               o.shipping_fee_cents, o.total_cents, o.region, o.district, o.region_name, c.name, c.phone
-       FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.public_token = ?`,
+       FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE ${column} = ?`,
     )
     .get(token) as Record<string, string | number | null> | undefined;
   if (!o || o.status === "draft") return null;
@@ -63,6 +68,8 @@ export function publicOrderByToken(token: string): PublicOrder | null {
   const area = [o.region_name, o.district].map((x) => String(x ?? "").trim()).find(Boolean) || String(o.region ?? "").trim();
   return {
     number: Number(o.order_number),
+    deliveredAt: o.delivered_at ? String(o.delivered_at) : null,
+    payDue: String(o.payment_method) === "cod" && !ended && status !== "delivered" ? Number(o.total_cents) / 100 : null,
     isTest: !!o.is_test,
     createdAt: String(o.created_at),
     firstName: String(o.name ?? "").trim().split(/\s+/)[0] ?? "",

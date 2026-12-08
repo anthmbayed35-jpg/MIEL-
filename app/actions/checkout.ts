@@ -217,7 +217,7 @@ export async function placeOrder(input: PlaceInput): Promise<PlaceResult> {
     const token = String(order.public_token);
     if (test) return { ok: true, orderNumber: ref, token, whatsappUrl: "", total: quote.total, test: true }; // no WhatsApp, no alert email
     void notifyNewOrder({ number: order.order_number, total: quote.total, customer: name, phone, region: zoneName, lines: quote.lines });
-    void notifyCustomerOrder({ email, number: order.order_number, total: quote.total, name, link: absoluteUrl(`/o/${token}`), lines: quote.lines });
+    void notifyCustomerOrder({ email, number: order.order_number, total: quote.total, name, link: absoluteUrl(`/t/${String(order.tracking_token)}`), lines: quote.lines });
     return { ok: true, orderNumber: ref, token, whatsappUrl: waLink(wa, text), total: quote.total };
   } catch (e) {
     return bad(e instanceof Error && e.message ? e.message : "Could not place the order. Please try again or message us on WhatsApp.");

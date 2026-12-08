@@ -9,8 +9,9 @@ import { SETTINGS_TABS, SubNav } from "@/components/admin/SubNav";
 import { getPrintBranding } from "@/lib/print-branding";
 import { getTrustSetting, TRUST_MAX_LEN } from "@/lib/trust-line";
 import { copy } from "@/config/copy";
+import { getUpdateTemplates, PLACEHOLDERS, UPDATE_KEYS, UPDATE_LABEL, UPDATE_MAX_LEN } from "@/lib/whatsapp-updates";
 import { TrustLineEditor } from "@/components/admin/TrustLineEditor";
-import { backupNow, saveNotifications, savePolicies, savePrintBranding, saveSecurity, saveTrustLine, saveStore, seedStoreAction } from "./actions";
+import { backupNow, saveNotifications, savePolicies, savePrintBranding, saveSecurity, saveTrustLine, saveWhatsappUpdates, saveStore, seedStoreAction } from "./actions";
 
 export const metadata = { title: "Settings" };
 
@@ -26,6 +27,7 @@ export default async function SettingsPage() {
   const security = { require_2fa: false, ...(s("security") ?? {}) } as { require_2fa: boolean };
   const branding = getPrintBranding();
   const trust = getTrustSetting();
+  const updates = getUpdateTemplates();
   const owner = admin.role === "owner";
   const backups = owner ? listBackups().slice(0, 5) : [];
   const backupAge = owner ? lastBackupAgeHours() : null;
@@ -114,6 +116,29 @@ export default async function SettingsPage() {
               <SubmitButton variant="lime">Save trust line</SubmitButton>
             </ActionForm>,
           )}
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <SectionTitle>WhatsApp updates to customers</SectionTitle>
+          <p className="mb-4 text-[14px] text-body">The message the team opens in WhatsApp from an order (the &ldquo;Send WhatsApp update&rdquo; button, also on each row of the orders list). Nothing is sent automatically: you tap send in WhatsApp. Placeholders: <span className="mono">{PLACEHOLDERS.join("  ")}</span>. Leave a box empty to use the default wording.</p>
+          {lock(
+            <ActionForm action={saveWhatsappUpdates} className="space-y-4">
+              <input type="hidden" name="version" value={updates.version} />
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                {UPDATE_KEYS.map((k) => (
+                  <Field key={k} label={UPDATE_LABEL[k]} hint={k === "confirmed" ? "Also used for new and packed orders." : undefined}>
+                    <textarea name={k} rows={6} maxLength={UPDATE_MAX_LEN} defaultValue={updates.templates[k]} className="a-input" />
+                  </Field>
+                ))}
+              </div>
+              <SubmitButton variant="lime">Save WhatsApp messages</SubmitButton>
+            </ActionForm>,
+          )}
+          <div className="mt-6 flex min-h-12 flex-wrap items-center gap-3 opacity-60" aria-disabled="true" data-testid="email-updates-row">
+            <span className="text-[16px] text-fg">Email updates (needs mail setup)</span>
+            <span className="status st-new">Not available yet</span>
+          </div>
+          <p className="text-[13px] text-muted">Not available yet. A later option once email sending is set up.</p>
         </Card>
 
         <Card className="lg:col-span-2">

@@ -30,6 +30,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const admin = await requireAdmin();
   const newApplications = can(admin.role, "affiliates.read") ? (getEngine().sqlite.prepare("SELECT COUNT(*) AS n FROM affiliate_applications WHERE status = 'new'").get() as { n: number }).n : 0;
   const sp = await searchParams;
+  const reorders = (getEngine().sqlite.prepare("SELECT COALESCE(SUM(reorder_clicks), 0) AS n FROM orders WHERE is_test = 0").get() as { n: number }).n;
   const d = await dashboard();
   const first = admin.name.split(" ")[0];
   const maxFlavor = Math.max(1, ...d.flavors.map((f) => f.revenue));
@@ -45,6 +46,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <span className="accent">Review →</span>
         </Link>
       )}
+      <p className="mb-4 text-[14px] text-body" data-testid="reorders-from-qr">Reorders from QR: <span className="text-fg">{reorders}</span></p>
       {can(admin.role, "products.write") && <ImageHealthCard />}
       {sp.denied && <Flash error={`Your role doesn't have access to that area (${sp.denied}).`} />}
 

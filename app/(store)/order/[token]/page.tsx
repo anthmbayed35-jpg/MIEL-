@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getCatalog } from "@/lib/catalog";
@@ -11,6 +12,8 @@ import { waLink } from "@/lib/phone";
 import { previewAdmin } from "@/lib/preview";
 import { copy } from "@/config/copy";
 import { OrderCelebration } from "@/components/order/OrderCelebration";
+import { TrackActions } from "@/components/order/TrackActions";
+import { trackingUrl } from "@/lib/order-link";
 import { STATUS_LABEL, type OrderStatus } from "@/lib/status";
 import { Blobs } from "@/components/Blobs";
 import { Header } from "@/components/Header";
@@ -40,6 +43,9 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
   const canReplay = !!(await previewAdmin());
   // runs before the first paint: the first view of this order plays the sequence, a refresh shows the final state
   const flagScript = `(function(){try{var d=document.documentElement,k="miel-cele:"+${JSON.stringify(ref)},r=matchMedia("(prefers-reduced-motion: reduce)").matches;if(localStorage.getItem(k))return;localStorage.setItem(k,"1");d.setAttribute("data-cele",r?"fade":"play")}catch(e){}})()`;
+  const track = copy().order.page.track;
+  const trackLink = trackingUrl(o.trackingToken);
+  const shareHref = `https://wa.me/?text=${encodeURIComponent(track.shareText(ref, trackLink))}`;
   const wa = waLink(cat.store.whatsapp, `Hi MIEL+, this is ${first}. About my order ${ref}.`);
   return (
     <>
@@ -129,7 +135,13 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
             {o.notes && <p className="body-lg mt-2">Notes: {o.notes}</p>}
           </section>
 
-          <div className="cele-actions mt-8 flex flex-col gap-3 md:flex-row md:justify-center">
+          <div className="cele-actions mt-8 space-y-3">
+            <Link href={`/t/${o.trackingToken}`} className="btn btn-block" data-testid="track-order">
+              {track.confirmBtn}
+            </Link>
+            <TrackActions link={trackLink} shareHref={shareHref} labels={{ copy: track.copy, copied: track.copied, share: track.share }} />
+          </div>
+          <div className="cele-actions mt-3 flex flex-col gap-3 md:flex-row md:justify-center">
             {!o.isTest && (
               <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-dark">
                 {t.whatsapp}
