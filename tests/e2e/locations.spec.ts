@@ -102,7 +102,7 @@ test("admin: every order shows its governorate, district and region, with the fi
     await expect(admin.getByTestId("loc-governorate")).toHaveText(o.gov);
     await expect(admin.getByTestId("loc-district")).toHaveText(o.district);
     await expect(admin.getByTestId("loc-region")).toHaveText(o.region);
-    const href = await admin.getByRole("link", { name: /Open in Google Maps/ }).getAttribute("href");
+    const href = await admin.getByRole("link", { name: /Open in Maps/ }).getAttribute("href");
     expect(href).toMatch(/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
     expect(decodeURIComponent(href!)).toContain(o.region); // the full address text, no API key
     expect(decodeURIComponent(href!)).toContain(o.district);

@@ -295,7 +295,7 @@ describe("admin: hide / show, rename, add a region, counts, filters", () => {
     expect(html).toContain("Bekaa");
     expect(html).toContain("Zahle");
     expect(html).toContain('data-testid="loc-region"');
-    expect(html).toContain("Open in Google Maps");
+    expect(html).toContain("Open in Maps");
     expect(html).not.toContain("customer&#x27;s pin"); // no pin was dropped
   });
 });

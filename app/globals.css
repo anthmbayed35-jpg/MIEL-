@@ -324,7 +324,9 @@ textarea.a-input { border-radius: 18px; }
   .print-area, .print-area * { visibility: visible; }
   .print-area { position: absolute; inset: 0; background: #fff; color: #000; padding: 24px; }
   .no-print { display: none !important; }
+  .print-area section { max-width: 100%; overflow-wrap: anywhere; }
 }
+@page { margin: 12mm; }
 
 /* Top of the page: preview bar (sticky, admins only) > ambassador strip (scrolls away) > floating header (sticky below the bar).
    TopOffsets (components/TopBars.tsx) measures them and sets --preview-h, --strip-h, --header-h and --top-offset on <html>. */

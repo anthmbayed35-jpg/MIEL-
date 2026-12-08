@@ -153,7 +153,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               <p className="mt-1 text-[14px] text-body">{o.region}</p>
             )}
             <div className="mt-2 flex flex-wrap gap-x-5">
-              <a href={mapUrl(o.address, o.region_name ? "" : o.region)} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-12 items-center text-[15px]">Open in Google Maps ↗</a>
+              <a href={mapUrl(o.address, o.region_name ? "" : o.region)} target="_blank" rel="noopener noreferrer" className="link no-print inline-flex min-h-12 items-center text-[15px]">Open in Maps ↗</a>
               {o.pin_link && <a href={String(o.pin_link)} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-12 items-center text-[15px]" data-testid="pin-link">Open the customer&apos;s pin ↗</a>}
             </div>
             {o.pin_link && o.pin_lat != null && <p className="text-[14px] text-body" data-testid="pin-coords">Pin: {Number(o.pin_lat).toFixed(6)}, {Number(o.pin_lon).toFixed(6)} (dropped by the customer for the courier)</p>}

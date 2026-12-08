@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requirePerm } from "@/lib/auth";
-import { mapUrl, orderDetail } from "@/lib/queries";
+import { orderDetail } from "@/lib/queries";
 import { PrintButton } from "@/components/admin/PrintButton";
 
 export const metadata = { title: "Print" };
@@ -35,20 +35,18 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
               </div>
             </div>
             <div className="mt-5 grid grid-cols-2 gap-6">
-              <div>
+              <div className="min-w-0">
                 <p className="text-[13px] font-bold uppercase tracking-widest">Deliver to</p>
                 <p className="text-[16px] font-semibold">{customer?.name}</p>
-                <p>{customer?.phone}</p>
-                <p>{o.address}</p>
-                <p>{o.region}</p>
-                <p className="text-[13px] text-neutral-600">{mapUrl(o.address, o.region)}</p>
+                <p className="break-words [overflow-wrap:anywhere]">{customer?.phone}</p>
+                <p className="break-words [overflow-wrap:anywhere]">{[o.address, o.region].filter(Boolean).join(", ")}</p>
               </div>
-              <div className="text-right">
+              <div className="min-w-0 text-right">
                 <p className="text-[13px] font-bold uppercase tracking-widest">Payment</p>
                 <p className="font-semibold">Cash on delivery</p>
                 {!o.cod_collected && <p className="text-[18px] font-bold">Collect ${Number(o.cod_amount_due).toFixed(2)}</p>}
                 {o.cod_collected && <p>Paid</p>}
-                {o.tracking_number && <p>Tracking: {o.tracking_number}</p>}
+                {o.tracking_number && <p className="[overflow-wrap:anywhere]">Tracking: {o.tracking_number}</p>}
               </div>
             </div>
             <table className="mt-6 w-full border-collapse">
@@ -60,7 +58,7 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
               <tbody>
                 {items.map((i) => (
                   <tr key={i.id} className="border-b border-neutral-300">
-                    <td className="py-2 font-semibold">{i.name}<span className="font-normal text-neutral-600"> · 12 sachets</span></td>
+                    <td className="py-2 font-semibold [overflow-wrap:anywhere]">{i.name}<span className="font-normal text-neutral-600"> · 12 sachets</span></td>
                     <td className="py-2 text-center">{i.qty}</td>
                     {invoice && <><td className="py-2 text-right">${Number(i.unit_price).toFixed(2)}</td><td className="py-2 text-right">${(i.qty * Number(i.unit_price)).toFixed(2)}</td></>}
                   </tr>
@@ -75,7 +73,7 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
                 <div className="flex justify-between border-t-2 border-black pt-1 text-[18px] font-bold"><dt>Total (USD)</dt><dd>${Number(o.total).toFixed(2)}</dd></div>
               </dl>
             )}
-            {o.customer_notes && <p className="mt-6 border border-black p-3"><b>Customer note:</b> {o.customer_notes}</p>}
+            {o.customer_notes && <p className="mt-6 border border-black p-3 [overflow-wrap:anywhere]"><b>Customer note:</b> {o.customer_notes}</p>}
             <p className="mt-10 text-center text-[13px] uppercase tracking-widest">Fuel the grind. Thank you for ordering from MIEL+.</p>
           </section>
         ))}
