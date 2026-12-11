@@ -1,4 +1,5 @@
 import { getCatalog } from "@/lib/catalog";
+import { policyLinks } from "@/lib/policies";
 import { checkoutTree, searchIndexVersion } from "@/lib/locations";
 import { activePaymentMethods } from "@/lib/payments";
 import { Blobs } from "@/components/Blobs";
@@ -22,7 +23,7 @@ export default async function CheckoutPage() {
           <h1 className="display h-section mb-8">
             Almost there<span className="accent">.</span>
           </h1>
-          <CheckoutForm methods={methods} whatsapp={cat.store.whatsapp} tree={checkoutTree()} indexVersion={searchIndexVersion()} mapsKey={process.env.GOOGLE_MAPS_API_KEY ?? ""} />
+          <CheckoutForm methods={methods} whatsapp={cat.store.whatsapp} tree={checkoutTree()} indexVersion={searchIndexVersion()} mapsKey={process.env.GOOGLE_MAPS_API_KEY ?? ""} legal={["terms", "shipping", "returns"].map((s) => policyLinks().find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p)} />
         </div>
       </main>
       <Footer store={cat.store} navLinks={cat.navLinks} lineupHref={cat.lineupHref} policies={cat.policies} />

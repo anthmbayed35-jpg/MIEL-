@@ -8,6 +8,7 @@ import { seedBase } from "@/lib/seed";
 import { getDb, must, type Row } from "@/lib/db";
 import { saveVersioned } from "@/lib/versioned";
 import { TRUST_MAX_LEN } from "@/lib/trust-line";
+import { BUSINESS_FIELDS } from "@/lib/policies";
 import { PLACEHOLDERS, UPDATE_KEYS, UPDATE_LABEL, UPDATE_MAX_LEN } from "@/lib/whatsapp-updates";
 import { deletePrintLogo, getPrintBranding, savePrintLogo } from "@/lib/print-branding";
 import { orFail } from "@/lib/version";
@@ -75,21 +76,6 @@ async function saveNotificationsImpl(_p: ActionState, fd: FormData): Promise<Act
   return { ok: "Notification preferences saved." };
 }
 
-export async function savePolicies(_p: ActionState, fd: FormData): Promise<ActionState> {
-  return orFail(() => savePoliciesImpl(_p, fd));
-}
-
-async function savePoliciesImpl(_p: ActionState, fd: FormData): Promise<ActionState> {
-  const admin = await requirePerm("settings.write");
-  putSetting("policies", {
-    shipping: String(fd.get("shipping") ?? ""), returns: String(fd.get("returns") ?? ""), privacy: String(fd.get("privacy") ?? ""), terms: String(fd.get("terms") ?? ""),
-  }, fd);
-  await audit(admin, "settings_policies", "settings", "policies");
-  revalidatePath("/", "layout");
-  return { ok: "Policy pages saved. They are live at /policies/shipping, /returns, /privacy and /terms." };
-}
-
-/** Owner-only: require 2FA for every team member. People without it are sent to set it up at their next request. */
 export async function saveSecurity(_p: ActionState, fd: FormData): Promise<ActionState> {
   return orFail(() => saveSecurityImpl(_p, fd));
 }
@@ -171,4 +157,24 @@ async function saveWhatsappUpdatesImpl(_p: ActionState, fd: FormData): Promise<A
   putSetting("whatsapp_updates", value, fd);
   await audit(admin, "settings_whatsapp_updates", "settings", "whatsapp_updates", { custom: Object.keys(value) });
   return { ok: "WhatsApp update messages saved." };
+}
+
+/** The business details that fill the {placeholders} of the policy pages (owner only). Unknown values stay empty: nothing is guessed. */
+export async function saveBusinessDetails(_p: ActionState, fd: FormData): Promise<ActionState> {
+  return orFail(() => saveBusinessDetailsImpl(_p, fd));
+}
+
+async function saveBusinessDetailsImpl(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await requirePerm("settings.write");
+  const value: Record<string, string> = {};
+  for (const f of BUSINESS_FIELDS) value[f.key] = String(fd.get(f.key) ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
+  if (value.whatsapp) {
+    value.whatsapp = value.whatsapp.replace(/\D/g, "");
+    if (value.whatsapp.length < 8 || value.whatsapp.length > 15) return { error: "WhatsApp number: digits only with country code, for example 96170123456." };
+  }
+  if (value.contact_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.contact_email)) return { error: "That email address does not look right." };
+  putSetting("business", value, fd);
+  await audit(admin, "settings_business", "settings", "business", { filled: Object.entries(value).filter(([, v]) => v).map(([k]) => k) });
+  revalidatePath("/", "layout");
+  return { ok: "Business details saved. The policy pages are updated." };
 }

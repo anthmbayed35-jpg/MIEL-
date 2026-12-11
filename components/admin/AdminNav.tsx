@@ -28,6 +28,7 @@ const MAIN: Item[] = [
   { href: "/admin/inventory", label: "Inventory", perm: "inventory.read", icon: "M3 7l9-4 9 4v10l-9 4-9-4V7Zm9 2 6-2.7M12 9v11M12 9 6 6.3" },
   { href: "/admin/marketing", label: "Marketing", perm: "marketing.manage", icon: "M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Zm13-3a5 5 0 0 1 0 8" },
   { href: "/admin/storefront", label: "Storefront", perm: "content.manage", icon: "M3 5h18v11H3V5Zm5 14h8M12 16v3" },
+  { href: "/admin/policies", label: "Policies", perm: "content.manage", icon: "M7 3h8l4 4v14H7V3Zm8 0v4h4M10 12h6m-6 4h6" },
   { href: "/admin/analytics", label: "Analytics", perm: "analytics.read", icon: "M4 20V10m6 10V4m6 16v-7m4 7H2" },
   { href: "/admin/settings", label: "Settings", perm: "settings.read", icon: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-2.5.1-1 2-1.5-2-3.5-2.4.8a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.3a7 7 0 0 0-1.7 1l-2.4-.8-2 3.5 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.5 2.4-.8a7 7 0 0 0 1.7 1L11 21h4l.4-2.3a7 7 0 0 0 1.7-1l2.4.8 2-3.5-2-1.5Z" },
 ];

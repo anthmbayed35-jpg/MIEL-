@@ -18,6 +18,7 @@ const STATIC_EXT = /\.(png|jpe?g|webp|avif|gif|svg|ico|css|js|mjs|woff2?|ttf|otf
 export function staysOpenInMaintenance(path: string): boolean {
   if (path === "/robots.txt") return true; // serves "disallow everything"
   if (path === "/api/health" || path.startsWith("/api/health/")) return true;
+  if (path === "/policies" || path.startsWith("/policies/") || path === "/contact") return true; // the policy pages and the contact page (public information, the contact form only stores a message)
   if (path === "/track" || path.startsWith("/t/")) return true; // order tracking: the lookup page and a customer's tracking page (private token)
   if (path.startsWith("/o/")) return true; // a customer's private order page (the QR code on their invoice): reachable by anyone with a valid token
   if (path === "/admin" || path.startsWith("/admin/")) return true; // admin, its login, admin APIs, auth pages, exports, backups

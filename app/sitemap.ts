@@ -5,6 +5,7 @@ import { allCollections, collectionPath } from "@/config/collections";
 import { galleryPhotos, packshot } from "@/config/products";
 import { photoSet } from "@/components/Photo";
 import { groupScene } from "@/lib/media";
+import { listPublishedPolicies, policyHref } from "@/lib/policies";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: SITE.url, lastModified: new Date(), changeFrequency: "weekly", priority: 1, images: groupImages },
     { url: `${SITE.url}/ambassadors`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.4 },
+    { url: `${SITE.url}/policies`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.3 },
+    ...listPublishedPolicies().map((p) => ({ url: `${SITE.url}${policyHref(p.slug)}`, lastModified: new Date(p.updatedAt), changeFrequency: "monthly" as const, priority: 0.3 })),
     ...collections.map((c) => ({ url: `${SITE.url}${collectionPath(c.handle)}`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.9, images: groupImages })),
     ...products.map((p) => ({
       url: `${SITE.url}/products/${p.slug}`,

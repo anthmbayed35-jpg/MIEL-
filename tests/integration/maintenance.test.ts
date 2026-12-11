@@ -52,14 +52,14 @@ describe("SITE_MODE parsing", () => {
   it("what stays open: admin, health, uploads, static files, robots. What closes: pages, API, sitemap", () => {
     for (const p of ["/admin", "/admin/login", "/admin/api/events", "/admin/set-password", "/api/health", "/uploads/x-480.webp", "/_next/static/a.js", "/brand/miel-m-plus.png", "/images/red-burn/x-480.webp", "/robots.txt", "/favicon.ico", "/icon.png", "/apple-icon.png", "/opengraph-image.png"])
       expect(staysOpenInMaintenance(p), p).toBe(true);
-    for (const p of ["/", "/products/red-burn", "/policies/shipping", "/checkout", "/cart", "/api/track", "/sitemap.xml", "/anything/else", "/maintenance-not"]) expect(staysOpenInMaintenance(p), p).toBe(false);
+    for (const p of ["/", "/products/red-burn", "/checkout", "/cart", "/api/track", "/sitemap.xml", "/anything/else", "/maintenance-not"]) expect(staysOpenInMaintenance(p), p).toBe(false);
   });
 });
 
 describe("proxy in maintenance mode", () => {
   it("every public page is rewritten to the branded page with 503, Retry-After and noindex", async () => {
     maintenance();
-    for (const p of ["/", "/products/red-burn", "/products/gold", "/policies/shipping", "/cart", "/checkout", "/some/unknown/page", "/sitemap.xml"]) {
+    for (const p of ["/", "/products/red-burn", "/products/gold", "/cart", "/checkout", "/some/unknown/page", "/sitemap.xml"]) {
       const r = await proxy(req(p));
       expect(r.status, p).toBe(503);
       expect(r.headers.get("x-middleware-rewrite"), p).toContain("/maintenance");

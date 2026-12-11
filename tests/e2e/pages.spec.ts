@@ -41,7 +41,8 @@ function adminPages(): string[] {
   const product = one<{ id: string }>("SELECT id FROM products LIMIT 1")?.id ?? "none";
   const customer = one<{ id: string }>("SELECT id FROM customers LIMIT 1")?.id ?? "none";
   const affiliate = one<{ id: string }>("SELECT id FROM affiliates LIMIT 1")?.id ?? "none";
-  const fill = (u: string) => (u === "/admin/affiliates/[id]" ? `/admin/affiliates/${affiliate}` : u === "/admin/orders/[id]" ? `/admin/orders/${order}` : u === "/admin/products/[id]" ? `/admin/products/${product}` : u === "/admin/customers/[id]" ? `/admin/customers/${customer}` : u);
+  const policy = one<{ id: string }>("SELECT id FROM policy_pages WHERE slug = 'shipping'")?.id ?? "none";
+  const fill = (u: string) => (u === "/admin/affiliates/[id]" ? `/admin/affiliates/${affiliate}` : u === "/admin/orders/[id]" ? `/admin/orders/${order}` : u === "/admin/products/[id]" ? `/admin/products/${product}` : u === "/admin/policies/[id]" ? `/admin/policies/${policy}` : u === "/admin/customers/[id]" ? `/admin/customers/${customer}` : u);
   const skip = new Set(["/admin/login", "/admin/forgot", "/admin/set-password", "/admin/mfa", "/admin/print"]); // sign-in pages have their own tests; /admin/print needs ids (visited below)
   const urls = out.map(fill).filter((u) => !skip.has(u));
   urls.push("/admin/affiliates/list?status=active", `/admin/print?type=packing&ids=${order}`, `/admin/print?type=invoice&ids=${order}`, "/admin/orders?status=delivered", "/admin/orders?q=E2E");
@@ -145,7 +146,7 @@ for (const vp of VIEWPORTS) {
     for (const url of STORE) expect(await inspect(page, url, vp.name), url).toBe(200);
     // the 404 page and the cart drawer + checkout form
     expect(await inspect(page, "/this-page-does-not-exist", vp.name, 404)).toBe(404);
-    for (const slug of ["returns", "privacy", "terms"]) expect((await page.request.get("/policies/" + slug)).status(), slug).toBe(404); // no text written yet: no page (nothing invented)
+    for (const slug of ["shipping", "returns", "privacy", "terms", "cookies", "health-safety"]) expect((await page.request.get("/policies/" + slug)).status(), slug).toBe(200); // the default pages exist and are open
     await page.goto("/products/red-burn");
     await page.getByRole("button", { name: /ADD TO CART/ }).first().click();
     await page.screenshot({ path: path.join(ROOT, "test-results/pages", `${vp.name}_cart-drawer.png`) });

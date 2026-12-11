@@ -348,7 +348,7 @@ test("the page ends with the FAQ and the footer: four columns, the halal badge, 
   const footTop = await page.locator("footer").evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
   expect(Math.abs(footTop - faqBottom), "the footer follows the FAQ directly").toBeLessThanOrEqual(2);
   const foot = page.locator("footer");
-  for (const col of ["Shop", "Help", "Company", "Contact"]) await expect(foot.getByText(col, { exact: true })).toBeVisible();
+  for (const col of ["Shop", "Help", "Company", "Contact"]) await expect(foot.locator("p").getByText(col, { exact: true })).toBeVisible();
   await expect(foot).toContainText("HALAL CERTIFIED");
   await expect(foot).toContainText("cash on delivery");
   await expect(foot.getByRole("link", { name: /Instagram/ })).toBeVisible();

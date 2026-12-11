@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { unreadMessages } from "@/lib/policies";
 import { can, requireAdmin } from "@/lib/auth";
 import { BottomTabs, TopNav } from "@/components/admin/AdminNav";
 import { NotificationBell } from "@/components/admin/NotificationBell";
@@ -16,6 +17,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
   const badges: Record<string, number> = {
     ...(can(admin.role, "orders.read") ? { "/admin/orders": newOrderCount() } : {}),
     ...(can(admin.role, "affiliates.read") ? { "/admin/affiliates": needsAction().total } : {}),
+    ...(can(admin.role, "content.manage") ? { "/admin/policies": unreadMessages() } : {}),
   };
 
   return (

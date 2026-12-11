@@ -38,7 +38,7 @@ function Err({ id, children }: { id: string; children?: string }) {
  * /checkout: one page, guest checkout. The cart comes from the browser; EVERYTHING that matters (prices, delivery fee, discount,
  * stock, the zone behind the governorate) is decided again on the server when the order is placed.
  */
-export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersion = "" }: { methods: Method[]; whatsapp: string; tree: CheckoutGovernorate[]; mapsKey?: string; indexVersion?: string }) {
+export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersion = "", legal = [] }: { methods: Method[]; whatsapp: string; tree: CheckoutGovernorate[]; mapsKey?: string; indexVersion?: string; legal?: { slug: string; title: string; href: string }[] }) {
   const router = useRouter();
   const { lines, products, deliveryFee, lineupHref, ready, preview, clear, setQty } = useCart();
   const ref = useRefCode();
@@ -421,6 +421,18 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
         <button type="submit" disabled={busy || (preview && !testOk)} className="btn btn-block disabled:opacity-60">
           {busy ? "PLACING ORDER…" : preview ? "PLACE TEST ORDER" : "PLACE ORDER"}
         </button>
+        {legal.length > 0 && (
+          <p className="text-center text-[14px] leading-snug text-body" data-testid="checkout-legal">
+            By placing your order you agree to the{" "}
+            {legal.map((l, i) => (
+              <span key={l.slug}>
+                {i > 0 ? (i === legal.length - 1 ? " and " : ", ") : ""}
+                <Link href={l.href} className="link mx-1.5 inline-flex min-h-12 items-center" target="_blank">{l.slug === "terms" ? "Terms" : l.slug === "shipping" ? "Shipping" : "Returns"}</Link>
+              </span>
+            ))}{" "}
+            {legal.length === 1 ? "policy" : "policies"}.
+          </p>
+        )}
         <p className="text-center text-[15px] text-body">
           <Link href={lineupHref} className="link">Keep shopping</Link>
         </p>

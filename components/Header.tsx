@@ -8,6 +8,7 @@ import { money } from "@/lib/format";
 import { FallbackImg } from "./FallbackImg";
 import { HeaderBar } from "./HeaderBar";
 import { thumbUrl as thumb } from "@/lib/thumb";
+import { policyLinks } from "@/lib/policies";
 
 
 /**
@@ -60,5 +61,5 @@ export function Header({ products, links, lineupHref }: { products: Product[]; l
     return photo ? thumb(photo.src) : null;
   }).filter((u): u is string => !!u);
   const items = menuLinks(links ?? defaultNavLinks(n, lineupHref)).map((l) => ({ id: l.id, label: l.label, href: l.href }));
-  return <HeaderBar panel={<MenuProducts products={shown} />} nav={n} links={items} preload={preload} allHref={lineupHref ?? LINEUP_PATH} />;
+  return <HeaderBar panel={<MenuProducts products={shown} />} nav={n} links={items} preload={preload} allHref={lineupHref ?? LINEUP_PATH} policies={policyLinks().map((p) => ({ slug: p.slug, title: p.title, href: p.href }))} />;
 }

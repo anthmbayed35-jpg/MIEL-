@@ -638,3 +638,18 @@ html[data-cele="fade"] .cele-card, html[data-cele="fade"] .cele-actions { animat
   .trust-item:nth-child(3) { flex-basis: 100%; justify-content: center; }
   .trust-item:nth-child(3) .trust-dot { display: none; }
 }
+
+/* Policy pages (/policies/*, /contact): readable long text on the dark theme. Built from the safe HTML of lib/policy-text.ts. */
+.policy-prose { font-size: 17px; line-height: 1.65; color: var(--color-body, #cfccc4); overflow-wrap: anywhere; }
+@media (min-width: 640px) { .policy-prose { font-size: 18px; } }
+.policy-prose h2 { margin: 2.2rem 0 0.7rem; font-family: var(--font-archivo), sans-serif; font-weight: 800; font-size: 22px; line-height: 1.2; color: var(--color-fg, #f2efe8); scroll-margin-top: 110px; }
+@media (min-width: 640px) { .policy-prose h2 { font-size: 26px; } }
+.policy-prose h3 { margin: 1.5rem 0 0.5rem; font-weight: 700; font-size: 19px; color: var(--color-fg, #f2efe8); }
+.policy-prose p { margin: 0 0 1rem; }
+.policy-prose ul, .policy-prose ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+.policy-prose ul { list-style: disc; }
+.policy-prose ol { list-style: decimal; }
+.policy-prose li { margin: 0.35rem 0; padding-left: 0.2rem; }
+.policy-prose li::marker { color: #dafc69; }
+.policy-prose strong { color: var(--color-fg, #f2efe8); font-weight: 700; }
+.policy-prose a { color: #dafc69; text-decoration: underline; text-underline-offset: 3px; }

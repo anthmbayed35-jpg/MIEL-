@@ -12,7 +12,7 @@ type MenuLink = { id: string; label: string; href: string };
  * the middle and the cart (with its count) on the right. The menu opens a panel under the pill: SHOP, MOMENTS, FAQ and the "Shop by moment"
  * cards (server-rendered, passed in as `panel`). Escape and a click outside close it. The pill stays in view while scrolling.
  */
-export function HeaderBar({ panel, nav, links, preload = [], allHref }: { panel: React.ReactNode; nav: Nav; links: MenuLink[]; preload?: string[]; allHref: string }) {
+export function HeaderBar({ panel, nav, links, preload = [], allHref, policies = [] }: { panel: React.ReactNode; nav: Nav; links: MenuLink[]; preload?: string[]; allHref: string; policies?: { slug: string; title: string; href: string }[] }) {
   const { count, setOpen } = useCart();
   const [menu, setMenu] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -120,6 +120,16 @@ export function HeaderBar({ panel, nav, links, preload = [], allHref }: { panel:
               <p className="mt-3">
                 <Link href={allHref} className="link inline-flex min-h-12 items-center text-[15px]" onClick={close}>{nav.panelAll}</Link>
               </p>
+              {policies.length > 0 && (
+                <nav aria-label="Policies" className="mt-4 border-t border-white/10 pt-3" data-testid="menu-policies">
+                  <p className="eyebrow mb-1">POLICIES</p>
+                  <ul className="flex flex-col gap-2 md:grid md:grid-cols-3 md:gap-x-8">
+                    {policies.map((p) => (
+                      <li key={p.slug}><Link href={p.href} className={item} onClick={close}>{p.title}</Link></li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
             </div>
           </div>
         )}

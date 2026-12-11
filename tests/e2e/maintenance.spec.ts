@@ -21,7 +21,7 @@ async function signIn(page: Page, who: keyof typeof USERS = "owner") {
 }
 
 test.describe("the public site", () => {
-  for (const url of ["/", "/products/red-burn", "/products/gold", "/products/creatine", "/policies/shipping", "/cart", "/checkout", "/anything-else", "/maintenance"]) {
+  for (const url of ["/", "/products/red-burn", "/products/gold", "/products/creatine", "/cart", "/checkout", "/anything-else", "/maintenance"]) {
     test(`${url} is the branded under-development page, HTTP 503, not indexable`, async ({ page }) => {
       const res = await page.goto(url);
       expect(res?.status()).toBe(503);
@@ -214,7 +214,7 @@ test.describe("admin preview: the real storefront, for the signed-in admin only"
     const ctx = await browser.newContext();
     const admin = await ctx.newPage();
     await signIn(admin, "manager"); // any role (the staff password was changed by the reset-flow test)
-    for (const url of ["/", "/products/red-burn", "/products/gold", "/products/creatine", "/policies/shipping"]) {
+    for (const url of ["/", "/products/red-burn", "/products/gold", "/products/creatine"]) {
       const res = await admin.goto(url);
       expect(res?.status(), url).toBe(200);
       expect(res?.headers()["cache-control"], url).toContain("no-store");

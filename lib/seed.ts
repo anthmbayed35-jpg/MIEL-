@@ -4,6 +4,7 @@ import {
 } from "@/config/content";
 import { SACHETS_PER_POUCH } from "@/config/site";
 import { getEngine } from "./db/core";
+import { ensureDefaultPolicies } from "./policies";
 
 // No "server-only" here on purpose: instrumentation.ts runs this at first boot (it only reads the config files).
 const getDb = () => getEngine() as unknown as { from(t: string): any };
@@ -88,7 +89,7 @@ export async function syncConfigImages(): Promise<number> {
     done.add(p.slug);
   }
   must(await db.from("settings").upsert({ key: "config_sync", value: { images: [...done] } }, { onConflict: "key" }));
-  return added + (await syncCartonPackaging()).length + (await syncHeroSlideshow()).length + (await syncProductNames()).length + (await syncValueLabels()).length + (await syncRealHoney()).length;
+  return added + (await syncCartonPackaging()).length + (await syncHeroSlideshow()).length + (await syncProductNames()).length + (await syncValueLabels()).length + (await syncRealHoney()).length + ensureDefaultPolicies();
 }
 
 /**

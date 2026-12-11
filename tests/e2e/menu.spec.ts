@@ -37,7 +37,7 @@ for (const [w, h] of SIZES) {
     expect((await amb.boundingBox())!.x + (await amb.boundingBox())!.width).toBeLessThanOrEqual(w);
 
     // product cards: RED BURN, GOLD, CREATINE in lineup order, each with its carton packshot loaded
-    const cards = menu.locator("ul").last().locator("> li");
+    const cards = menu.locator("ul").filter({ has: page.locator('a[href^="/products/"]') }).last().locator("> li");
     await expect(cards).toHaveCount(3);
     const names = await cards.locator(".display").allInnerTexts();
     expect(names.map((n) => n.trim())).toEqual(["RED BURN", "GOLD", "CREATINE"]);

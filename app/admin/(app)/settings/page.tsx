@@ -2,7 +2,9 @@ import { requirePerm } from "@/lib/auth";
 import { lastBackupAgeHours, listBackups } from "@/lib/backup";
 import { getDb, must, type Row } from "@/lib/db";
 import { versionIn } from "@/lib/versioned";
-import { DEFAULT_NOTIFICATIONS, DEFAULT_POLICIES, DEFAULT_STORE } from "@/config/content";
+import { DEFAULT_NOTIFICATIONS, DEFAULT_STORE } from "@/config/content";
+import Link from "next/link";
+import { BUSINESS_FIELDS, getBusinessSetting, missingBusinessDetails } from "@/lib/policies";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { Card, Field, PageHeader, SectionTitle } from "@/components/admin/ui";
 import { SETTINGS_TABS, SubNav } from "@/components/admin/SubNav";
@@ -11,7 +13,7 @@ import { getTrustSetting, TRUST_MAX_LEN } from "@/lib/trust-line";
 import { copy } from "@/config/copy";
 import { getUpdateTemplates, PLACEHOLDERS, UPDATE_KEYS, UPDATE_LABEL, UPDATE_MAX_LEN } from "@/lib/whatsapp-updates";
 import { TrustLineEditor } from "@/components/admin/TrustLineEditor";
-import { backupNow, saveNotifications, savePolicies, savePrintBranding, saveSecurity, saveTrustLine, saveWhatsappUpdates, saveStore, seedStoreAction } from "./actions";
+import { backupNow, saveNotifications, saveBusinessDetails, savePrintBranding, saveSecurity, saveTrustLine, saveWhatsappUpdates, saveStore, seedStoreAction } from "./actions";
 
 export const metadata = { title: "Settings" };
 
@@ -23,7 +25,8 @@ export default async function SettingsPage() {
   const s = (k: string) => rows.find((r) => r.key === k)?.value;
   const store = { ...DEFAULT_STORE, ...(s("store") ?? {}) };
   const notif = { ...DEFAULT_NOTIFICATIONS, ...(s("notifications") ?? {}) };
-  const pol = { ...DEFAULT_POLICIES, ...(s("policies") ?? {}) };
+  const business = getBusinessSetting();
+  const missing = missingBusinessDetails();
   const security = { require_2fa: false, ...(s("security") ?? {}) } as { require_2fa: boolean };
   const branding = getPrintBranding();
   const trust = getTrustSetting();
@@ -166,20 +169,33 @@ export default async function SettingsPage() {
           )}
         </Card>
 
-        <Card className="lg:col-span-2">
-          <SectionTitle>Policy pages</SectionTitle>
-          <p className="mb-4 text-[14px] text-body">Plain text (blank lines make paragraphs). Published at <span className="mono">/policies/shipping</span>, <span className="mono">/returns</span>, <span className="mono">/privacy</span>, <span className="mono">/terms</span> once they have text.</p>
+        <div id="business" className="scroll-mt-28 lg:col-span-2">
+        <Card>
+          <SectionTitle>Business details</SectionTitle>
+          <p className="mb-4 text-[14px] text-body">These fill the {"{placeholders}"} of the policy pages. Nothing is guessed: leave a box empty if you do not know it yet, and the lines that use it stay hidden on the public page.</p>
+          <Link href="/admin/policies" className="pill-btn pill-glass mb-4">Open policy pages</Link>
+          {missing.length > 0 && (
+            <div className="mb-4 rounded-2xl border border-[#fcd34d]/50 bg-[#fcd34d]/10 p-4" role="alert" data-testid="business-warning">
+              <p className="display text-[17px]">Fill in your business details</p>
+              <p className="mt-1 text-[15px] text-body">Still empty and used by a published page: {missing.map((m) => m.label).join(", ")}.</p>
+            </div>
+          )}
           {lock(
-            <ActionForm action={savePolicies} className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <input type="hidden" name="version" value={versionIn(rows as never, "policies")} />
-              <Field label="Shipping policy"><textarea name="shipping" rows={5} defaultValue={pol.shipping} className="a-input" /></Field>
-              <Field label="Returns & refunds"><textarea name="returns" rows={5} defaultValue={pol.returns} className="a-input" /></Field>
-              <Field label="Privacy policy"><textarea name="privacy" rows={5} defaultValue={pol.privacy} className="a-input" /></Field>
-              <Field label="Terms of service"><textarea name="terms" rows={5} defaultValue={pol.terms} className="a-input" /></Field>
-              <div className="md:col-span-2"><SubmitButton variant="lime">Save policies</SubmitButton></div>
+            <ActionForm action={saveBusinessDetails} className="space-y-4">
+              <input type="hidden" name="version" value={business.version} />
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {BUSINESS_FIELDS.map((f) => (
+                  <Field key={f.key} label={f.label} hint={f.hint}>
+                    {f.long ? <textarea name={f.key} rows={2} defaultValue={business.values[f.key]} maxLength={300} className="a-input" /> : <input name={f.key} defaultValue={business.values[f.key]} maxLength={200} className="a-input" />}
+                  </Field>
+                ))}
+              </div>
+              <p className="text-[13px] text-muted">The delivery fee comes from Settings &gt; Shipping &amp; delivery. Business name, email, phone and WhatsApp use the Store details above when left empty here.</p>
+              <SubmitButton variant="lime">Save business details</SubmitButton>
             </ActionForm>,
           )}
         </Card>
+        </div>
 
         <Card className="lg:col-span-2">
           <SectionTitle>Security</SectionTitle>

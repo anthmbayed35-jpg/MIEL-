@@ -42,7 +42,8 @@ export function adminPages(): string[] {
   const product = one<{ id: string }>("SELECT id FROM products LIMIT 1")?.id ?? "none";
   const customer = one<{ id: string }>("SELECT id FROM customers LIMIT 1")?.id ?? "none";
   const affiliate = one<{ id: string }>("SELECT id FROM affiliates LIMIT 1")?.id ?? "none";
-  const fill = (u: string) => (u === "/admin/affiliates/[id]" ? `/admin/affiliates/${affiliate}` : u === "/admin/orders/[id]" ? `/admin/orders/${order}` : u === "/admin/products/[id]" ? `/admin/products/${product}` : u === "/admin/customers/[id]" ? `/admin/customers/${customer}` : u);
+  const policy = one<{ id: string }>("SELECT id FROM policy_pages WHERE slug = 'shipping'")?.id ?? "none";
+  const fill = (u: string) => (u === "/admin/affiliates/[id]" ? `/admin/affiliates/${affiliate}` : u === "/admin/orders/[id]" ? `/admin/orders/${order}` : u === "/admin/products/[id]" ? `/admin/products/${product}` : u === "/admin/policies/[id]" ? `/admin/policies/${policy}` : u === "/admin/customers/[id]" ? `/admin/customers/${customer}` : u);
   const skip = new Set(["/admin/login", "/admin/forgot", "/admin/set-password", "/admin/mfa", "/admin/change-password", "/admin/print", "/admin/storefront"]);
   const urls = adminRoutes().map(fill).filter((u) => !skip.has(u) && !u.includes("[") && !u.endsWith("/none"));
   urls.push("/admin/affiliates/list?status=active", `/admin/print?type=packing&ids=${order}`, `/admin/print?type=invoice&ids=${order}`, "/admin/orders?status=delivered", "/admin/orders?q=E2E");

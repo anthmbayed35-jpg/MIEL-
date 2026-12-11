@@ -8,7 +8,7 @@ vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 import { getEngine } from "../../lib/db/core";
 import { currentVersion, STALE_MESSAGE } from "@/lib/versioned";
 import { saveAnnouncement, saveFaq, saveHero, saveTracking } from "@/app/admin/(app)/marketing/actions";
-import { saveNotifications, savePolicies, saveSecurity, saveStore } from "@/app/admin/(app)/settings/actions";
+import { saveBusinessDetails, saveNotifications, saveSecurity, saveStore } from "@/app/admin/(app)/settings/actions";
 import { h, ID, resetState } from "../support/state";
 import { seedStore } from "../support/seed";
 
@@ -32,7 +32,7 @@ type Case = { name: string; table: "settings" | "pages_content"; key: string; sa
 const CASES: Case[] = [
   { name: "store details", table: "settings", key: "store", save: (fd) => saveStore(null, fd), fields: (n) => ({ name: `Store ${n}`, whatsapp: "96170123456", cod_enabled: "on" }), read: () => value("settings", "store").name, a: "Store A", b: "Store B" },
   { name: "notifications", table: "settings", key: "notifications", save: (fd) => saveNotifications(null, fd), fields: (n) => ({ email: `${n.toLowerCase()}@t.test` }), read: () => value("settings", "notifications").email, a: "a@t.test", b: "b@t.test" },
-  { name: "policies", table: "settings", key: "policies", save: (fd) => savePolicies(null, fd), fields: (n) => ({ shipping: `Shipping ${n}` }), read: () => value("settings", "policies").shipping, a: "Shipping A", b: "Shipping B" },
+  { name: "business details", table: "settings", key: "business", save: (fd) => saveBusinessDetails(null, fd), fields: (n) => ({ business_name: `Business ${n}` }), read: () => value("settings", "business").business_name, a: "Business A", b: "Business B" },
   { name: "security", table: "settings", key: "security", save: (fd) => saveSecurity(null, fd), fields: (n): Record<string, string> => (n === "B" ? { require_2fa: "on" } : {}), read: () => value("settings", "security").require_2fa, a: false, b: true },
   { name: "tracking ids", table: "settings", key: "tracking", save: (fd) => saveTracking(null, fd), fields: (n) => ({ meta_pixel_id: n === "A" ? "111111111" : "222222222" }), read: () => value("settings", "tracking").meta_pixel_id, a: "111111111", b: "222222222" },
   { name: "announcement bar", table: "pages_content", key: "announcement", save: (fd) => saveAnnouncement(null, fd), fields: (n) => ({ text: `Bar ${n}`, enabled: "on" }), read: () => value("pages_content", "announcement").text, a: "Bar A", b: "Bar B" },

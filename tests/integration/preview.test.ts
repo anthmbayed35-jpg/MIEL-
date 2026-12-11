@@ -45,7 +45,7 @@ describe("proxy: a signed-in admin sees the real storefront while everyone else 
     maintenance();
     for (const id of [ID.staff, ID.manager, ID.owner]) {
       const cookie = createSession(id).token;
-      for (const [p, init] of [["/", {}], ["/products/red-burn", {}], ["/policies/shipping", {}], ["/api/track", { method: "POST" }], ["/", { method: "POST", headers: { "next-action": "abc" } }], ["/sitemap.xml", {}]] as const) {
+      for (const [p, init] of [["/", {}], ["/products/red-burn", {}], ["/api/track", { method: "POST" }], ["/", { method: "POST", headers: { "next-action": "abc" } }], ["/sitemap.xml", {}]] as const) {
         const r = await proxy(req(p, { ...init, cookie }));
         expect(passes(r), `${id} ${p}`).toBe(true);
         expect(r.headers.get("cache-control")).toBe("private, no-store");

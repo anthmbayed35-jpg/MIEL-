@@ -1,6 +1,7 @@
 import { SITE } from "@/config/site";
 import { copy } from "@/config/copy";
 import Link from "next/link";
+import { policyLinks } from "@/lib/policies";
 import type { FaqItem, Policies, StoreSettings } from "@/config/content";
 import type { Product } from "@/config/products";
 import { Blobs } from "./Blobs";
@@ -75,7 +76,8 @@ const WhatsApp = () => (
  */
 export function Footer({ store, policies, products, navLinks, lineupHref }: { store: StoreSettings; policies?: Policies; products?: Product[]; navLinks?: NavLink[] | null; lineupHref?: string }) {
   const f = copy().footer;
-  const links = (["shipping", "returns", "privacy", "terms"] as const).filter((k) => policies?.[k]?.trim());
+  void policies; // the old Settings texts: the policy pages now come from Admin > Policies
+  const policyGroup = policyLinks();
   const col = "text-[14px] font-bold uppercase tracking-[0.14em] text-acid font-[family-name:var(--font-space-mono)]";
   const item = "link text-[17px]";
   // the footer's first Shop link is the menu's SHOP THE LINEUP link (same label, same address, editable with the menu links)
@@ -111,9 +113,6 @@ export function Footer({ store, policies, products, navLinks, lineupHref }: { st
             <p className={col}>{f.help}</p>
             <ul className="mt-2">
               <li><Link href="/#faq" className={item}>Questions</Link></li>
-              {links.map((k) => (
-                <li key={k}><Link href={`/policies/${k}`} className={`${item} capitalize`}>{k === "returns" ? "Returns" : k}</Link></li>
-              ))}
             </ul>
           </nav>
           <nav aria-label="Company" className="md:col-span-1 lg:col-span-2">
@@ -144,7 +143,21 @@ export function Footer({ store, policies, products, navLinks, lineupHref }: { st
             <p className="mt-3 text-[15px] text-body">{f.joinLine}</p>
           </div>
         </div>
-        <p className="mt-8 max-w-3xl border-t border-white/10 pt-5 text-[16px] text-body">{f.disclaimer}</p>
+        {policyGroup.length > 0 && (
+          <nav aria-label="Policies" className="mt-8 border-t border-white/10 pt-5" data-testid="footer-policies">
+            <p className={col}>Policies</p>
+            <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+              {policyGroup.map((p) => (
+                <li key={p.slug}>
+                  <Link href={p.href} className={`${item} inline-flex min-h-12 items-center`}>
+                    {p.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <p className="mt-6 max-w-3xl border-t border-white/10 pt-5 text-[16px] text-body">{f.disclaimer}</p>
         <p className="mt-3 text-[16px] !text-body">
           © {new Date().getFullYear()} {SITE.name}. Made for Lebanon.
         </p>
