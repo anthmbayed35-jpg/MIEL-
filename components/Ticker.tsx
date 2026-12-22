@@ -1,11 +1,11 @@
 import { copy } from "@/config/copy";
 
 /**
- * JOB: the true facts that make it feel safe to tap, always moving. An acid band of mono capitals, a slow marquee on every width.
- * It pauses on hover, focus and touch, and is a static wrapped row under prefers-reduced-motion. Every item is a confirmed fact.
+ * JOB: the true facts that make it feel safe to tap, always moving. An acid band of mono capitals: the product descriptors, then the confirmed
+ * facts, in a slow marquee that pauses on hover, focus and touch. A static wrapped row under prefers-reduced-motion or with animations not full.
  */
-export function Ticker() {
-  const items = copy().ticker;
+export function Ticker({ descriptors = [] }: { descriptors?: string[] }) {
+  const items = [...descriptors, ...copy().ticker];
   return (
     <section aria-label="Key facts" className="ticker overflow-hidden bg-acid">
       <ul className="ticker-track py-4">

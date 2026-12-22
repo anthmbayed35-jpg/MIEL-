@@ -60,14 +60,14 @@ export function CartDrawer() {
   const soldOut = items.some((i) => i.p.soldOut);
 
   return (
-    <div className={`fixed inset-0 z-50 ${open ? "visible" : "pointer-events-none invisible delay-300"}`} aria-hidden={!open} inert={!open}>
+    <div className={`fixed inset-0 z-50 ${open ? "visible" : "pointer-events-none invisible delay-300"}`} aria-hidden={!open} inert={!open} data-cart-open={open ? "" : undefined}>
       <div className={`scrim absolute inset-0 transition-opacity duration-200 motion-reduce:transition-none ${open ? "opacity-100" : "opacity-0"}`} onClick={close} />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label="Your cart"
-        className={`glass-strong absolute right-0 top-0 flex h-full w-full flex-col !rounded-none sm:max-w-[480px] sm:!rounded-l-[20px] transition-transform duration-300 motion-reduce:transition-none ${open ? "translate-x-0" : "translate-x-full"}`}
+        className={`glass-strong absolute right-0 top-0 flex h-full w-full flex-col !rounded-none sm:max-w-[480px] sm:!rounded-l-[20px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${open ? "translate-x-0" : "translate-x-full"}`}
       >
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <h2 className="display text-[22px]">Cart ({count})</h2>
@@ -86,8 +86,8 @@ export function CartDrawer() {
             </div>
           ) : (
             <ul className="divide-y divide-white/10">
-              {items.map(({ p, qty }) => (
-                <li key={p.id} className="py-5 first:pt-0">
+              {items.map(({ p, qty }, n) => (
+                <li key={p.id} className="py-5 first:pt-0" data-cart-item style={{ "--i": Math.min(n, 5) } as React.CSSProperties}>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex min-w-0 items-start gap-3">
                      <CartThumb src={p.thumb} alt={p.thumbAlt ?? `${p.name} carton`} name={p.name} glow={p.glow} width={64} />

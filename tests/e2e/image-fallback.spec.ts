@@ -23,7 +23,7 @@ const urls = (page: Page) => {
 test("a picture that fails twice becomes a dark panel with the product name: no alt text, no broken-image icon, one retry", async ({ browser }) => {
   const { ctx, page } = await phone(browser);
   const seen = urls(page);
-  await page.route("**/gold-carton-front-*", (r) => r.abort());
+  await page.route("**/gold-card-*", (r) => r.abort());
   await page.goto("/collections/the-lineup", { waitUntil: "load" });
   const tile = page.locator("article[data-product='gold']");
   const panel = tile.locator("[data-img-failed]");
@@ -34,8 +34,8 @@ test("a picture that fails twice becomes a dark panel with the product name: no 
   expect(await tile.locator("img").count()).toBe(0); // the failed <img> is gone: no broken-image icon
   expect(await brokenIcons(page)).toEqual([]);
   // one automatic retry (a new, cache-busted request), then it stops
-  expect(seen.filter((u) => /gold-carton-front-.*\?r=1/.test(u)).length).toBeGreaterThanOrEqual(1);
-  expect(seen.filter((u) => /gold-carton-front-.*\?r=2/.test(u))).toEqual([]);
+  expect(seen.filter((u) => /gold-card-.*\?r=1/.test(u)).length).toBeGreaterThanOrEqual(1);
+  expect(seen.filter((u) => /gold-card-.*\?r=2/.test(u))).toEqual([]);
   // the others are untouched
   await expect(page.locator("article[data-product='red-burn'] [data-img-failed]")).toHaveCount(0);
   await expect(page.locator("article[data-product='red-burn'] img").first()).toBeVisible();
@@ -45,7 +45,7 @@ test("a picture that fails twice becomes a dark panel with the product name: no 
 test("a picture that fails once and loads on the retry shows normally", async ({ browser }) => {
   const { ctx, page } = await phone(browser);
   let failed = 0;
-  await page.route("**/gold-carton-front-*", (r) => {
+  await page.route("**/gold-card-*", (r) => {
     if (failed++ === 0) return r.abort();
     return r.continue();
   });
@@ -60,7 +60,7 @@ test("a picture that fails once and loads on the retry shows normally", async ({
 
 test("while a picture loads there is a dark placeholder of the right size, which goes away when it has loaded", async ({ browser }) => {
   const { ctx, page } = await phone(browser);
-  await page.route("**/gold-carton-front-*", async (r) => {
+  await page.route("**/gold-card-*", async (r) => {
     await new Promise((res) => setTimeout(res, 2500));
     await r.continue();
   });

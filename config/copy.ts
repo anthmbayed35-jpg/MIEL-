@@ -73,7 +73,7 @@ const SHARED = {
   deliveryFact: (fee: string) => `${fee} DELIVERY ACROSS LEBANON`,
   deliveryNote: (fee: string) => `+ ${fee} delivery across Lebanon`,
   /** JOB (facts ticker): the true facts that make it feel safe to tap, always moving, in one line. */
-  ticker: ["HALAL CERTIFIED", "STIM-FREE (RED BURN)", "RAW HONEY", "NO MIXING", "NO SCOOP", "12 SACHETS PER BOX"],
+  ticker: ["FUEL THE GRIND", "100% REAL HONEY", "HALAL CERTIFIED"],
   /** JOB (hero chips): the three facts that matter before scrolling. */
   heroChips: ["12 SACHETS", "HALAL CERTIFIED", "100% REAL HONEY"],
   /** JOB (hero): say what it is and who it is for in 3 seconds, then one button. */
@@ -162,6 +162,7 @@ const SHARED = {
     perPouch: "per box",
     perSachet: "per sachet",
     add: "ADD TO CART",
+    added: "ADDED",
     carousel: "Flavours",
     badges: ["12 SACHETS", "NO MIXING", "HALAL CERTIFIED", "POCKET-SIZE"],
     inside: { title: "WHAT'S IN IT?", items: [

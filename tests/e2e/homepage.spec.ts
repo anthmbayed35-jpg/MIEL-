@@ -136,7 +136,7 @@ test("ticker: acid band, confirmed facts only, pauses on hover", async ({ browse
   await page.goto("/");
   const t = page.locator(".ticker");
   await expect(t).toHaveCSS("background-color", "rgb(218, 252, 105)");
-  for (const f of ["HALAL CERTIFIED", "STIM-FREE (RED BURN)", "RAW HONEY", "NO MIXING", "NO SCOOP", "12 SACHETS PER BOX"]) await expect(t.getByText(f).first()).toBeAttached();
+  for (const f of ["ENDURANCE HONEY", "ENERGY HONEY", "STRENGTH HONEY", "FUEL THE GRIND", "100% REAL HONEY", "HALAL CERTIFIED"]) await expect(t.getByText(f).first()).toBeAttached();
   await t.hover();
   await expect(page.locator(".ticker-track")).toHaveCSS("animation-play-state", "paused");
   await ctx.close();

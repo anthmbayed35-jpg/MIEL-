@@ -6,6 +6,7 @@ import type { FaqItem, Policies, StoreSettings } from "@/config/content";
 import type { Product } from "@/config/products";
 import { Blobs } from "./Blobs";
 import { Reveal } from "./Reveal";
+import { Mask } from "./motion/Decor";
 import { defaultNavLinks, footerCompanyLinks, type NavLink } from "@/config/nav-links";
 
 const wrap = "mx-auto max-w-[1280px] px-5 md:px-8";
@@ -23,7 +24,7 @@ export function Faq({ items, whatsapp }: { items: FaqItem[]; whatsapp?: string }
       <div className={`${wrap} py-10 md:py-24`}>
         <Reveal>
           <p className="eyebrow mb-3">FAQ</p>
-          <h2 className="display h-section mb-6 md:mb-12">Questions.</h2>
+          <h2 className="display h-section mb-6 md:mb-12"><Mask>Questions.</Mask></h2>
         </Reveal>
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
           <Reveal className="space-y-2 md:space-y-3 lg:col-span-8">

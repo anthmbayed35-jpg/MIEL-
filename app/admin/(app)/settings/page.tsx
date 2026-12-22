@@ -10,10 +10,11 @@ import { Card, Field, PageHeader, SectionTitle } from "@/components/admin/ui";
 import { SETTINGS_TABS, SubNav } from "@/components/admin/SubNav";
 import { getPrintBranding } from "@/lib/print-branding";
 import { getTrustSetting, TRUST_MAX_LEN } from "@/lib/trust-line";
+import { getMotionSetting } from "@/lib/motion";
 import { copy } from "@/config/copy";
 import { getUpdateTemplates, PLACEHOLDERS, UPDATE_KEYS, UPDATE_LABEL, UPDATE_MAX_LEN } from "@/lib/whatsapp-updates";
 import { TrustLineEditor } from "@/components/admin/TrustLineEditor";
-import { backupNow, saveNotifications, saveBusinessDetails, savePrintBranding, saveSecurity, saveTrustLine, saveWhatsappUpdates, saveStore, seedStoreAction } from "./actions";
+import { backupNow, saveNotifications, saveBusinessDetails, savePrintBranding, saveSecurity, saveTrustLine, saveWhatsappUpdates, saveStore, seedStoreAction, saveAnimations } from "./actions";
 
 export const metadata = { title: "Settings" };
 
@@ -30,6 +31,7 @@ export default async function SettingsPage() {
   const security = { require_2fa: false, ...(s("security") ?? {}) } as { require_2fa: boolean };
   const branding = getPrintBranding();
   const trust = getTrustSetting();
+  const motion = getMotionSetting();
   const updates = getUpdateTemplates();
   const owner = admin.role === "owner";
   const backups = owner ? listBackups().slice(0, 5) : [];
@@ -107,6 +109,24 @@ export default async function SettingsPage() {
             )}
           </Card>
         </div>
+
+        <Card className="lg:col-span-2">
+          <SectionTitle>Animations</SectionTitle>
+          <p className="mb-4 text-[14px] text-body">How much the storefront moves, for every visitor. Saved changes show on the next page load. Visitors who asked their device for reduced motion never see movement, whatever is chosen here.</p>
+          {lock(
+            <ActionForm action={saveAnimations} className="space-y-4">
+              <input type="hidden" name="version" value={motion.version} />
+              <Field label="Animations">
+                <select name="level" defaultValue={motion.level} className="a-input">
+                  <option value="full">Full: everything</option>
+                  <option value="subtle">Subtle: fades only</option>
+                  <option value="off">Off: nothing moves</option>
+                </select>
+              </Field>
+              <SubmitButton variant="lime">Save animations</SubmitButton>
+            </ActionForm>,
+          )}
+        </Card>
 
         <Card className="lg:col-span-2">
           <SectionTitle>Product page: trust line</SectionTitle>

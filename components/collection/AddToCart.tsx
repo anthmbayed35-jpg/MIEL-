@@ -1,13 +1,12 @@
 "use client";
 
-import { useCart } from "../CartProvider";
+import { AddButton } from "../motion/AddButton";
 
 /** ADD TO CART on a collection tile: puts one box in the cart and opens the cart drawer, without leaving the page. */
 export function AddToCart({ id, name, label }: { id: string; name: string; label: string }) {
-  const { add } = useCart();
   return (
-    <button type="button" className="btn btn-dark btn-block" onClick={() => add(id)} aria-label={`${label}, ${name}`}>
+    <AddButton id={id} className="btn btn-dark btn-block" label={`${label}, ${name}`}>
       {label}
-    </button>
+    </AddButton>
   );
 }

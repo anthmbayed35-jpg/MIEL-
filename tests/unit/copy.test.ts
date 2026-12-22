@@ -72,7 +72,7 @@ describe("the agreed wording", () => {
     expect(on.hero.cta).toBe("SHOP THE LINEUP");
     expect(on.howTo.steps.map((s) => `${s.title}: ${s.text}`)).toEqual(["Rip: Tear the notch.", "Sip: Squeeze or sip straight.", "Go: Get on with it."]);
     expect(on.finalCta).toMatchObject({ title1: "Pick your moment.", title2: "Rip. Sip. Go." });
-    expect(on.ticker).toEqual(["HALAL CERTIFIED", "STIM-FREE (RED BURN)", "RAW HONEY", "NO MIXING", "NO SCOOP", "12 SACHETS PER BOX"]);
+    expect(on.ticker).toEqual(["FUEL THE GRIND", "100% REAL HONEY", "HALAL CERTIFIED"]); // the product descriptors come before these on the page
     expect(on.lineup.title1 + " " + on.lineup.title2).toBe("Three ways to fuel.");
     expect(on.lineup.badges).toEqual(["12 SACHETS", "NO MIXING", "HALAL CERTIFIED", "POCKET-SIZE"]);
     expect(on.lineup.inside.title).toBe("WHAT'S IN IT?");

@@ -54,7 +54,7 @@ export default async function ShippingPage() {
               <div><p className="mono !text-muted !text-[13px]">SETTLED · {r.settledN}</p><Money value={r.settled} className="text-[22px] leading-none" /></div>
               <ActionForm action={settlePartner}>
                 <input type="hidden" name="partner" value={r.id ?? ""} />
-                <SubmitButton variant="lime" confirm={`Mark ${r.collectedN} collected orders ($${r.collected.toFixed(2)}) as settled?`} className={r.collectedN ? "" : "opacity-40"}>Settle</SubmitButton>
+                <SubmitButton variant={r.collectedN ? "lime" : "glass"} confirm={`Mark ${r.collectedN} collected orders ($${r.collected.toFixed(2)}) as settled?`}>Settle</SubmitButton>
               </ActionForm>
             </div>
           ))}

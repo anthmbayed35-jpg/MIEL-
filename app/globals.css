@@ -125,9 +125,6 @@ body {
 
 ::selection { background: var(--color-acid); color: #000; }
 
-/* Fade-up on scroll */
-.reveal { opacity: 0; transform: translateY(12px); transition: opacity 400ms ease-out, transform 400ms ease-out; }
-.reveal.in { opacity: 1; transform: none; }
 
 /* Hero logo slide-in */
 @keyframes slide-left {
@@ -145,7 +142,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
   .logo-slide { animation: none; }
   .marquee-track { animation: none; width: auto; flex-wrap: wrap; }
   .link::after, .btn { transition: none; }
@@ -661,3 +657,132 @@ html[data-cele="fade"] .cele-card, html[data-cele="fade"] .cele-actions { animat
 .policy-prose li::marker { color: #dafc69; }
 .policy-prose strong { color: var(--color-fg, #f2efe8); font-weight: 700; }
 .policy-prose a { color: #dafc69; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- MOTION LAYER ----------
+   One set of timing tokens. Everything here is scoped to <html data-anim="full|subtle|off"> (Admin > Settings > Animations; set by the store
+   layout with an inline script, so without JavaScript nothing below applies and everything is simply visible) AND to
+   prefers-reduced-motion: no-preference. Only transform and opacity move (the two exceptions, both after a tap: the accordion height and the
+   form focus ring). full = everything; subtle = fades only; off = nothing moves at all. */
+:root { --m-fast: 250ms; --m-reveal: 600ms; --m-ease: cubic-bezier(0.22, 1, 0.36, 1); --m-stagger: 70ms; }
+
+.mask { display: block; }
+.scroll-progress { position: fixed; z-index: 60; left: 0; right: 0; top: var(--preview-h, 0px); height: 2px; background: var(--color-acid); transform: scaleX(0); transform-origin: left; opacity: 0; pointer-events: none; }
+.honey-line { position: relative; height: 28px; overflow: hidden; pointer-events: none; }
+.honey-line svg { position: absolute; left: 0; top: 0; width: 200%; height: 28px; }
+.honey-line path { fill: none; stroke: #d9a62e; stroke-width: 2; stroke-linecap: round; opacity: 0.55; vector-effect: non-scaling-stroke; }
+.honey-glow { position: absolute; z-index: -1; inset: 4% -6% 16%; border-radius: 50%; pointer-events: none; opacity: 0.7; background: radial-gradient(closest-side, rgba(226, 168, 40, 0.42), rgba(226, 168, 40, 0) 100%); }
+.add-btn { position: relative; }
+.add-shine { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.add-btn[data-added] .add-label { opacity: 0; }
+.add-done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+.count-up { display: inline-block; font-variant-numeric: tabular-nums; }
+.fly-thumb { position: fixed; left: 0; top: 0; z-index: 80; width: 56px; height: 70px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5)); }
+.card-lift { position: relative; height: 100%; }
+
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes m-nudge { from { opacity: 0; transform: translateY(10px); } }
+@keyframes m-kenburns { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes m-shine { 0% { transform: translateX(-160%) skewX(-20deg); } 16%, 100% { transform: translateX(420%) skewX(-20deg); } }
+@keyframes m-bounce { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.18); } 70% { transform: scale(0.94); } }
+@keyframes m-roll { from { opacity: 0; transform: translateY(100%); } }
+@keyframes m-tick { from { opacity: 0; transform: translateY(45%); } }
+@keyframes m-slide-in { from { opacity: 0.25; transform: translateX(18px); } }
+@keyframes m-flow { to { transform: translateX(-50%); } }
+@keyframes m-glow { 0%, 100% { opacity: 0.5; transform: scale(0.96); } 50% { opacity: 0.95; transform: scale(1.04); } }
+@keyframes m-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes m-parallax { from { transform: translate3d(0, -20px, 0) scale(1.08); } to { transform: translate3d(0, 20px, 0) scale(1.08); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* FULL AND SUBTLE: fades, drawers, accordions */
+  html:is([data-anim="full"], [data-anim="subtle"]) [data-rv] { transition: opacity var(--m-reveal) var(--m-ease) var(--rv-delay, 0ms), transform var(--m-reveal) var(--m-ease) var(--rv-delay, 0ms); }
+  html:is([data-anim="full"], [data-anim="subtle"]) [data-rv="armed"] { opacity: 0; transition: none; }
+  html:is([data-anim="full"], [data-anim="subtle"]) .add-done { animation: m-fade var(--m-fast) var(--m-ease); }
+  html:is([data-anim="full"], [data-anim="subtle"]) .hs[data-moved] .hs-slide[data-active] :is(.hs-line, .hs-bottom p, .hs-bottom .btn) { animation: m-fade var(--m-reveal) var(--m-ease) both; }
+  html:is([data-anim="full"], [data-anim="subtle"]) .hs[data-moved] .hs-slide[data-active] .hs-l1 { animation-delay: var(--m-stagger); }
+  html:is([data-anim="full"], [data-anim="subtle"]) .hs[data-moved] .hs-slide[data-active] .hs-bottom p { animation-delay: calc(var(--m-stagger) * 2); }
+  html:is([data-anim="full"], [data-anim="subtle"]) .hs[data-moved] .hs-slide[data-active] .hs-bottom .btn { animation-delay: calc(var(--m-stagger) * 4); }
+  html:is([data-anim="full"], [data-anim="subtle"]) { interpolate-size: allow-keywords; }
+  html:is([data-anim="full"], [data-anim="subtle"]) details::details-content { height: 0; overflow: clip; transition: height var(--m-fast) var(--m-ease), content-visibility var(--m-fast) allow-discrete; }
+  html:is([data-anim="full"], [data-anim="subtle"]) details[open]::details-content { height: auto; }
+  html:is([data-anim="full"], [data-anim="subtle"]) :is(input, textarea, select):not([type="checkbox"], [type="radio"]) { transition: box-shadow var(--m-fast) var(--m-ease), border-color var(--m-fast) var(--m-ease); }
+  html:is([data-anim="full"], [data-anim="subtle"]) :is(input, textarea, select):not([type="checkbox"], [type="radio"]):focus-visible { box-shadow: 0 0 0 5px rgba(218, 252, 105, 0.22); }
+
+  /* FULL */
+  html[data-anim="full"] [data-rv="armed"] { transform: translateY(24px); }
+  html[data-anim="full"] [data-rv="armed"] .mask { overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+  html[data-anim="full"] [data-rv="in"] .mask { animation: m-fade 1ms; }
+  html[data-anim="full"] [data-rv] .mask-in { display: block; transition: transform var(--m-reveal) var(--m-ease) calc(var(--rv-delay, 0ms) + var(--m-stagger)); }
+  html[data-anim="full"] [data-rv="armed"] .mask-in { transform: translateY(105%); transition: none; }
+  /* comparison table: the rows arrive one by one */
+  html[data-anim="full"] [data-rv="armed"] tbody tr > * { opacity: 0; }
+  html[data-anim="full"] [data-rv="in"] tbody tr > * { animation: m-nudge var(--m-reveal) var(--m-ease) backwards; }
+  html[data-anim="full"] [data-rv="in"] tbody tr:nth-child(2) > * { animation-delay: calc(var(--m-stagger) * 1); }
+  html[data-anim="full"] [data-rv="in"] tbody tr:nth-child(3) > * { animation-delay: calc(var(--m-stagger) * 2); }
+  html[data-anim="full"] [data-rv="in"] tbody tr:nth-child(4) > * { animation-delay: calc(var(--m-stagger) * 3); }
+  html[data-anim="full"] [data-rv="in"] tbody tr:nth-child(5) > * { animation-delay: calc(var(--m-stagger) * 4); }
+  html[data-anim="full"] [data-rv="in"] tbody tr:nth-child(n+6) > * { animation-delay: calc(var(--m-stagger) * 5); }
+
+  /* hero: Ken Burns on the active background, the words rise line by line */
+  html[data-anim="full"] .hs[data-live] .hs-slide[data-active] .hs-bg { animation: m-kenburns var(--hs-secs, 6s) linear both; }
+  html[data-anim="full"] .hs[data-paused] .hs-bg { animation-play-state: paused; }
+  html[data-anim="full"] .hs[data-moved] .hs-slide[data-active] :is(.hs-line, .hs-bottom p) { animation-name: m-rise; }
+
+  /* product cards */
+  html[data-anim="full"] .card-lift { transition: transform var(--m-fast) var(--m-ease); }
+  html[data-anim="full"] .card-lift::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 28px; box-shadow: 0 30px 55px rgba(0, 0, 0, 0.6); opacity: 0; transition: opacity var(--m-fast) var(--m-ease); }
+  @media (hover: hover) {
+    html[data-anim="full"] .card-lift:hover { transform: translateY(-6px); }
+    html[data-anim="full"] .card-lift:hover::after { opacity: 1; }
+  }
+  @media (hover: none) {
+    html[data-anim="full"] .card-lift:active { transform: scale(0.98); }
+  }
+
+  /* ADD TO CART: a slow shine while idle, a firmer press */
+  html[data-anim="full"] .add-shine::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 28%; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent); transform: translateX(-160%) skewX(-20deg); animation: m-shine 6s ease-in-out 3s infinite; }
+  html[data-anim="full"] .add-btn.btn-dark .add-shine::after { background: linear-gradient(90deg, transparent, rgba(218, 252, 105, 0.45), transparent); }
+  html[data-anim="full"] .add-btn:is(:hover, :active, [data-added], :disabled) .add-shine::after { animation: none; }
+  html[data-anim="full"] .add-btn:active { transform: translateY(4px) scale(0.98); }
+
+  /* cart */
+  html[data-anim="full"] [data-cart-bump] svg { animation: m-bounce 500ms var(--m-ease) 550ms; }
+  html[data-anim="full"] [data-cart-bump] .badge > span { animation: m-roll var(--m-fast) var(--m-ease) 550ms backwards; }
+  html:is([data-anim="full"], [data-anim="subtle"]) [data-cart-open] [data-cart-item] { animation: m-fade var(--m-reveal) var(--m-ease) calc(var(--i, 0) * var(--m-stagger) + 120ms) backwards; }
+  html[data-anim="full"] [data-cart-open] [data-cart-item] { animation-name: m-rise; }
+
+  /* menu links, quantity, gallery */
+  html:is([data-anim="full"], [data-anim="subtle"]) #site-menu { animation: m-fade var(--m-fast) var(--m-ease); }
+  html[data-anim="full"] #site-menu li { animation: m-nudge 400ms var(--m-ease) backwards; }
+  html[data-anim="full"] #site-menu li:nth-child(2) { animation-delay: var(--m-stagger); }
+  html[data-anim="full"] #site-menu li:nth-child(3) { animation-delay: calc(var(--m-stagger) * 2); }
+  html[data-anim="full"] #site-menu li:nth-child(n+4) { animation-delay: calc(var(--m-stagger) * 3); }
+  html[data-anim="full"] .tick { animation: m-tick var(--m-fast) var(--m-ease); }
+  html:is([data-anim="full"], [data-anim="subtle"]) [data-gallery-moved] li[data-active] > * { animation: m-fade var(--m-reveal) var(--m-ease); }
+  html[data-anim="full"] [data-gallery-moved] li[data-active] > * { animation-name: m-slide-in; }
+  html[data-anim="full"] .gal-thumb { transition: transform var(--m-fast) var(--m-ease), opacity var(--m-fast) var(--m-ease); }
+  html[data-anim="full"] .gal-thumb:not([aria-current="true"]) { transform: scale(0.95); opacity: 0.72; }
+
+  /* honey, skeletons, the announcement marquee, parallax */
+  html[data-anim="full"] .honey-line svg { animation: m-flow 38s linear infinite; }
+  html[data-anim="full"] .honey-glow { animation: m-glow 7s ease-in-out infinite; }
+  html[data-anim="full"] [data-img-loading] { overflow: hidden; }
+  html[data-anim="full"] [data-img-loading]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, 0.07) 50%, transparent 75%); animation: m-shimmer 1.4s linear infinite; }
+  html[data-anim="full"] .strip-run { display: flex; width: max-content; flex: none; animation: m-flow 26s linear infinite; }
+  html[data-anim="full"] .strip-run > span, html[data-anim="full"] .strip-run::after { display: block; min-width: 100vw; padding: 0 20px; white-space: nowrap; text-align: center; }
+  html[data-anim="full"] .strip-run::after { content: attr(data-text); content: attr(data-text) / ""; }
+  html[data-anim="full"] [data-announcement-strip] { justify-content: flex-start; padding-left: 0; padding-right: 0; }
+  html[data-anim="full"] [data-announcement-strip]:is(:hover, :active) .strip-run { animation-play-state: paused; }
+  @media (min-width: 768px) {
+    @supports (animation-timeline: view()) {
+      html[data-anim="full"] .parallax { animation: m-parallax linear both; animation-timeline: view(); }
+    }
+  }
+}
+
+/* Animations OFF (the admin switch): nothing moves, whatever the rule above or elsewhere says. */
+html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+html[data-anim="off"]::view-transition-group(*), html[data-anim="off"]::view-transition-old(*), html[data-anim="off"]::view-transition-new(*) { animation: none !important; }
+html[data-anim="off"] .ticker-track, html[data-anim="subtle"] .ticker-track { animation: none !important; width: auto; flex-wrap: wrap; justify-content: center; }
+html[data-anim="off"] .ticker-dup, html[data-anim="subtle"] .ticker-dup { display: none; }
+html:is([data-anim="off"], [data-anim="subtle"]) .blob-float { animation: none !important; }

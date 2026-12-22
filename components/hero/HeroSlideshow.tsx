@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { liveMotion } from "@/lib/motion-level";
 
 /** True for the slide on screen. Slide parts that must not run while hidden (the background video) read it. */
 const ActiveSlide = createContext(false);
@@ -25,6 +26,7 @@ export function HeroSlideshow({ items, autoplay, seconds, transition, arrows, do
   const [live, setLive] = useState(false); // hydrated and motion allowed
   const [hold, setHold] = useState({ hover: false, focus: false, touch: false, hidden: false, off: false });
   const [userPaused, setUserPaused] = useState(false);
+  const [moved, setMoved] = useState(false); // the words animate on slide changes, never on the first paint
   const root = useRef<HTMLElement>(null);
   const touchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const down = useRef<{ x: number; y: number; ok: boolean } | null>(null);
@@ -32,6 +34,7 @@ export function HeroSlideshow({ items, autoplay, seconds, transition, arrows, do
   const go = useCallback(
     (to: number) => {
       const t = ((to % n) + n) % n;
+      setMoved(true);
       setI(t);
       setNear((c) => [...new Set([...c, t, (t + 1) % n])]);
     },
@@ -40,7 +43,7 @@ export function HeroSlideshow({ items, autoplay, seconds, transition, arrows, do
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setLive(!reduced.matches);
+    const sync = () => setLive(liveMotion() !== "off"); // off = reduced motion, or animations switched off in the admin
     sync();
     reduced.addEventListener("change", sync);
     const warm = window.setTimeout(() => setNear((c) => [...new Set([...c, 1 % n])]), 1500); // the next slide's images, once the first paint is done
@@ -69,7 +72,10 @@ export function HeroSlideshow({ items, autoplay, seconds, transition, arrows, do
       aria-label="MIEL+ flavours"
       className="hs"
       data-mode={transition}
-      style={{ ["--a" as string]: i }}
+      data-live={live ? "" : undefined}
+      data-moved={moved ? "" : undefined}
+      data-paused={paused ? "" : undefined}
+      style={{ ["--a" as string]: i, ["--hs-secs" as string]: `${seconds}s` }}
       onKeyDown={(e) => {
         if (!multi) return;
         if (e.key === "ArrowRight") go(i + 1);

@@ -10,6 +10,8 @@ import { RefCapture } from "@/components/RefCapture";
 import { previewAdmin } from "@/lib/preview";
 import { packshot } from "@/config/products";
 import { thumbUrl } from "@/lib/thumb";
+import { motionLevel } from "@/lib/motion";
+import { MotionRoot } from "@/components/motion/MotionRoot";
 
 // The storefront reads the database on every request (SQLite on the volume answers in well under a millisecond), so a
 // price or stock change made in the admin is live immediately and a fresh deploy never shows stale pre-rendered data.
@@ -19,6 +21,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const cat = await getCatalog();
   const preview = !!(await previewAdmin()); // SITE_MODE=maintenance and a signed-in admin: the real storefront, for them only
   const { tracking } = cat;
+  const motion = motionLevel(); // Admin > Settings > Animations
   return (
     <CartProvider
       products={cat.products.map((p) => {
@@ -30,6 +33,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       preview={preview}
     >
       {/* The top of every page, in this order: preview bar (admins), announcement strip, then the header (sticky, below the preview bar). */}
+      {/* before anything paints: how much may move. Without JavaScript the attribute is absent and nothing is animated or hidden. */}
+      <script dangerouslySetInnerHTML={{ __html: `document.documentElement.setAttribute("data-anim",${JSON.stringify(motion)})` }} />
+      <MotionRoot anim={motion} />
       {preview && <PreviewBar />}
       <AnnouncementStrip />
       <TopOffsets />

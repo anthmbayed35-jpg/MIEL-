@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { Ticker } from "@/components/Ticker";
+import { HoneyLine } from "@/components/motion/Decor";
 import { Lineup } from "@/components/Lineup";
 import { MiniCartBar } from "@/components/MiniCartBar";
 import { ColourBlocks, CompareMatrix, HoneyBand } from "@/components/HomeSections";
@@ -30,15 +31,25 @@ export default async function Home() {
     // 2. Hero slideshow (admin: Storefront > Hero slideshow): giant headline behind a tilted carton, pill button, arrows
     hero: <Hero slides={slideshow.slides} settings={slideshow.settings} />,
     // 3. Ticker: confirmed facts, always moving
-    ticker: <Ticker />,
+    ticker: <Ticker descriptors={shown.map((p) => p.pageCopy?.tagline).filter((t): t is string => !!t)} />,
     // 4. The lineup (#shop): three ways to fuel, badges, accordions (and BUILD YOUR BOX only if a bundle exists)
     lineup: <Lineup products={shown} allHref={cat.lineupHref} />,
     // 5. Colour blocks: one per product, in the lineup order
     blocks: <ColourBlocks products={shown} />,
     // 8. Honey statement band (approved copy only)
-    honey: <HoneyBand />,
+    honey: (
+      <>
+        <HoneyBand />
+        <HoneyLine />
+      </>
+    ),
     // 9. Comparison (every row needs owner approval: docs/COPY.md)
-    compare: <CompareMatrix />,
+    compare: (
+      <>
+        <CompareMatrix />
+        <HoneyLine />
+      </>
+    ),
     // 10. Social proof: disabled by default AND hidden until real approved entries exist
     expert: <ExpertSection expert={proof.expert} />,
     reviews: <ReviewsSection reviews={cat.testimonials} />,

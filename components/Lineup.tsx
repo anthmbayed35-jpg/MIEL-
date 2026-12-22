@@ -7,13 +7,13 @@ import { copy } from "@/config/copy";
 import { money, perSachet } from "@/lib/format";
 import { Blobs } from "./Blobs";
 import { BuildBox } from "./BuildBox";
-import { useCart } from "./CartProvider";
+import { AddButton } from "./motion/AddButton";
+import { Mask } from "./motion/Decor";
 import { CardMedia } from "./CardMedia";
 import { Reveal } from "./Reveal";
 
 /** One product card: a straight full-bleed picture, then the name, descriptor, spec, price and a black ADD TO CART pill. */
 function Card({ p }: { p: Product }) {
-  const { add } = useCart();
   const c = copy().lineup;
   return (
     <div className="product-card flex h-full flex-col overflow-hidden rounded-[28px] border border-white/15 bg-[#2a2622] shadow-[0_16px_50px_rgba(0,0,0,0.4)]">
@@ -40,9 +40,9 @@ function Card({ p }: { p: Product }) {
           {p.soldOut ? (
             <button className="btn btn-block opacity-50" disabled aria-disabled="true" aria-label={`${p.name} is sold out`}>SOLD OUT</button>
           ) : (
-            <button className="btn btn-dark btn-block" onClick={() => add(p.id)} aria-label={`ADD TO CART, ${p.name}`}>
+            <AddButton id={p.id} className="btn btn-dark btn-block" label={`ADD TO CART, ${p.name}`}>
               {c.add}
-            </button>
+            </AddButton>
           )}
         </div>
       </div>
@@ -108,7 +108,7 @@ export function Lineup({ products, allHref, title = true, heading, children, id 
           <Reveal>
             <p className="eyebrow mb-3">{c.kicker}</p>
             <h2 className="display h-section mb-6 md:mb-12">
-              {c.title1} <span className="accent">{c.title2}</span>
+              <Mask>{c.title1} <span className="accent">{c.title2}</span></Mask>
             </h2>
           </Reveal>
         )}
@@ -123,10 +123,12 @@ export function Lineup({ products, allHref, title = true, heading, children, id 
           }}
           className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-6 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0"
         >
-          {single.map((p) => (
-            <li key={p.id} className="w-[78%] shrink-0 snap-center md:w-auto">
-              <Card p={p} />
-            </li>
+          {single.map((p, i) => (
+            <Reveal as="li" key={p.id} delay={i * 70} className="w-[78%] shrink-0 snap-center md:w-auto">
+              <div className="card-lift">
+                <Card p={p} />
+              </div>
+            </Reveal>
           ))}
         </ul>
         {extras && (

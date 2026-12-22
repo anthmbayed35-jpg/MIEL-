@@ -57,7 +57,7 @@ test("cut-outs are never cropped: contain, and their box shows the whole image",
     );
     expect(bad, `${url}: cut-outs drawn with cover`).toEqual([]);
     const count = await page.evaluate(() => [...document.images].filter((i) => /(carton-front|carton-angle|sachets)-\d+\./.test(i.currentSrc || i.src)).length);
-    expect(count, `${url}: has cut-outs`).toBeGreaterThan(0);
+    if (!url.startsWith("/collections/")) expect(count, `${url}: has cut-outs`).toBeGreaterThan(0); // the collection tiles show the card pictures
   }
   await ctx.close();
 });

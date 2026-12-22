@@ -12,6 +12,7 @@ import { BUSINESS_FIELDS } from "@/lib/policies";
 import { PLACEHOLDERS, UPDATE_KEYS, UPDATE_LABEL, UPDATE_MAX_LEN } from "@/lib/whatsapp-updates";
 import { deletePrintLogo, getPrintBranding, savePrintLogo } from "@/lib/print-branding";
 import { orFail } from "@/lib/version";
+import { isMotionLevel } from "@/lib/motion-level";
 import type { ActionState } from "@/components/admin/ActionForm";
 
 export async function seedStoreAction(): Promise<ActionState> {
@@ -112,6 +113,21 @@ async function savePrintBrandingImpl(_p: ActionState, fd: FormData): Promise<Act
   if (oldUrl && oldUrl !== `/uploads/${logo}`) deletePrintLogo(oldUrl);
   await audit(admin, "settings_print_branding", "settings", "print_branding", { customLogo: !!logo, tagline: !!tagline });
   return { ok: "Printed document branding saved." };
+}
+
+/** How much the storefront moves (owner only): full, subtle or off. Live on the next page load, no deploy. */
+export async function saveAnimations(_p: ActionState, fd: FormData): Promise<ActionState> {
+  return orFail(() => saveAnimationsImpl(_p, fd));
+}
+
+async function saveAnimationsImpl(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await requirePerm("settings.write");
+  const level = fd.get("level");
+  if (!isMotionLevel(level)) return { error: "Choose Full, Subtle or Off." };
+  putSetting("animations", { level }, fd);
+  await audit(admin, "settings_animations", "settings", "animations", { level });
+  revalidatePath("/", "layout");
+  return { ok: "Animations saved." };
 }
 
 /** The three phrases of the trust line under ADD TO CART (owner only). Stored in sentence case, exactly as typed; "default" goes back to the wording in config/copy.ts. */

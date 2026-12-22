@@ -48,7 +48,7 @@ test.describe("home page", () => {
     expect(await loaded(page, "#top img[src*='red-burn-carton-angle']")).toBe(true);
     await page.goto("/collections/the-lineup");
     await scrollThrough(page);
-    for (const slug of FLAVOURS) expect(await loaded(page, `article[data-product='${slug}'] img[src*='${slug}-carton-front']`), `lineup ${slug}`).toBe(true);
+    for (const slug of FLAVOURS) await expect.poll(() => loaded(page, `article[data-product='${slug}'] img[src*='${slug}-card']`), `lineup ${slug}`).toBe(true);
   });
 
   test("only the featured hero is preloaded, every photo has explicit width/height, and photos below the fold are lazy", async ({ page }) => {

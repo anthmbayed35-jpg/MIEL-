@@ -121,7 +121,7 @@ export async function auditDom(page: Page, fonts = true): Promise<Raw[]> {
     const flagged = new Set<Element>();
     for (const el of document.querySelectorAll("body *")) {
       if (n >= 8) break;
-      if (!shown(el) || hiddenAncestor(el) || el.closest(".ticker,.ticker-track,.marquee-track,svg,picture")) continue;
+      if (!shown(el) || hiddenAncestor(el) || el.closest(".ticker,.ticker-track,.marquee-track,.strip-run,svg,picture")) continue;
       if (el.tagName === "SOURCE" || el.tagName === "PATH") continue;
       const pos = getComputedStyle(el).position;
       if (pos === "fixed" && !el.closest("main,form")) continue;

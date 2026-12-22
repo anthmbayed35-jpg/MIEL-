@@ -9,6 +9,7 @@ import { money, perSachet } from "@/lib/format";
 import { Blobs } from "../Blobs";
 import { Photo } from "../Photo";
 import { Reveal } from "../Reveal";
+import { Mask, HoneyLine } from "../motion/Decor";
 
 const wrap = "mx-auto max-w-7xl px-5 md:px-8";
 
@@ -85,11 +86,12 @@ export function Inside({ product }: { product: Product }) {
   ];
   return (
     <section className="relative isolate overflow-x-clip">
+      <HoneyLine />
       <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "65%", y: "40%", delay: -9 }]} />
       <div className={`${wrap} py-14 md:py-20`}>
         <Reveal>
           <p className="eyebrow mb-3">{copy().product.insideKicker}</p>
-          <h2 className="display h-section mb-8">{copy().product.insideTitle}</h2>
+          <h2 className="display h-section mb-8"><Mask>{copy().product.insideTitle}</Mask></h2>
         </Reveal>
         <Reveal className="glass p-5 md:p-8">
           <dl className="divide-y divide-white/10">
@@ -124,7 +126,7 @@ export function WhatYouGet({ product }: { product: Product }) {
   const text = (
     <Reveal>
       <p className="eyebrow mb-3">{t.getKicker}</p>
-      <h2 className="display h-section">{t.getTitle}</h2>
+      <h2 className="display h-section"><Mask>{t.getTitle}</Mask></h2>
       <p className="body-lg mt-5 max-w-lg">{t.getLine}</p>
       <div className="mt-5">
         <Chips product={product} />
@@ -166,7 +168,7 @@ export function ProductHowTo({ product }: { product: Product }) {
     <section className={`${wrap} py-14 md:py-20`}>
       <Reveal>
         <p className="eyebrow mb-3">{copy().howTo.kicker}</p>
-        <h2 className="display h-section mb-8">{copy().howTo.title}</h2>
+        <h2 className="display h-section mb-8"><Mask>{copy().howTo.title}</Mask></h2>
         <p className="-mt-5 mb-8 text-[16px] text-body">{copy().howTo.timingNote}</p>
       </Reveal>
       {photo ? (
@@ -262,7 +264,7 @@ export function BenefitBlocks({ product }: { product: Product }) {
       <div className={`${wrap} py-12 md:py-20`}>
         <Reveal>
           <p className="eyebrow mb-3">{t.benefitsKicker}</p>
-          <h2 className="display h-section mb-8">{t.benefitsTitle}</h2>
+          <h2 className="display h-section mb-8"><Mask>{t.benefitsTitle}</Mask></h2>
         </Reveal>
         <ul className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {product.why.map((b, i) => (
@@ -286,15 +288,15 @@ export function IngredientBanner({ product }: { product: Product }) {
   const fade = "linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent)";
   return (
     <section aria-label={`What is in ${product.name}`} className="relative isolate overflow-x-clip">
-      <div aria-hidden className="absolute inset-0 -z-20 opacity-60" style={{ maskImage: fade, WebkitMaskImage: fade }}>
-        <PicView pic={bg.wide} sizes="100vw" position="50% 52%" className="h-full w-full" />
+      <div aria-hidden className="absolute inset-0 -z-20 overflow-hidden opacity-60" style={{ maskImage: fade, WebkitMaskImage: fade }}>
+        <div className="parallax h-full w-full"><PicView pic={bg.wide} sizes="100vw" position="50% 52%" className="h-full w-full" /></div>
       </div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-bg/50" />
       <Blobs spots={[{ x: "62%", y: "10%", color: product.glow }]} />
       <div className={`${wrap} py-20 md:py-32`}>
         <Reveal className="glass max-w-xl p-6 md:p-10">
           <p className="eyebrow mb-3">{t.bannerKicker}</p>
-          <h2 className="display h-section">{product.flavor}</h2>
+          <h2 className="display h-section"><Mask>{product.flavor}</Mask></h2>
           <p className="body-lg mt-4 !text-fg">{product.ingredients ?? t.bannerTbc}</p>
         </Reveal>
       </div>
@@ -311,7 +313,7 @@ export function OldVsSachet({ product }: { product: Product }) {
     <section className={`${wrap} py-12 md:py-20`}>
       <Reveal>
         <p className="eyebrow mb-3">{t.compareKicker}</p>
-        <h2 className="display h-section mb-8">{t.compareTitle}</h2>
+        <h2 className="display h-section mb-8"><Mask>{t.compareTitle}</Mask></h2>
       </Reveal>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Reveal className="glass-flat p-5 md:p-8">
@@ -334,7 +336,7 @@ export function ProductFaq({ product }: { product: Product }) {
       <div className={`${wrap} pb-14 pt-6 md:pb-20`}>
         <Reveal>
           <p className="eyebrow mb-3">{copy().product.faqKicker}</p>
-          <h2 className="display h-section mb-8">{copy().product.faqTitle}</h2>
+          <h2 className="display h-section mb-8"><Mask>{copy().product.faqTitle}</Mask></h2>
         </Reveal>
         <Reveal className="space-y-3">
           {product.faqs.map((f) => (

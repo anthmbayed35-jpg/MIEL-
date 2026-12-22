@@ -52,6 +52,7 @@ for (const [name, url] of PAGES)
       for (let i = 0; i < 3; i++) {
         const card = cards(page).nth(i);
         await card.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(900); // the card's entrance (600 ms) has finished before it is measured
         const img = card.locator("[data-card-media] img");
         await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
         expect(await img.evaluate((e) => getComputedStyle(e).objectFit)).toBe("cover");

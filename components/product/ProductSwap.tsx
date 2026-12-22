@@ -2,6 +2,7 @@
 
 import { createContext, startTransition, useCallback, useContext, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { liveMotion } from "@/lib/motion-level";
 
 type Swap = { go: (href: string, label: string) => void };
 const SwapContext = createContext<Swap | null>(null);
@@ -54,7 +55,7 @@ export function ProductSwapProvider({ children }: { children: React.ReactNode })
       const navigate = () => startTransition(() => router.push(href, { scroll: false }));
       expect.current = target;
 
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (liveMotion() === "off") {
         arrived.current = () => {
           html.setAttribute("data-pswap", "fade");
           window.setTimeout(() => html.removeAttribute("data-pswap"), 300);

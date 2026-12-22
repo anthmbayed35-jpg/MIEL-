@@ -13,7 +13,15 @@ type MenuLink = { id: string; label: string; href: string };
  * cards (server-rendered, passed in as `panel`). Escape and a click outside close it. The pill stays in view while scrolling.
  */
 export function HeaderBar({ panel, nav, links, preload = [], allHref, policies = [] }: { panel: React.ReactNode; nav: Nav; links: MenuLink[]; preload?: string[]; allHref: string; policies?: { slug: string; title: string; href: string }[] }) {
-  const { count, setOpen } = useCart();
+  const { count, setOpen, ready } = useCart();
+  const [bump, setBump] = useState(0);
+  const before = useRef<number | null>(null);
+  // the cart icon bounces and the number rolls up when something is added (not when the saved cart is first read)
+  useEffect(() => {
+    if (!ready) return;
+    if (before.current !== null && count > before.current) setBump((b) => b + 1);
+    before.current = count;
+  }, [count, ready]);
   const [menu, setMenu] = useState(false);
   const [solid, setSolid] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -96,12 +104,12 @@ export function HeaderBar({ panel, nav, links, preload = [], allHref, policies =
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/miel-m-plus.png" alt="MIEL+" width={358} height={228} className="h-8 w-auto" />
           </Link>
-          <button type="button" onClick={() => { setOpen(true); close(); }} className="icon-btn" aria-label={`Open cart, ${count} items`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+          <button type="button" onClick={() => { setOpen(true); close(); }} className="icon-btn" aria-label={`Open cart, ${count} items`} data-cart-button data-cart-bump={bump ? "" : undefined}>
+            <svg key={bump} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
               <path d="M5 8h14l-1 12H6L5 8Z" strokeLinejoin="round" />
               <path d="M9 8V6a3 3 0 0 1 6 0v2" strokeLinecap="round" />
             </svg>
-            {count > 0 && <span className="badge">{count}</span>}
+            {count > 0 && <span className="badge overflow-hidden"><span key={count}>{count}</span></span>}
           </button>
         </div>
 

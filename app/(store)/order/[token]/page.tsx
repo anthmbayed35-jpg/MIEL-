@@ -42,7 +42,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
   const t = copy().order;
   const canReplay = !!(await previewAdmin());
   // runs before the first paint: the first view of this order plays the sequence, a refresh shows the final state
-  const flagScript = `(function(){try{var d=document.documentElement,k="miel-cele:"+${JSON.stringify(ref)},r=matchMedia("(prefers-reduced-motion: reduce)").matches;if(localStorage.getItem(k))return;localStorage.setItem(k,"1");d.setAttribute("data-cele",r?"fade":"play")}catch(e){}})()`;
+  const flagScript = `(function(){try{var d=document.documentElement,k="miel-cele:"+${JSON.stringify(ref)},r=matchMedia("(prefers-reduced-motion: reduce)").matches;if(d.getAttribute("data-anim")==="off"||localStorage.getItem(k))return;localStorage.setItem(k,"1");d.setAttribute("data-cele",r?"fade":"play")}catch(e){}})()`;
   const track = copy().order.page.track;
   const trackLink = trackingUrl(o.trackingToken);
   const shareHref = `https://wa.me/?text=${encodeURIComponent(track.shareText(ref, trackLink))}`;

@@ -12,6 +12,8 @@ import { IconBefore, IconDuring, IconEveryDay, IconOnTheGo } from "./icons";
 import { PicView } from "./media/PicView";
 import { ProductImage } from "./ProductImage";
 import { Reveal } from "./Reveal";
+import { Mask } from "./motion/Decor";
+import { CountUp } from "./motion/CountUp";
 
 const wrap = "mx-auto max-w-[1280px] px-5 md:px-8";
 /**
@@ -38,7 +40,7 @@ export function ColourBlocks({ products }: { products: Product[] }) {
             <div className={`${wrap} grid gap-4 py-7 md:gap-8 md:py-24 lg:grid-cols-12 lg:gap-x-14 lg:gap-y-6`}>
               <Reveal className={`lg:row-start-1 lg:col-span-6 ${flip ? "lg:col-start-7" : "lg:col-start-1"}`}>
                 <p className="eyebrow mb-3">{c.moment.label}</p>
-                <h2 className="display text-[clamp(2.1rem,0.8rem+6.5vw,8rem)] leading-[0.95] lg:text-[clamp(3rem,4.2vw,5rem)]" style={{ color: ink }}>{c.descriptor3}</h2>
+                <h2 className="display text-[clamp(2.1rem,0.8rem+6.5vw,8rem)] leading-[0.95] lg:text-[clamp(3rem,4.2vw,5rem)]" style={{ color: ink }}><Mask>{c.descriptor3}</Mask></h2>
                 <p className="mono mt-3 !tracking-[0.14em]">{p.name}</p>
               </Reveal>
 
@@ -64,7 +66,7 @@ export function ColourBlocks({ products }: { products: Product[] }) {
                   {c.stats.map((s, n) => (
                     <li key={`${s.caption}-${n}`} className="border-t-2 pt-3" style={{ borderColor: ink }}>
                       <p className="display text-[clamp(1.75rem,1.2rem+4vw,4.25rem)] leading-none" style={{ color: ink }}>
-                        {s.value}
+                        <CountUp value={s.value} />
                         {s.unit && <span className="ml-1 text-[0.4em]">{s.unit}</span>}
                       </p>
                       <p className="mono mt-2 !text-[13px] !leading-tight !tracking-[0.1em]">{s.caption}</p>
@@ -129,7 +131,7 @@ export function Ingredients({ products }: { products: Product[] }) {
         <Reveal>
           <p className="eyebrow mb-3">{t.kicker}</p>
           <h2 className="display h-section mb-6 md:mb-12">
-            {t.title1} <span className="accent">{t.title2}</span>
+            <Mask>{t.title1} <span className="accent">{t.title2}</span></Mask>
           </h2>
         </Reveal>
         <ul className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-5">
@@ -176,7 +178,7 @@ export function WhenToUse({ products }: { products: Product[] }) {
         <Reveal>
           <p className="eyebrow mb-3">{t.kicker}</p>
           <h2 className="display h-section mb-8 md:mb-12">
-            {t.title1} <span className="accent">{t.title2}</span>
+            <Mask>{t.title1} <span className="accent">{t.title2}</span></Mask>
           </h2>
         </Reveal>
         <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
@@ -216,7 +218,7 @@ export function HoneyBand() {
         <Reveal className="mx-auto max-w-4xl text-center">
           <p className="eyebrow justify-center !text-[#23201C] before:!bg-[#23201C]">{h.kicker}</p>
           <h2 className="display mt-4 text-[clamp(3rem,1.5rem+9vw,9rem)] leading-[0.95]" style={{ color: INK_DARK }}>
-            {h.title1} {h.title2}
+            <Mask>{h.title1} {h.title2}</Mask>
           </h2>
           <div className="mt-6 space-y-2">
             {lines.map((l) => (
@@ -242,7 +244,7 @@ export function CompareMatrix() {
         <Reveal>
           <p className="eyebrow mb-3">{m.kicker}</p>
           <h2 className="display h-section mb-6 md:mb-8">
-            {m.title1} <span className="accent">{m.title2}</span>
+            <Mask>{m.title1} <span className="accent">{m.title2}</span></Mask>
           </h2>
         </Reveal>
         {/* phones: one card per row */}

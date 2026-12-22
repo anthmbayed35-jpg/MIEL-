@@ -5,15 +5,17 @@ import { createPortal } from "react-dom";
 import type { Product } from "@/config/products";
 import { money } from "@/lib/format";
 import { useCart } from "../CartProvider";
+import { AddButton } from "../motion/AddButton";
 
 /** Quantity selector + ADD TO CART, plus the mobile sticky bar (shown after the main button scrolls away). */
 export function BuyBox({ product }: { product: Product }) {
-  const { add, open } = useCart();
+  const { open } = useCart();
   const [qty, setQty] = useState(1);
+  const [ticked, setTicked] = useState(false); // the number only ticks after the visitor changes it
   const [stuck, setStuck] = useState(false);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const btn = useRef<HTMLButtonElement>(null);
+  const btn = useRef<HTMLDivElement>(null);
   const total = qty * product.price;
 
   // Show the bar once the main button has scrolled out of view above the viewport.
@@ -38,8 +40,6 @@ export function BuyBox({ product }: { product: Product }) {
     };
   }, []);
 
-  const addToCart = () => add(product.id, qty);
-
   if (product.soldOut)
     return (
       <div role="status" className="glass p-5">
@@ -55,18 +55,18 @@ export function BuyBox({ product }: { product: Product }) {
         <div className="glass-flat flex items-center" role="group" aria-label="Quantity">
           <button
             className="flex h-14 w-14 items-center justify-center text-[28px] text-fg disabled:opacity-40"
-            onClick={() => setQty((q) => Math.max(1, q - 1))}
+            onClick={() => { setTicked(true); setQty((q) => Math.max(1, q - 1)); }}
             disabled={qty <= 1}
             aria-label="Decrease quantity"
           >
             −
           </button>
-          <span className="display w-12 text-center text-[22px]" aria-live="polite">
-            {qty}
+          <span className="display w-12 overflow-hidden text-center text-[22px]" aria-live="polite">
+            <span key={qty} className={`block ${ticked ? "tick" : ""}`}>{qty}</span>
           </span>
           <button
             className="flex h-14 w-14 items-center justify-center text-[28px] text-fg disabled:opacity-40"
-            onClick={() => setQty((q) => Math.min(99, q + 1))}
+            onClick={() => { setTicked(true); setQty((q) => Math.min(99, q + 1)); }}
             aria-label="Increase quantity"
           >
             +
@@ -75,9 +75,11 @@ export function BuyBox({ product }: { product: Product }) {
         <p className="text-[16px] font-medium text-body">{qty === 1 ? "1 box" : `${qty} boxes`}</p>
       </div>
 
-      <button ref={btn} onClick={addToCart} className="btn btn-block mt-4 !w-full">
-        ADD TO CART · {money(total)}
-      </button>
+      <div ref={btn} className="mt-4">
+        <AddButton id={product.id} qty={qty} className="btn btn-block !w-full">
+          ADD TO CART · {money(total)}
+        </AddButton>
+      </div>
 
       {/* Mobile sticky bar. Hidden while the cart drawer is open. Portalled to <body> so no section's stacking context can paint over it. */}
       {mounted &&
@@ -85,7 +87,7 @@ export function BuyBox({ product }: { product: Product }) {
         <div
           aria-hidden={!stuck || open}
           inert={!stuck || open}
-          className={`glass-strong !bg-[rgba(35,32,28,0.9)] fixed inset-x-3 bottom-3 z-30 flex items-center gap-3 rounded-2xl p-3 pb-[max(12px,env(safe-area-inset-bottom))] transition-[transform,opacity] duration-300 motion-reduce:transition-none md:hidden ${
+          className={`glass-strong !bg-[rgba(35,32,28,0.9)] fixed inset-x-3 bottom-3 z-30 flex items-center gap-3 rounded-2xl p-3 pb-[max(12px,env(safe-area-inset-bottom))] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden ${
             stuck && !open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[130%] opacity-0"
           }`}
         >
@@ -95,9 +97,9 @@ export function BuyBox({ product }: { product: Product }) {
               {qty} × · <span className="accent">{money(total)}</span>
             </p>
           </div>
-          <button onClick={addToCart} className="btn btn-sm !min-h-12 shrink-0">
+          <AddButton id={product.id} qty={qty} className="btn btn-sm !min-h-12 shrink-0">
             ADD TO CART
-          </button>
+          </AddButton>
         </div>,
           document.body,
         )}
@@ -107,11 +109,10 @@ export function BuyBox({ product }: { product: Product }) {
 
 /** Yellow CTA used in the final section. Adds one box. */
 export function AddOneButton({ product }: { product: Product }) {
-  const { add } = useCart();
   if (product.soldOut) return <button disabled className="btn opacity-50" aria-disabled="true">{product.name} IS SOLD OUT</button>;
   return (
-    <button onClick={() => add(product.id)} className="btn">
+    <AddButton id={product.id} className="btn">
       ADD {product.name} TO CART
-    </button>
+    </AddButton>
   );
 }

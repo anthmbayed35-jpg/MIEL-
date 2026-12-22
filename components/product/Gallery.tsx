@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { isCutout, SLOT_PLACEHOLDERS, type Product, type ProductPhoto } from "@/config/products";
 import { Blobs } from "../Blobs";
 import { Photo } from "../Photo";
+import { liveMotion } from "@/lib/motion-level";
 
 type Slot = { photo?: ProductPhoto; label: string; alt: string };
 
@@ -38,20 +39,26 @@ export function Gallery({ product, preview = false }: { product: Product; /** th
   const raf = useRef(0);
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState<number | null>(null);
+  const [moved, setMoved] = useState(false); // the photo cross-fades only after the first change, never on load
 
   const onScroll = () => {
     cancelAnimationFrame(raf.current);
     raf.current = requestAnimationFrame(() => {
       const el = track.current;
-      if (el) setI(Math.round(el.scrollLeft / el.clientWidth));
+      if (!el) return;
+      const n = Math.round(el.scrollLeft / el.clientWidth);
+      if (n !== i) setMoved(true);
+      setI(n);
     });
   };
 
   const go = (n: number) => {
     const el = track.current;
     if (!el) return;
+    setMoved(true);
     setI(n);
-    el.scrollTo({ left: n * el.clientWidth, behavior: "smooth" });
+    // with animations on, a chosen photo cross-fades in with a slight slide; otherwise the track scrolls to it
+    el.scrollTo({ left: n * el.clientWidth, behavior: liveMotion() === "off" ? "smooth" : "instant" });
   };
 
   // Zoom only shows real photos
@@ -62,7 +69,8 @@ export function Gallery({ product, preview = false }: { product: Product; /** th
     <div className="relative isolate">
       {/* Blurred glow blob in the flavour colour behind the carton */}
       <Blobs spots={[{ x: "5%", y: "0%", color: product.glow }, { x: "30%", y: "35%", color: product.glow, delay: -10 }]} />
-      <div className="glass relative overflow-hidden p-2 sm:p-3">
+      <span aria-hidden className="honey-glow" />
+      <div className="glass relative overflow-hidden p-2 sm:p-3" data-gallery-moved={moved ? "" : undefined}>
         <ul
           ref={track}
           onScroll={onScroll}
@@ -75,6 +83,7 @@ export function Gallery({ product, preview = false }: { product: Product; /** th
               key={s.label + n}
               aria-roledescription="slide"
               aria-label={`${n + 1} of ${slots.length}`}
+              data-active={n === i ? "" : undefined}
               className="relative aspect-[4/5] w-full shrink-0 snap-center"
             >
               {s.photo ? (
@@ -146,7 +155,7 @@ export function Gallery({ product, preview = false }: { product: Product; /** th
             onClick={() => go(n)}
             aria-label={`Show ${s.label.toLowerCase()}`}
             aria-current={i === n}
-            className={`glass-flat relative aspect-[4/5] overflow-hidden p-1 ${i === n ? "glass-accent" : ""}`}
+            className={`gal-thumb glass-flat relative aspect-[4/5] overflow-hidden p-1 ${i === n ? "glass-accent" : ""}`}
             style={s.photo && isCutout(s.photo.kind) ? { background: solid(product.glow) } : undefined}
           >
             {s.photo ? (
