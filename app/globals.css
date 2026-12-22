@@ -448,6 +448,22 @@ section.block { background: var(--block); color: var(--ink); }
 
 /* One slide (components/hero/SlideLayout.tsx, also used by the admin previews): background, colour tint, scrim, then the layout. */
 .hs-root { position: absolute; inset: 0; overflow: hidden; color: var(--color-fg); }
+/* Picture slide: one finished image with the words inside it. It is always shown whole (the frame has the picture's own shape), with one button on top. */
+.hs-art-frame { position: relative; width: 100%; aspect-ratio: var(--art-tall); }
+@media (min-width: 768px) { .hs-art-frame { aspect-ratio: var(--art-wide); } }
+.hs-art-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.hs-art-link { position: absolute; inset: 0; z-index: 10; }
+.hs-art-cta { position: absolute; z-index: 20; left: 50%; bottom: 2.5%; width: max-content; max-width: 92%; transform: translateX(-50%); }
+/* desktop: in the empty space under the words on the right of the picture */
+@media (min-width: 768px) { .hs-art-cta { left: 79.9%; top: 84%; bottom: auto; transform: translate(-50%, -50%); } }
+/* alone it sets the hero's height; the floating header gets its own space until the picture is wide enough to carry it */
+.hs[data-art] { height: auto; padding-top: calc(var(--header-h, 56px) + 24px); }
+.hs[data-art] .hs-stage, .hs[data-art] .hs-slide, .hs[data-art] .hs-root { position: relative; inset: auto; }
+@media (min-width: 1200px) { .hs[data-art] { padding-top: 0; } }
+/* among other slides it is fitted inside the slideshow's fixed height */
+.hs:not([data-art]) .hs-art { display: flex; align-items: center; justify-content: center; container-type: size; }
+.hs:not([data-art]) .hs-art-frame { width: min(100cqw, calc((100cqh - 96px) * var(--art-tall))); }
+@media (min-width: 768px) { .hs:not([data-art]) .hs-art-frame { width: min(100cqw, calc((100cqh - 96px) * var(--art-wide))); } }
 .hs-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hs-tint { position: absolute; inset: 0; }
 .hs-scrim { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(20, 18, 15, 0.6) 0%, rgba(20, 18, 15, 0) 38%, rgba(20, 18, 15, 0) 50%, rgba(20, 18, 15, 0.92) 100%); }

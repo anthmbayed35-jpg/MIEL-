@@ -7,7 +7,7 @@ import { liveMotion } from "@/lib/motion-level";
 const ActiveSlide = createContext(false);
 export const useSlideActive = () => useContext(ActiveSlide);
 
-export type SlideItem = { id: string; label: string; node: React.ReactNode };
+export type SlideItem = { id: string; label: string; node: React.ReactNode; art?: boolean };
 
 /**
  * The hero slideshow shell: state, autoplay, swipe, keyboard, arrows, dots with a progress fill and the pause button. The slides themselves
@@ -30,6 +30,7 @@ export function HeroSlideshow({ items, autoplay, seconds, transition, arrows, do
   const root = useRef<HTMLElement>(null);
   const touchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const down = useRef<{ x: number; y: number; ok: boolean } | null>(null);
+  const swiped = useRef(false); // a mouse swipe over a picture link must not also follow it
 
   const go = useCallback(
     (to: number) => {
@@ -68,7 +69,14 @@ export function HeroSlideshow({ items, autoplay, seconds, transition, arrows, do
       ref={root}
       id="top"
       role="region"
-      aria-roledescription="carousel"
+      aria-roledescription={multi ? "carousel" : undefined}
+      data-art={!multi && items[0]?.art ? "" : undefined}
+      onClickCapture={(e) => {
+        if (!swiped.current) return;
+        swiped.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
       aria-label="MIEL+ flavours"
       className="hs"
       data-mode={transition}
@@ -86,7 +94,8 @@ export function HeroSlideshow({ items, autoplay, seconds, transition, arrows, do
       onFocus={(e) => { if (e.target.matches(":focus-visible")) setHold((h) => ({ ...h, focus: true })); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHold((h) => ({ ...h, focus: false })); }}
       onPointerDown={(e) => {
-        down.current = { x: e.clientX, y: e.clientY, ok: !(e.target as HTMLElement).closest("a,button") };
+        swiped.current = false;
+        down.current = { x: e.clientX, y: e.clientY, ok: !(e.target as HTMLElement).closest("a:not([data-slide-link]),button") };
         if (e.pointerType === "touch") {
           window.clearTimeout(touchTimer.current);
           setHold((h) => ({ ...h, touch: true }));
@@ -102,7 +111,10 @@ export function HeroSlideshow({ items, autoplay, seconds, transition, arrows, do
         if (!multi || !d?.ok) return;
         const dx = e.clientX - d.x;
         const dy = e.clientY - d.y;
-        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(i + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          swiped.current = e.pointerType === "mouse";
+          go(i + (dx < 0 ? 1 : -1));
+        }
       }}
       onPointerCancel={() => { down.current = null; }}
     >

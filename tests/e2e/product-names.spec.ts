@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { BASE_URL, COPY_OFF_URL, ROOT } from "../support/e2e-env";
+import { withThreeSlides } from "../support/hero-three";
 
 /**
  * The product names ENDURANCE HONEY, ENERGY HONEY and STRENGTH HONEY, everywhere and in BOTH copy modes (COPY_CLAIMS on and off): no old descriptor in the
@@ -11,6 +12,7 @@ import { BASE_URL, COPY_OFF_URL, ROOT } from "../support/e2e-env";
  */
 test.describe.configure({ mode: "default" });
 test.setTimeout(120_000);
+withThreeSlides();
 
 /** Every old descriptor (brand-level "HONEY FOR PERFORMANCE" / "HONEY FOR TRAINING" are not product descriptors and stay). */
 const OLD = /honey for (endurance|energy|strength|distance|work|the work)|energy and focus|creatine,? no scoop/i;

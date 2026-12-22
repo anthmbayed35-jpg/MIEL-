@@ -1,4 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { saveThreeSlides } from "../support/hero-three";
+import { exec } from "../support/e2e-db";
 
 /**
  * A picture can never show as a broken-image icon or as its raw alt text (components/FallbackImg.tsx): a dark placeholder while it loads, one automatic
@@ -78,6 +80,7 @@ test("while a picture loads there is a dark placeholder of the right size, which
 });
 
 test("the menu thumbnails and the hero slideshow fall back the same way, and a failed decorative background leaves a quiet dark panel", async ({ browser }) => {
+  saveThreeSlides();
   const { ctx, page } = await phone(browser);
   await page.route("**/*-carton-front-*", (r) => r.abort());
   await page.route("**/red-burn-carton-angle-*", (r) => r.abort());
@@ -98,4 +101,5 @@ test("the menu thumbnails and the hero slideshow fall back the same way, and a f
   expect(await brokenIcons(page)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await ctx.close();
+  exec("DELETE FROM pages_content WHERE key = 'hero_slides'");
 });

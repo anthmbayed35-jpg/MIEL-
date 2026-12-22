@@ -1,5 +1,5 @@
 import type { Slide } from "@/config/hero-slides";
-import { mediaSrcSet } from "@/lib/media-set";
+import { mediaAvifSet, mediaSrcSet } from "@/lib/media-set";
 import { photoSet } from "../Photo";
 import type { Pic, PicSource, SlidePics } from "./pics";
 import { SlideLayout } from "./SlideLayout";
@@ -14,7 +14,8 @@ function sourcesFor(src: string, sizes: string, media?: string): PicSource[] {
       { type: "image/avif", srcSet: s.avif, sizes, media },
       { type: "image/webp", srcSet: s.webp, sizes, media },
     ];
-  return [{ srcSet: mediaSrcSet(src) ?? src, sizes, media }];
+  const avif = mediaAvifSet(src);
+  return [...(avif ? [{ type: "image/avif", srcSet: avif, sizes, media }] : []), { srcSet: mediaSrcSet(src) ?? src, sizes, media }];
 }
 
 function pic(src: string, sizes: string): Pic {
@@ -32,12 +33,21 @@ function background(slide: Slide): Pic | null {
   return { sources: [...(phone ? sourcesFor(phone, "100vw", "(max-width: 1023px) and (orientation: portrait)") : []), ...sourcesFor(desk, "100vw")], src: s?.src ?? desk, width: s?.width, height: s?.height };
 }
 
+/** A picture slide: the whole image, the phone version (4:5) below 768px and the wide one from there up. */
+function artwork(slide: Slide): Pic | null {
+  const desk = slide.bg ?? slide.bgPhone;
+  if (!desk) return null;
+  const phone = slide.bg ? slide.bgPhone : null;
+  const s = photoSet(desk);
+  return { sources: [...(phone ? sourcesFor(phone, "100vw", "(max-width: 767px)") : []), ...sourcesFor(desk, "100vw")], src: s?.src ?? desk, width: s?.width, height: s?.height };
+}
+
 /** Server side of one slide: resolves the pictures (sizes, formats, the right file per screen) and hands them to the shared layout. */
 export function SlideView({ slide, index }: { slide: Slide; index: number }) {
   const pics: SlidePics = {
-    bg: background(slide),
-    product: slide.product ? pic(slide.product, PRODUCT_SIZES) : null,
-    second: slide.second ? pic(slide.second, "(max-width: 639px) 40vw, 260px") : null,
+    bg: slide.layout === "picture" ? artwork(slide) : background(slide),
+    product: slide.layout !== "picture" && slide.product ? pic(slide.product, PRODUCT_SIZES) : null,
+    second: slide.layout !== "picture" && slide.second ? pic(slide.second, "(max-width: 639px) 40vw, 260px") : null,
   };
   return <SlideLayout slide={slide} pics={pics} index={index} heading={index === 0 ? "h1" : "h2"} />;
 }

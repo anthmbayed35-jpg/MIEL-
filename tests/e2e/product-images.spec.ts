@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { galleryPhotos, products } from "../../config/products";
 import { photoMeta } from "../../config/photos.generated";
 import { ROOT } from "../support/e2e-env";
+import { withThreeSlides } from "../support/hero-three";
 
 /**
  * The photos of all three flavours on the home page and on the GOLD / CREATINE product pages: hero lineup with a flavour
@@ -39,6 +40,7 @@ async function scrollThrough(page: Page) {
 }
 
 test.describe("home page", () => {
+  withThreeSlides();
   test("the hero shows every flavour's angled carton and sachets, and the all-products lineup shows each carton front", async ({ page }) => {
     await page.goto("/");
     for (const slug of FLAVOURS) {

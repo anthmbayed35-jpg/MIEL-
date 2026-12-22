@@ -8,7 +8,7 @@ import type { Pic, SlidePics } from "../hero/pics";
 import { Card, Field } from "./ui";
 import { PreviewFrame as Frame } from "./PreviewFrame";
 import {
-  blankSlide, HEADLINE_COLORS, LIMITS, MAX_SLIDES, newSlideId, OVERLAYS, POSITIONS, validateRecord,
+  blankSlide, HEADLINE_COLORS, LAYOUTS, LIMITS, MAX_SLIDES, newSlideId, OVERLAYS, POSITIONS, validateRecord,
   type OverlayKey, type Slide, type SlideshowSettings,
 } from "@/config/hero-slides";
 
@@ -37,6 +37,13 @@ function clientPic(src: string | null, sizes: string, media?: string): Pic | nul
 }
 
 function clientPics(s: Slide): SlidePics {
+  if (s.layout === "picture") {
+    const wide = clientPic(s.bg ?? s.bgPhone, "100vw");
+    const tall = clientPic(s.bg ? s.bgPhone : null, "100vw", "(max-width: 767px)");
+    // a /media file has no generated source list, so its phone version is named here
+    const phone = tall && !tall.sources.length ? [{ srcSet: tall.src, media: "(max-width: 767px)" }] : (tall?.sources ?? []);
+    return { bg: wide ? { ...wide, sources: [...phone, ...wide.sources] } : null, product: null, second: null };
+  }
   const usePoster = !!(s.video && s.poster);
   const desk = usePoster ? s.poster : s.bg ?? s.bgPhone;
   const phone = !usePoster && s.bg ? s.bgPhone : null;
@@ -48,7 +55,7 @@ function clientPics(s: Slide): SlidePics {
 /** The REAL slide component (components/hero/SlideLayout.tsx) inside the real slideshow markup and CSS, in an iframe of the device width. */
 function PreviewSlide({ s }: { s: Slide }) {
   return (
-    <section className="hs" data-mode="fade" style={{ ["--a" as string]: 0 }}>
+    <section className="hs" data-mode="fade" data-art={s.layout === "picture" ? "" : undefined} style={{ ["--a" as string]: 0 }}>
       <div className="hs-stage">
         <div className="hs-slide" data-active="" data-near="">
           <SlideLayout slide={s} pics={clientPics(s)} index={1} heading="p" eager />
@@ -242,13 +249,14 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
   }
 
   const lineCount = (cur?.headline ?? "").split("\n").length;
+  const art = cur?.layout === "picture"; // one finished picture: the fields that build a slide from parts are not used
   const customHref = cur ? !links.some((l) => l.href === cur.buttonHref) : false;
 
   return (
     <ActionForm action={action} className="space-y-5">
       <input type="hidden" name="version" value={version} />
       <input type="hidden" name="payload" value={JSON.stringify({ settings, slides })} />
-      {usingDefaults && <p className="rounded-2xl border border-acid/40 bg-acid/5 p-3 text-[14px]">These are the three default slides. Nothing is saved yet: the home page shows them as they are. Edit, then save to make your version live.</p>}
+      {usingDefaults && <p className="rounded-2xl border border-acid/40 bg-acid/5 p-3 text-[14px]">Nothing is saved yet: the home page shows the picture slide as it is, and the three product slides are switched off. Edit, then save to make your version live.</p>}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_1fr]">
         <Card className="min-w-0">
@@ -296,6 +304,12 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
             <p className="display mb-3 text-[16px]">Edit: {cur.name}</p>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Field label="Internal name (admin only)"><input value={cur.name} maxLength={LIMITS.name} onChange={(e) => patch({ name: e.target.value })} className="a-input" /></Field>
+              <Field label="Slide type">
+                <select value={cur.layout} onChange={(e) => patch({ layout: e.target.value as Slide["layout"] })} className="a-input" aria-label="Slide type">
+                  {LAYOUTS.map((l) => <option key={l} value={l}>{l === "picture" ? "Picture (the words are in the image)" : "Built from a background, headline and carton"}</option>)}
+                </select>
+              </Field>
+              {art && <p className="text-[14px] text-body md:col-span-2">The picture is shown whole, never cropped, and the whole of it is clickable. The headline is not drawn on it: it is read by screen readers and search engines. The button sits under the words on the right on desktop and at the bottom on phones, so keep those areas of the picture empty.</p>}
               <Field label={`Headline, up to 2 lines (${cur.headline.replace(/\n/g, "").length} characters, line ${Math.min(lineCount, 2)} of 2)`}>
                 <textarea
                   rows={2}
@@ -305,6 +319,7 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
                   className="a-input"
                 />
               </Field>
+              {!art && (<>
               <Field label="Headline colour">
                 <select value={cur.headlineColor} onChange={(e) => patch({ headlineColor: e.target.value as Slide["headlineColor"] })} className="a-input">
                   {HEADLINE_COLORS.map((c) => <option key={c} value={c}>{c === "off-white" ? "Off-white" : c === "acid" ? "Acid yellow" : "Flavour colour"}</option>)}
@@ -327,6 +342,7 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
                 <button type="button" className="pill-btn pill-glass" disabled={cur.scale === 100 && cur.offsetX === 0 && cur.offsetY === 0} onClick={() => patch({ scale: 100, offsetX: 0, offsetY: 0 })}>Reset size</button>
               </div>
               <Field label={`Bottom text (${cur.text.length}/${LIMITS.text})`}><input value={cur.text} maxLength={LIMITS.text} onChange={(e) => patch({ text: e.target.value })} className="a-input" /></Field>
+              </>)}
               <Field label={`Button label (${cur.buttonLabel.length}/${LIMITS.button})`}><input value={cur.buttonLabel} maxLength={LIMITS.button} onChange={(e) => patch({ buttonLabel: e.target.value })} className="a-input" /></Field>
               <Field label="Button link">
                 <select value={customHref ? "__custom" : cur.buttonHref} onChange={(e) => patch({ buttonHref: e.target.value === "__custom" ? "/" : e.target.value })} className="a-input" aria-label="Button link">
@@ -335,16 +351,17 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
                 </select>
                 {customHref && <input value={cur.buttonHref} maxLength={LIMITS.href} onChange={(e) => patch({ buttonHref: e.target.value })} placeholder="/page or https://..." className="a-input mt-2" aria-label="Custom URL" />}
               </Field>
-              <Field label={`Fact pill (optional, ${cur.pill.length}/${LIMITS.pill})`}><input value={cur.pill} maxLength={LIMITS.pill} onChange={(e) => patch({ pill: e.target.value })} className="a-input" /></Field>
-              <Field label="Product image alt text"><input value={cur.productAlt} maxLength={140} onChange={(e) => patch({ productAlt: e.target.value })} placeholder="e.g. RED BURN carton" className="a-input" /></Field>
+              {!art && <Field label={`Fact pill (optional, ${cur.pill.length}/${LIMITS.pill})`}><input value={cur.pill} maxLength={LIMITS.pill} onChange={(e) => patch({ pill: e.target.value })} className="a-input" /></Field>}
+              <Field label={art ? "Picture alt text" : "Product image alt text"}><input value={cur.productAlt} maxLength={140} onChange={(e) => patch({ productAlt: e.target.value })} placeholder={art ? "What the picture shows and says" : "e.g. RED BURN carton"} className="a-input" /></Field>
             </div>
 
             <div className="mt-5 grid gap-4 md:grid-cols-2">
-              <FileField library={library} busy={busy} upload={upload} notes={notes.bg} label="Background image, desktop (recommended 1920x1080, wide)" kind="bg" value={cur.bg} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ bg: v })} />
-              <FileField library={library} busy={busy} upload={upload} notes={notes.phone} label="Background image, phones (optional; 4:5, recommended 1080x1350)" kind="phone" value={cur.bgPhone} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ bgPhone: v })} />
+              <FileField library={library} busy={busy} upload={upload} notes={notes.bg} label={art ? "Picture, desktop (wide, 16:9)" : "Background image, desktop (recommended 1920x1080, wide)"} kind="bg" value={cur.bg} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ bg: v })} />
+              <FileField library={library} busy={busy} upload={upload} notes={notes.phone} label={art ? "Picture, phones (4:5, recommended 1080x1350 or larger)" : "Background image, phones (optional; 4:5, recommended 1080x1350)"} kind="phone" value={cur.bgPhone} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ bgPhone: v })} />
               <div className="min-w-0">
                 <button type="button" className="pill-btn pill-glass" disabled={!cur.bg && !cur.bgPhone} onClick={() => patch({ bg: cur.bgPhone, bgPhone: cur.bg })}>Swap backgrounds</button>
               </div>
+              {!art && (<>
               <FileField library={library} busy={busy} upload={upload} label="Background video (optional, MP4 or WebM, 12 MB max)" kind="video" value={cur.video} accept="video/mp4,video/webm" onSet={(v) => patch({ video: v })} />
               <FileField library={library} busy={busy} upload={upload} notes={notes.poster} label="Video poster (shown before it plays; 1920x1080)" kind="poster" value={cur.poster} accept="image/jpeg,image/png,image/webp" onSet={(v) => patch({ poster: v })} />
               <FileField library={library} busy={busy} upload={upload} notes={notes.cutout} label="Product image (transparent PNG or WebP cut-out, about 1200x1500)" kind="cutout" value={cur.product} accept="image/png,image/webp,image/jpeg" onSet={(v) => patch({ product: v, productKind: "cutout" })} hint="Upload a transparent cut-out" />
@@ -352,8 +369,9 @@ export function HeroSlidesEditor({ action, initial, version, links, usingDefault
               <div className="min-w-0">
                 <button type="button" className="pill-btn pill-glass" disabled={!cur.product && !cur.second} onClick={() => patch({ product: cur.second, second: cur.product, productKind: cur.secondKind, secondKind: cur.productKind })}>Swap with sachets</button>
               </div>
+              </>)}
             </div>
-            {(cur.bg || cur.bgPhone) && (
+            {!art && (cur.bg || cur.bgPhone) && (
               <div className="mt-5">
                 <FocalPicker src={clientPic(cur.bg ?? cur.bgPhone, "420px")!.src} value={cur.focal} onChange={(v) => patch({ focal: v })} />
               </div>

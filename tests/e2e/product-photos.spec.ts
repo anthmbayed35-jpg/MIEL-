@@ -4,6 +4,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { E2E_PASSWORD, MAINT_URL, ROOT, USERS } from "../support/e2e-env";
 import { exec, one, query } from "../support/e2e-db";
+import { saveThreeSlides } from "../support/hero-three";
 
 /**
  * ADMIN: the product photo manager (Admin > Products > [product] > Photos), on a throwaway product: upload one or many (progress, warnings), alt text, role,
@@ -289,6 +290,7 @@ test("Media library: lists the pictures and where they are used, and replaces on
 });
 
 test("hero editor: swap the product and sachets images, swap the backgrounds, and choose an existing picture (nothing is saved)", async ({ browser }) => {
+  saveThreeSlides(); // the built slide's fields (product, sachets, backgrounds)
   const ctx = await ctxFor(browser, 1280, 1000);
   const page = await ctx.newPage();
   await signIn(page);
@@ -307,4 +309,5 @@ test("hero editor: swap the product and sachets images, swap the backgrounds, an
   expect((await payload()).product).toBe("/images/products/gold/gold-carton-angle");
   await expect(page.getByLabel(/Choose an existing picture: Product image/)).toBeVisible();
   await ctx.close();
+  exec("DELETE FROM pages_content WHERE key = 'hero_slides'");
 });

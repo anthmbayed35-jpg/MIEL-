@@ -4,6 +4,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { COPY_OFF_URL, ROOT } from "../support/e2e-env";
 import { exec, stockOf } from "../support/e2e-db";
 import { layoutReport, scrollThrough } from "../support/layout-health";
+import { saveThreeSlides } from "../support/hero-three";
 
 /**
  * THE HOMEPAGE (codenutra / hnyplus / venturi-labs structure): the section order from config/homepage.ts, the floating pill header, the hero
@@ -103,6 +104,7 @@ test("desktop: the pill, the menu and the slide-out cart drawer with line items,
 });
 
 test("hero slideshow: giant headline, one pill button, tilted carton, arrows, dots; the ticker peeks at the bottom edge", async ({ browser }) => {
+  saveThreeSlides();
   const { ctx, page } = await open(browser, 390, 844);
   await page.goto("/");
   const hero = page.locator("#top");
@@ -129,6 +131,7 @@ test("hero slideshow: giant headline, one pill button, tilted carton, arrows, do
   await btn.click();
   await expect(page).toHaveURL(/red-burn$/);
   await ctx.close();
+  exec("DELETE FROM pages_content WHERE key = 'hero_slides'");
 });
 
 test("ticker: acid band, confirmed facts only, pauses on hover", async ({ browser }) => {

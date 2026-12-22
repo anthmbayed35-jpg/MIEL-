@@ -128,7 +128,7 @@ test("ticker pauses on hover; keyboard: Tab reaches the hero button with a visib
   await btn.focus();
   expect(await btn.evaluate((e) => getComputedStyle(e).outlineStyle)).not.toBe("none");
   // the flavour switcher and the explorer change glow and content
-  await expect(page.locator("#top .hs-slide[data-active] .hs-main").first()).toBeVisible();
+  await expect(page.locator("#top .hs-slide[data-active] .hs-art-img")).toBeVisible();
   await ctx.close();
 });
 

@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { E2E_PASSWORD, ROOT, USERS } from "../support/e2e-env";
 import { exec, one } from "../support/e2e-db";
+import { saveThreeSlides } from "../support/hero-three";
 
 /**
  * THE HERO SLIDESHOW (storefront) and its admin editor on a real production build: three default slides, one slide, autoplay + pause on
@@ -32,7 +33,8 @@ const activeIndex = (page: Page) => page.evaluate(() => [...document.querySelect
 
 test.afterEach(() => clearRecord());
 
-test("three default slides: RED BURN, GOLD, CREATINE with the agreed headlines, buttons and links, at 390, 768 and 1440 (screenshots)", async ({ browser }) => {
+test("three product slides: RED BURN, GOLD, CREATINE with the agreed headlines, buttons and links, at 390, 768 and 1440 (screenshots)", async ({ browser }) => {
+  saveThreeSlides();
   const expected = [
     { head: /RED BURN/, tag: /ENDURANCE HONEY/, btn: "SHOP RED BURN", href: "/products/red-burn" },
     { head: /GOLD/, tag: /ENERGY HONEY/, btn: "SHOP GOLD", href: "/products/gold" },
@@ -165,12 +167,12 @@ async function signIn(page: Page) {
   await page.waitForURL(/\/admin(\?.*)?$/);
 }
 
-test("admin editor: defaults shown, edit + upload a cut-out + save, live on the home page; screenshots on desktop and phone", async ({ browser }) => {
+test("admin editor: three slides shown, edit + upload a cut-out + save, live on the home page; screenshots on desktop and phone", async ({ browser }) => {
   const ctx = await ctxFor(browser, 1440, 1000);
   const page = await ctx.newPage();
+  saveThreeSlides();
   await signIn(page);
   await page.goto("/admin/storefront/hero");
-  await expect(page.getByText("These are the three default slides")).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "RED BURN" }).first()).toBeVisible();
   await page.waitForTimeout(1500);
   await page.screenshot({ path: path.join(SHOTS, "admin-editor-1440.png"), fullPage: true });

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { ROOT } from "../support/e2e-env";
+import { withThreeSlides } from "../support/hero-three";
 
 /**
  * All three hero slides show the product at the SAME size. For every screen size the rendered carton is measured on each slide (the height it is actually
@@ -11,6 +12,8 @@ import { ROOT } from "../support/e2e-env";
  */
 test.describe.configure({ mode: "default" });
 test.setTimeout(120_000);
+
+withThreeSlides();
 
 const SIZES: [number, number][] = [[360, 640], [390, 844], [412, 915], [768, 1024], [1440, 900]];
 const NAMES = ["RED BURN", "GOLD", "CREATINE"];

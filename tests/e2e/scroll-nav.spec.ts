@@ -160,11 +160,11 @@ for (const [w, h, vp] of [[1440, 900, "desktop"], [390, 844, "phone"]] as const)
         await page.waitForURL(/collections.the-lineup$/);
         await check(page, vp, `menu SHOP THE LINEUP from ${from}`, "top");
       }
-      // hero slide button goes to the product page, which opens at the top
+      // the hero button goes to the collection page, which opens at the top
       await page.goto("/");
-      await page.locator("#top .hs-slide[data-active]").getByRole("link", { name: "SHOP RED BURN" }).click();
-      await page.waitForURL(/products.red-burn$/);
-      await check(page, vp, "hero SHOP RED BURN", "top");
+      await page.locator("#top").getByRole("link", { name: "SHOP THE LINEUP" }).click();
+      await page.waitForURL(/collections.the-lineup$/);
+      await check(page, vp, "hero SHOP THE LINEUP", "top");
       await ctx.close();
     });
 

@@ -12,6 +12,12 @@ export const LIFESTYLE_COUNT = 3;
 export const LIFESTYLE_SLUGS = ["gold", "red-burn", "creatine"] as const;
 
 export const MEDIA = {
+  /** The single home hero: a finished picture with the headline and the cartons inside it (never cropped). Shown by the default "picture" slide. */
+  heroMain: {
+    wide: { path: "/media/hero/hero-main-16x9.webp", width: 2688, height: 1520, ratio: "16:9", note: "webp, 2688x1520 (copies at 768, 1280 and 1920 wide); headline in the image, keep the bottom right third under the text empty for the button" } as MediaSlot,
+    tall: { path: "/media/hero/hero-main-4x5.webp", width: 1792, height: 2240, ratio: "4:5", note: "webp, 1792x2240 (copies at 480, 768 and 1080 wide); phones; keep the bottom 15% empty for the button" } as MediaSlot,
+    alt: "RED BURN, GOLD and CREATINE cartons beside the words: Performance honey, fuel the grind. 100% real honey in three flavors.",
+  },
   /** Hero background loop. 6-8 seconds, muted, loops cleanly. mp4 (H.264) is required, webm (VP9) is optional and tried first. Keep each under 2.5 MB. */
   heroVideo: {
     mp4: { path: "/media/hero/hero-loop.mp4", width: 1280, height: 720, ratio: "16:9", note: "H.264 mp4, 1280x720, 6-8 s, no audio track, under 2.5 MB" },
@@ -44,7 +50,7 @@ export const MEDIA = {
 
 /** Every slot, flat, for the supply list. */
 export function allSlots(): MediaSlot[] {
-  const out: MediaSlot[] = [MEDIA.heroVideo.mp4, MEDIA.heroVideo.webm, MEDIA.heroVideo.poster];
+  const out: MediaSlot[] = [MEDIA.heroMain.wide, MEDIA.heroMain.tall, MEDIA.heroVideo.mp4, MEDIA.heroVideo.webm, MEDIA.heroVideo.poster];
   for (const s of LIFESTYLE_SLUGS) for (let n = 1; n <= LIFESTYLE_COUNT; n++) out.push(MEDIA.lifestyle(s, n, "4x5"), MEDIA.lifestyle(s, n, "16x9"));
   for (const s of LIFESTYLE_SLUGS) out.push(MEDIA.slide(s, "16x9"), MEDIA.slide(s, "4x5"));
   out.push(MEDIA.group.wide, MEDIA.group.og, MEDIA.group.cutout);

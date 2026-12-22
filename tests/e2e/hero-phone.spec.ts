@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { ROOT } from "../support/e2e-env";
+import { withThreeSlides } from "../support/hero-three";
 
 /**
  * THE HERO SLIDESHOW ON PHONES. For every default slide at 360x640, 390x844 and 412x915 (portrait) and 844x390 (landscape): the pouch is
@@ -24,6 +25,8 @@ async function goto(page: Page, i: number) {
 }
 
 const SHOTS = process.env.HERO_SHOTS_DIR;
+withThreeSlides();
+
 const SIZES: [number, number][] = [[360, 640], [375, 667], [390, 844], [412, 915], [430, 932], [844, 390], [768, 1024]];
 
 test("shots: every slide at every phone size", async ({ browser }) => {

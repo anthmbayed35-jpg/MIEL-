@@ -134,20 +134,16 @@ for (const size of SIZES) {
 }
 
 for (const size of [{ w: 360, h: 640 }, { w: 360, h: 740 }, { w: 375, h: 667 }, { w: 390, h: 844 }]) {
-  test(`home hero at ${size.w}x${size.h}: the fanned pouches and the headline start on the first screen, even with the ambassador strip`, async ({ browser }) => {
+  test(`home hero at ${size.w}x${size.h}: the whole hero picture and its button are on the first screen, under the announcement strip`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h } });
     const page = await ctx.newPage();
     await page.goto("/");
     await page.waitForTimeout(500);
-    const h1 = await boxOf(page, "h1");
-    const btn = await page.evaluate(() => {
-      const a = [...document.querySelectorAll("#top a.btn")].find((x) => /^SHOP RED BURN$/.test((x.textContent ?? "").trim()));
-      const r = a?.getBoundingClientRect();
-      return r ? { top: r.top, bottom: r.bottom } : null;
-    });
+    const img = await boxOf(page, "#top .hs-art-img");
+    const btn = await boxOf(page, "#top .hs-art-cta");
     await shot(page, `hero-fold-${size.w}x${size.h}`);
-    expect(h1).not.toBeNull();
-    expect(h1!.top + 40, "the headline starts inside the first screen").toBeLessThanOrEqual(size.h);
+    expect(img).not.toBeNull();
+    expect(img!.top + img!.height, "the whole picture, words included, is on the first screen").toBeLessThanOrEqual(size.h);
     expect(btn, "Shop button exists").not.toBeNull();
     await ctx.close();
   });

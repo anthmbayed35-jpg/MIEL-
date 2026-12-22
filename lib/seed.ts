@@ -3,6 +3,7 @@ import {
   DEFAULT_ANNOUNCEMENT, DEFAULT_FAQ, DEFAULT_HERO, DEFAULT_NOTIFICATIONS, DEFAULT_POLICIES, DEFAULT_STORE, DEFAULT_TRACKING, DEFAULT_ZONES,
 } from "@/config/content";
 import { SACHETS_PER_POUCH } from "@/config/site";
+import { MAIN_SLIDE_ID, mainSlide, MAX_SLIDES } from "@/config/hero-slides";
 import { getEngine } from "./db/core";
 import { ensureDefaultPolicies } from "./policies";
 
@@ -89,7 +90,7 @@ export async function syncConfigImages(): Promise<number> {
     done.add(p.slug);
   }
   must(await db.from("settings").upsert({ key: "config_sync", value: { images: [...done] } }, { onConflict: "key" }));
-  return added + (await syncCartonPackaging()).length + (await syncCardImages()).length + (await syncHeroSlideshow()).length + (await syncProductNames()).length + (await syncValueLabels()).length + (await syncRealHoney()).length + ensureDefaultPolicies();
+  return added + (await syncCartonPackaging()).length + (await syncCardImages()).length + (await syncHeroSlideshow()).length + (await syncHeroMain()).length + (await syncProductNames()).length + (await syncValueLabels()).length + (await syncRealHoney()).length + ensureDefaultPolicies();
 }
 
 /**
@@ -301,6 +302,43 @@ export async function syncHeroSlideshow(): Promise<string[]> {
   if (log.length) {
     must(await db.from("audit_log").insert({ actor_id: null, actor_email: "system", action: "hero_slides_migrate", entity: "content", entity_id: "hero_slides", details: { changes: log } }));
     console.log(`[miel] hero slideshow sync: ${log.join(" | ")}`);
+  }
+  return log;
+}
+
+/**
+ * The single hero picture, once (settings key "config_sync_hero_main"). A store that never saved the slideshow gets it from the code defaults and nothing
+ * is written. A saved slideshow is a copy that the defaults cannot change, so here the picture slide is put first and every other slide is switched OFF
+ * (kept, with all its fields, for the admin to restore). The flag is set either way, so no later deploy or restart touches the record again: whatever the
+ * admin does afterwards stays.
+ */
+export async function syncHeroMain(): Promise<string[]> {
+  const db = getDb();
+  const sqlite = getEngine().sqlite;
+  const flag = (must(await db.from("settings").select("*").eq("key", "config_sync_hero_main")) as { value?: { done?: boolean } }[])[0];
+  if (flag?.value?.done) return [];
+  const row = sqlite.prepare("SELECT value, version FROM pages_content WHERE key = 'hero_slides'").get() as { value: string; version: number } | undefined;
+  const log: string[] = [];
+  if (row) {
+    let rec: { settings?: unknown; slides?: Record<string, unknown>[] } | null = null;
+    try {
+      rec = JSON.parse(row.value);
+    } catch {
+      rec = null;
+    }
+    if (rec && Array.isArray(rec.slides) && !rec.slides.some((s) => s.id === MAIN_SLIDE_ID)) {
+      const off = rec.slides.filter((s) => s.enabled).map((s) => String(s.name ?? s.id));
+      rec.slides = [mainSlide(), ...rec.slides.map((s) => ({ ...s, enabled: false }))].slice(0, MAX_SLIDES);
+      const r = sqlite.prepare("UPDATE pages_content SET value = ?, updated_at = ?, version = version + 1 WHERE key = 'hero_slides' AND version = ?").run(JSON.stringify(rec), new Date().toISOString(), row.version);
+      if (!r.changes) return []; // changed under us: try again at the next start
+      log.push("added the single picture slide");
+      if (off.length) log.push(`switched off: ${off.join(", ")}`);
+    }
+  }
+  must(await db.from("settings").upsert({ key: "config_sync_hero_main", value: { done: true, changes: log } }, { onConflict: "key" }));
+  if (log.length) {
+    must(await db.from("audit_log").insert({ actor_id: null, actor_email: "system", action: "hero_slides_migrate", entity: "content", entity_id: "hero_slides", details: { changes: log } }));
+    console.log(`[miel] hero slideshow: ${log.join(" | ")}`);
   }
   return log;
 }

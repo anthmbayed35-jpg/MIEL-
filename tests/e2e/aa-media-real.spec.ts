@@ -68,7 +68,7 @@ test("mobile profile: the hero poster is the LCP element and LCP is under 1.5 s"
   fs.writeFileSync(path.join(ROOT, "test-results", "media-lcp.json"), JSON.stringify(runs));
   const sorted = [...runs].sort((a, b) => a.lcp - b.lcp);
   const median = sorted[1];
-  expect(median.url, `LCP element: ${JSON.stringify(runs)}`).toMatch(/\/media\/slides\/slide-red-burn-(4x5|16x9)(-\d+)?\.webp|red-burn-carton-angle/); // the first slide's background (4:5 on a phone) or its carton
+  expect(median.url, `LCP element: ${JSON.stringify(runs)}`).toMatch(/\/media\/hero\/hero-main-4x5(-\d+)?\.(avif|webp)/); // the single hero picture, phone version
   expect(median.lcp, `LCP of 3 loads: ${runs.map((r) => Math.round(r.lcp)).join(", ")}`).toBeLessThan(1500);
 });
 

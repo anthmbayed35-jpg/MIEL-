@@ -17,7 +17,7 @@ export function layoutReport(page: Page): Promise<string[]> {
   const label = (el: Element) => `${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 40)}"`;
   // clipped text: a text element whose content is wider than its box and does not wrap or scroll on purpose
   for (const el of document.querySelectorAll("h1,h2,h3,p,li,a,button,summary,dt,dd")) {
-    if (!visible(el) || el.closest(".marquee-track,.ticker-track,[aria-hidden='true']")) continue;
+    if (!visible(el) || el.closest(".marquee-track,.ticker-track,.sr-only,[aria-hidden='true']")) continue;
     const e = el as HTMLElement;
     const cs = getComputedStyle(e);
     if (e.scrollWidth > e.clientWidth + 2 && (cs.overflowX === "hidden" || cs.overflowX === "clip" || cs.textOverflow === "ellipsis")) out.push(`clipped ${label(el)}`);

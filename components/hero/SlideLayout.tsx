@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HS_BOX, OVERLAYS, type Slide } from "@/config/hero-slides";
+import { HS_BOX, OVERLAYS, pictureRatio, type Slide } from "@/config/hero-slides";
 import { FallbackImg } from "../FallbackImg";
 import { SlideVideo } from "./SlideVideo";
 import type { Pic, SlidePics } from "./pics";
@@ -37,6 +37,27 @@ export function SlideLayout({ slide, pics, index, heading = "h2", eager = false 
   const ov = OVERLAYS[slide.overlay];
   const lines = slide.headline.split("\n").filter(Boolean);
   const Head = heading;
+  const external = /^https:/.test(slide.buttonHref) ? { target: "_blank", rel: "noopener noreferrer" } : {};
+  if (slide.layout === "picture") {
+    const ratios = { ["--art-wide" as string]: pictureRatio(slide.bg ?? slide.bgPhone, 16 / 9), ["--art-tall" as string]: pictureRatio(slide.bgPhone ?? slide.bg, 4 / 5) };
+    return (
+      <div className="hs-root hs-art">
+        <div className="hs-art-frame" style={ratios}>
+          {pics.bg && <PicEl pic={pics.bg} alt={slide.productAlt || lines.join(". ")} name="MIEL+" priority={first} className="hs-art-img" />}
+          <Head className="sr-only">{lines.join(". ")}</Head>
+          {/* the whole picture is a link for pointer users; keyboard and screen readers get the one button */}
+          <Link href={slide.buttonHref} className="hs-art-link" data-slide-link aria-hidden tabIndex={-1} draggable={false} {...external} />
+          {slide.buttonLabel && (
+            <div className="hs-art-cta">
+              <Link href={slide.buttonHref} className="btn" {...external}>
+                {slide.buttonLabel}
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
   const color = slide.headlineColor === "acid" ? "#DAFC69" : slide.headlineColor === "flavour" ? ov.tint : "#F2EFE8";
   const alt = slide.productAlt || `${lines[0] ?? "MIEL+"} carton`;
   const base = `radial-gradient(120% 90% at 50% 15%, color-mix(in srgb, ${ov.color} 55%, #23201C) 0%, #23201C 78%)`;
@@ -76,7 +97,7 @@ export function SlideLayout({ slide, pics, index, heading = "h2", eager = false 
         <div className={`hs-bottom ${slide.position === "left" ? "hs-text-right" : ""}`}>
           {slide.text && <p>{slide.text}</p>}
           {slide.buttonLabel && (
-            <Link href={slide.buttonHref} className="btn" {...(/^https:/.test(slide.buttonHref) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+            <Link href={slide.buttonHref} className="btn" {...external}>
               {slide.buttonLabel}
             </Link>
           )}

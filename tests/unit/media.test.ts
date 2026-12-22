@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { allSlots, LIFESTYLE_COUNT } from "../../config/media";
+import { allSlots, LIFESTYLE_COUNT, MEDIA } from "../../config/media";
 import { products } from "../../config/products";
 import { closingMedia, groupScene, heroMedia, lifestyleFor, slideFor } from "../../lib/media";
 
@@ -73,9 +73,17 @@ describe("docs/MEDIA.md", () => {
       "",
       "Generated from `config/media.ts` (do not edit here; run `UPDATE_MEDIA_DOC=1 npx vitest run tests/unit/media.test.ts`).",
       "",
+      "## The home hero picture",
+      "",
+      "`hero-main-16x9.webp` (desktop) and `hero-main-4x5.webp` (phones) are the one home hero: finished pictures that contain the headline and the cartons, shown whole and never cropped. Alt text (the default, editable in Admin > Storefront > Hero slideshow):",
+      "",
+      `> ${MEDIA.heroMain.alt}`,
+      "",
+      "## Slots",
+      "",
       "Put the file at that path in the repository (`public/media/...`) and deploy; the page picks it up with no code change. A running server also serves a file added to its `public/media` folder within about 20 seconds (`app/media/[...path]/route.ts`, with Range support for video). A missing file falls back to the existing gallery scenes, so nothing looks broken. Export web-ready files: lifestyle and background images as `.webp`, the loop as H.264 `.mp4` without an audio track.",
       "",
-      "Lifestyle and background media are decorative (empty alt text); the text on the page carries the meaning. Do not put packaging, prices or text inside these images. Keep them dark enough for white text.",
+      "Lifestyle and background media are decorative (empty alt text); the text on the page carries the meaning. Do not put packaging, prices or text inside these images (the home hero above is the exception). Keep them dark enough for white text.",
       "",
       "| File | Pixels | Ratio | Notes |",
       "|---|---|---|---|",
@@ -118,6 +126,6 @@ describe("docs/MEDIA.md", () => {
     if (process.env.UPDATE_MEDIA_DOC) fs.writeFileSync(DOC, md);
     expect(fs.existsSync(DOC), "run UPDATE_MEDIA_DOC=1 once to create docs/MEDIA.md").toBe(true);
     expect(fs.readFileSync(DOC, "utf8").split("\r\n").join("\n")).toBe(md);
-    expect(allSlots()).toHaveLength(3 + 3 * LIFESTYLE_COUNT * 2 + 3 * 2 + 3 + 2);
+    expect(allSlots()).toHaveLength(2 + 3 + 3 * LIFESTYLE_COUNT * 2 + 3 * 2 + 3 + 2);
   });
 });

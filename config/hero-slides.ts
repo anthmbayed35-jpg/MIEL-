@@ -1,5 +1,6 @@
 import { findPhoto, type Product } from "./products";
 import { forbiddenWord } from "./copy-rules";
+import { MEDIA } from "./media";
 
 /**
  * The homepage hero slideshow. The record lives in `pages_content` key `hero_slides` (edited at Admin > Storefront > Hero slideshow).
@@ -7,7 +8,24 @@ import { forbiddenWord } from "./copy-rules";
  * COPY_CLAIMS fallback wording follows automatically). Nothing is ever written to the database for the defaults, so a deploy can never
  * overwrite a slideshow somebody has edited. This file is pure (types, limits, defaults, validation); lib/hero-slides.ts reads the record.
  */
-export const MAX_SLIDES = 6;
+export const MAX_SLIDES = 8;
+
+/**
+ * "composed" = the page builds the slide from a background, a headline and a carton. "picture" = one finished image that already contains the words:
+ * it is shown whole (never cropped), the headline is kept for screen readers and search engines only, and one button sits on top of it.
+ */
+export const LAYOUTS = ["composed", "picture"] as const;
+export type Layout = (typeof LAYOUTS)[number];
+
+/** Width / height of a picture, from what its path says (uploads carry their size; the single hero is registered in config/media.ts). */
+export function pictureRatio(src: string | null, fallback: number): number {
+  if (!src) return fallback;
+  const up = src.match(/@(\d+)x(\d+)$/);
+  if (up) return Number(up[1]) / Number(up[2]);
+  const known = [MEDIA.heroMain.wide, MEDIA.heroMain.tall].find((m) => m.path === src);
+  if (known) return known.width / known.height;
+  return src.startsWith("/images/") ? 4 / 5 : fallback;
+}
 
 /**
  * The product box of every slide has the SAME shape, whatever the picture inside it is (width / height of the box): a cut-out is drawn inside it with
@@ -35,6 +53,7 @@ export type Slide = {
   /** Internal name, shown in the admin list only. */
   name: string;
   enabled: boolean;
+  layout: Layout;
   /** Background image (an /uploads src, a built-in photo base path or a /media file), optional phone version (4:5), optional looping video + its poster. */
   bg: string | null;
   bgPhone: string | null;
@@ -77,7 +96,7 @@ export const DEFAULT_SETTINGS: SlideshowSettings = { autoplay: true, seconds: 6,
 export const newSlideId = () => `s${Math.random().toString(36).slice(2, 8)}${Date.now().toString(36).slice(-3)}`;
 
 export const blankSlide = (over: Partial<Slide> = {}): Slide => ({
-  id: newSlideId(), name: "New slide", enabled: false, bg: null, bgPhone: null, video: null, poster: null, overlay: "dark", opacity: 60,
+  id: newSlideId(), name: "New slide", enabled: false, layout: "composed", bg: null, bgPhone: null, video: null, poster: null, overlay: "dark", opacity: 60,
   headline: "", headlineColor: "off-white", product: null, productKind: "cutout", productAlt: "", second: null, secondKind: "cutout",
   position: "center", focal: { x: 50, y: 50 }, tilt: -8, scale: 100, offsetX: 0, offsetY: 0, text: "", buttonLabel: "", buttonHref: "/#shop", pill: "", ...over,
 });
@@ -123,6 +142,24 @@ export function defaultSlides(products: Product[]): Slide[] {
   return out;
 }
 
+export const MAIN_SLIDE_ID = "hero-main";
+
+/** The default home hero: the finished picture with "FUEL THE GRIND" inside it, one button to the lineup. */
+export function mainSlide(): Slide {
+  return blankSlide({
+    id: MAIN_SLIDE_ID,
+    name: "Fuel the grind",
+    enabled: true,
+    layout: "picture",
+    bg: MEDIA.heroMain.wide.path,
+    bgPhone: MEDIA.heroMain.tall.path,
+    headline: "FUEL THE GRIND\nPERFORMANCE HONEY",
+    productAlt: MEDIA.heroMain.alt,
+    buttonLabel: "SHOP THE LINEUP",
+    buttonHref: "/collections/the-lineup",
+  });
+}
+
 /** A link target must be a site path, a #anchor on the home page or an https URL. */
 export function validHref(h: string): boolean {
   if (h.length > LIMITS.href) return false;
@@ -151,6 +188,7 @@ export function sanitizeRecord(raw: unknown): SlideshowRecord {
       id: /^[\w-]{3,40}$/.test(String(x.id)) ? String(x.id) : newSlideId(),
       name: str(x.name, LIMITS.name) || "Slide",
       enabled: x.enabled === true,
+      layout: x.layout === "picture" ? "picture" : "composed",
       bg: src(x.bg), bgPhone: src(x.bgPhone), video: src(x.video), poster: src(x.poster),
       overlay: x.overlay && String(x.overlay) in OVERLAYS ? (x.overlay as OverlayKey) : "dark",
       opacity: clamp(x.opacity, 0, 100, 60),
@@ -188,7 +226,9 @@ export function validateRecord(rec: SlideshowRecord, rawCount = rec.slides.lengt
     if (s.enabled) {
       if (!s.headline) errs.push(`${n}: an enabled slide needs a headline.`);
       if (!s.buttonLabel) errs.push(`${n}: an enabled slide needs a button label.`);
-      if (!s.product && !s.bg && !s.video) errs.push(`${n}: add a product image or a background.`);
+      if (s.layout === "picture") {
+        if (!s.bg && !s.bgPhone) errs.push(`${n}: a picture slide needs its picture.`);
+      } else if (!s.product && !s.bg && !s.video) errs.push(`${n}: add a product image or a background.`);
     }
   });
   return errs;

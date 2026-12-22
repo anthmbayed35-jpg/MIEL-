@@ -2,12 +2,22 @@
 
 Generated from `config/media.ts` (do not edit here; run `UPDATE_MEDIA_DOC=1 npx vitest run tests/unit/media.test.ts`).
 
+## The home hero picture
+
+`hero-main-16x9.webp` (desktop) and `hero-main-4x5.webp` (phones) are the one home hero: finished pictures that contain the headline and the cartons, shown whole and never cropped. Alt text (the default, editable in Admin > Storefront > Hero slideshow):
+
+> RED BURN, GOLD and CREATINE cartons beside the words: Performance honey, fuel the grind. 100% real honey in three flavors.
+
+## Slots
+
 Put the file at that path in the repository (`public/media/...`) and deploy; the page picks it up with no code change. A running server also serves a file added to its `public/media` folder within about 20 seconds (`app/media/[...path]/route.ts`, with Range support for video). A missing file falls back to the existing gallery scenes, so nothing looks broken. Export web-ready files: lifestyle and background images as `.webp`, the loop as H.264 `.mp4` without an audio track.
 
-Lifestyle and background media are decorative (empty alt text); the text on the page carries the meaning. Do not put packaging, prices or text inside these images. Keep them dark enough for white text.
+Lifestyle and background media are decorative (empty alt text); the text on the page carries the meaning. Do not put packaging, prices or text inside these images (the home hero above is the exception). Keep them dark enough for white text.
 
 | File | Pixels | Ratio | Notes |
 |---|---|---|---|
+| `public/media/hero/hero-main-16x9.webp` | 2688 x 1520 | 16:9 | webp, 2688x1520 (copies at 768, 1280 and 1920 wide); headline in the image, keep the bottom right third under the text empty for the button |
+| `public/media/hero/hero-main-4x5.webp` | 1792 x 2240 | 4:5 | webp, 1792x2240 (copies at 480, 768 and 1080 wide); phones; keep the bottom 15% empty for the button |
 | `public/media/hero/hero-loop.mp4` | 1280 x 720 | 16:9 | H.264 mp4, 1280x720, 6-8 s, no audio track, under 2.5 MB |
 | `public/media/hero/hero-loop.webm` | 1280 x 720 | 16:9 | optional VP9 webm of the same loop, under 2 MB |
 | `public/media/hero/hero-poster.webp` | 1920 x 1080 | 16:9 | first frame of the loop, webp, 1920x1080, under 200 KB (dark; text sits on top) |

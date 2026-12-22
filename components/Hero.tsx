@@ -1,6 +1,6 @@
 import { preload } from "react-dom";
 import type { Slide, SlideshowSettings } from "@/config/hero-slides";
-import { mediaSrcSet } from "@/lib/media-set";
+import { mediaAvifSet, mediaSrcSet } from "@/lib/media-set";
 import { photoPreload } from "./Photo";
 import { HeroSlideshow } from "./hero/HeroSlideshow";
 import { SlideView } from "./hero/SlideView";
@@ -11,11 +11,17 @@ function preloadFirst(s: Slide) {
     const pre = photoPreload(src, sizes);
     if (pre) preload(pre.href, { as: "image", type: "image/avif", imageSrcSet: pre.imageSrcSet, imageSizes: pre.imageSizes, fetchPriority: "high", media });
     else if (src.startsWith("/media/")) {
-      const set = mediaSrcSet(src);
-      preload(set ? src.replace(/.webp$/, "-480.webp") : src, { as: "image", fetchPriority: "high", media, ...(set ? { imageSrcSet: set, imageSizes: sizes } : {}) });
+      const avif = mediaAvifSet(src);
+      const set = avif ?? mediaSrcSet(src);
+      preload(src, { as: "image", fetchPriority: "high", media, ...(avif ? { type: "image/avif" } : {}), ...(set ? { imageSrcSet: set, imageSizes: sizes } : {}) });
     }
   };
-  if (s.bg || s.bgPhone) {
+  if (s.layout === "picture") {
+    if (s.bg && s.bgPhone) {
+      one(s.bgPhone, "100vw", "(max-width: 767px)");
+      one(s.bg, "100vw", "(min-width: 768px)");
+    } else if (s.bg || s.bgPhone) one((s.bg ?? s.bgPhone)!, "100vw");
+  } else if (s.bg || s.bgPhone) {
     if (s.bg && s.bgPhone) {
       one(s.bgPhone, "100vw", "(max-width: 1023px) and (orientation: portrait)");
       one(s.bg, "100vw", "(min-width: 1024px), (orientation: landscape)");
@@ -33,7 +39,7 @@ export function Hero({ slides, settings }: { slides: Slide[]; settings: Slidesho
   preloadFirst(slides[0]);
   return (
     <HeroSlideshow
-      items={slides.map((s, k) => ({ id: s.id, label: s.headline.split("\n")[0] || s.name, node: <SlideView slide={s} index={k} /> }))}
+      items={slides.map((s, k) => ({ id: s.id, label: s.headline.split("\n")[0] || s.name, node: <SlideView slide={s} index={k} />, art: s.layout === "picture" }))}
       autoplay={settings.autoplay}
       seconds={settings.seconds}
       transition={settings.transition}
