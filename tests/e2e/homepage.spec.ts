@@ -191,8 +191,8 @@ test("lineup on desktop: three equal columns; badges and accordions with approve
   expect(Math.abs(boxes[1]!.y - boxes[2]!.y)).toBeLessThan(2);
   expect(Math.abs(boxes[0]!.width - boxes[2]!.width)).toBeLessThan(2);
   expect(boxes[0]!.x).toBeLessThan(boxes[1]!.x);
-  // each card: a panel in the flavour colour behind the tilted pouch
-  const bg = await Promise.all([0, 1, 2].map((i) => cards.nth(i).locator("a").first().evaluate((e) => getComputedStyle(e).backgroundColor)));
+  // each card: a full-bleed picture with a thin line in the flavour colour under it
+  const bg = await Promise.all([0, 1, 2].map((i) => cards.nth(i).locator("[data-card-accent]").evaluate((e) => getComputedStyle(e).backgroundColor)));
   expect(bg).toEqual(["rgb(184, 20, 62)", "rgb(245, 180, 0)", "rgb(77, 163, 255)"]);
   // four round badges
   const badges = page.locator("#shop ul[aria-label='Facts'] > li");

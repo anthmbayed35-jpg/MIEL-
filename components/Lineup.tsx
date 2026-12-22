@@ -2,29 +2,23 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { packshot, type Product } from "@/config/products";
+import type { Product } from "@/config/products";
 import { copy } from "@/config/copy";
 import { money, perSachet } from "@/lib/format";
 import { Blobs } from "./Blobs";
 import { BuildBox } from "./BuildBox";
 import { useCart } from "./CartProvider";
-import { Packshot } from "./Packshot";
+import { CardMedia } from "./CardMedia";
 import { Reveal } from "./Reveal";
 
-/** "rgba(r, g, b, a)" as an opaque colour. */
-const solid = (rgba: string) => rgba.replace(/rgba\(([^)]+),\s*[\d.]+\)/, "rgb($1)");
-
-/** One product card: the carton tilted on a panel in the flavour colour, then the name, descriptor, spec, price and a black ADD TO CART pill. */
+/** One product card: a straight full-bleed picture, then the name, descriptor, spec, price and a black ADD TO CART pill. */
 function Card({ p }: { p: Product }) {
   const { add } = useCart();
   const c = copy().lineup;
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-[28px] border border-white/15 bg-[#2a2622] shadow-[0_16px_50px_rgba(0,0,0,0.4)]">
-      <Link href={`/products/${p.slug}`} aria-label={`${p.name} product page`} className="relative block overflow-hidden px-6 pb-5 pt-6 md:px-8 md:pb-6 md:pt-8" style={{ background: solid(p.glow) }}>
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/25 to-transparent" />
-        <div className="relative mx-auto aspect-[4/5] w-[68%] md:w-[78%]">
-          <Packshot photo={packshot(p)} label={`${p.name} IMAGE`} tilt={-8} live sizes="(min-width: 1024px) 300px, 70vw" className="h-full w-full" />
-        </div>
+    <div className="product-card flex h-full flex-col overflow-hidden rounded-[28px] border border-white/15 bg-[#2a2622] shadow-[0_16px_50px_rgba(0,0,0,0.4)]">
+      <Link href={`/products/${p.slug}`} aria-label={`${p.name} product page`} className="block">
+        <CardMedia p={p} sizes="(min-width: 1280px) 400px, (min-width: 768px) 32vw, 78vw" />
       </Link>
       <div className="flex flex-1 flex-col p-4 md:p-6">
         <h3 className="display h-product">

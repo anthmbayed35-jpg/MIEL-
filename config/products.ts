@@ -35,6 +35,11 @@ export type Product = {
   price: number;
   /** Soft glow colour behind cards / gallery (rgba). */
   glow: string;
+  /**
+   * The picture at the top of the lineup and collection cards (Admin > Products > [product] > Photos > Card image). Missing = the primary photo.
+   * "cover" fills the 4:5 top of the card; "contain" stands a cut-out upright on the dark studio backdrop, never cropped.
+   */
+  card?: ProductPhoto & { fit: "cover" | "contain" };
   /** Alt text for the placeholder card image (used until photos are added). */
   imageAlt: string;
   /**
@@ -252,7 +257,10 @@ const baseProducts: Product[] = [
   },
 ];
 
-export const products: Product[] = baseProducts.map((p) => applyCopy(p));
+/** The default card image of a flavour: the matched studio picture made by scripts/make-card-images.mjs (straight carton, same size and place). */
+export const studioCard = (slug: string, name: string): ProductPhoto & { fit: "cover" } => ({ kind: "extra", src: `/images/products/${slug}/${slug}-card`, alt: `${name} carton, 12 sachets`, label: "CARD", fit: "cover" });
+
+export const products: Product[] = baseProducts.map((p) => applyCopy({ ...p, card: studioCard(p.slug, p.name) }));
 
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
 

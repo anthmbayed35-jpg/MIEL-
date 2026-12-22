@@ -47,7 +47,11 @@ export function rowToProduct(r: Row, imgs: Row[]): Product {
     .filter((i) => i.product_id === r.id)
     .sort((a, b) => a.sort - b.sort)
     .map((i) => ({ kind: i.kind, src: i.src, alt: i.alt || `${r.name} photo`, label: i.label || String(i.kind).toUpperCase(), ...(i.focal_x != null && (i.focal_x !== 50 || i.focal_y !== 50) ? { focal: { x: Number(i.focal_x), y: Number(i.focal_y ?? 50) } } : {}) }));
+  const card = r.card_src ? photos.find((i) => i.src === r.card_src) : undefined;
   return {
+    ...(r.card_src
+      ? { card: { kind: card?.kind ?? "extra", src: r.card_src, alt: card?.alt ?? `${r.name} carton, 12 sachets`, label: "CARD", focal: { x: Number(r.card_focal_x ?? 50), y: Number(r.card_focal_y ?? 50) }, fit: r.card_fit === "contain" ? ("contain" as const) : ("cover" as const) } }
+      : {}),
     id: r.id, slug: r.slug, name: r.name, descriptor: r.descriptor, flavor: r.flavor, spec: r.spec,
     price: Number(r.price), glow: r.glow, imageAlt: `${r.name} ${r.descriptor} carton, 12 sachets`, images: photos,
     ogImage: r.og_image ?? undefined, description: r.description, chips: r.chips ?? [], compareSpec: r.compare_spec || r.spec,

@@ -27,7 +27,7 @@ export const TABLES: Record<string, Table> = {
   password_resets: parse("id", "id user_id token_hash expires_at used_at created_at"),
   rate_limits: parse("key", "key count reset_at"),
   idempotency_keys: parse("key", "key order_id created_at"),
-  products: parse("id", "id slug kind name descriptor flavor description spec price$ compare_at_price$ sachet_count sachet_weight_g glow chips[] compare_spec facts[] ingredients allergens warning how_to[] why[] faqs[] bundle_items[] seo_title seo_description og_image status sort version created_at updated_at"),
+  products: parse("id", "id slug kind name descriptor flavor description spec price$ compare_at_price$ sachet_count sachet_weight_g glow chips[] compare_spec facts[] ingredients allergens warning how_to[] why[] faqs[] bundle_items[] seo_title seo_description og_image card_src card_fit card_focal_x card_focal_y status sort version created_at updated_at"),
   product_images: parse("id", "id product_id kind src alt label sort focal_x focal_y version created_at"),
   inventory_items: parse("id", "id product_id sku on_hand low_stock_threshold version created_at"),
   batches: parse("id", "id inventory_item_id lot_number expiry_date quantity status received_at version created_at"),

@@ -58,6 +58,8 @@ export function imageHealth(): ImageHealth {
     check("Product photo", `${names.get(i.product_id) ?? "Unknown product"}, image ${i.sort + 1} (${i.kind})`, i.src, `/admin/products/${i.product_id}`);
   for (const p of products) if (p.og_image) check("Share image", `${p.name}, share image`, p.og_image, `/admin/products/${p.id}`);
 
+  for (const p of sqlite.prepare("SELECT id, name, card_src FROM products").all() as { id: string; name: string; card_src: string | null }[]) check("Product photo", `${p.name}, card image`, p.card_src, `/admin/products/${p.id}`);
+
   const hero = sqlite.prepare("SELECT value FROM pages_content WHERE key = 'hero_slides'").get() as { value: string } | undefined;
   if (hero) {
     try {

@@ -89,7 +89,7 @@ export async function syncConfigImages(): Promise<number> {
     done.add(p.slug);
   }
   must(await db.from("settings").upsert({ key: "config_sync", value: { images: [...done] } }, { onConflict: "key" }));
-  return added + (await syncCartonPackaging()).length + (await syncHeroSlideshow()).length + (await syncProductNames()).length + (await syncValueLabels()).length + (await syncRealHoney()).length + ensureDefaultPolicies();
+  return added + (await syncCartonPackaging()).length + (await syncCardImages()).length + (await syncHeroSlideshow()).length + (await syncProductNames()).length + (await syncValueLabels()).length + (await syncRealHoney()).length + ensureDefaultPolicies();
 }
 
 /**
@@ -451,5 +451,32 @@ export async function syncRealHoney(): Promise<string[]> {
     must(await db.from("audit_log").insert({ actor_id: null, actor_email: "system", action: "real_honey_migrate", entity: "content", entity_id: "real_honey", details: { changes: log } }));
     console.log(`[miel] "100% real honey" sync: ${log.length} change(s)`);
   }
+  return log;
+}
+
+/**
+ * Card images, once per product (settings key "config_sync_cards"): a product with NO card image gets the matched studio card, as long as it still has
+ * the built-in carton front among its photos (the studio card shows that carton: a product whose artwork was replaced keeps its own primary photo).
+ * A card image that is already set is never touched, and once a product is done the admin's choice stays for good.
+ */
+export async function syncCardImages(): Promise<string[]> {
+  const db = getDb();
+  const flag = (must(await db.from("settings").select("*").eq("key", "config_sync_cards")) as { value?: { done?: string[] } }[])[0];
+  const done = new Set<string>(flag?.value?.done ?? []);
+  const log: string[] = [];
+  for (const p of configProducts) {
+    if (done.has(p.slug)) continue;
+    const prod = (must(await db.from("products").select("*").eq("slug", p.slug)) as Record<string, any>[])[0];
+    if (!prod) continue;
+    const front = `/images/products/${p.slug}/${p.slug}-carton-front`;
+    const rows = must(await db.from("product_images").select("src").eq("product_id", prod.id)) as { src: string }[];
+    if (p.card && !prod.card_src && rows.some((r) => r.src === front)) {
+      must(await db.from("products").update({ card_src: p.card.src, card_fit: "cover", card_focal_x: 50, card_focal_y: 50 }).eq("id", prod.id));
+      log.push(`${p.slug}: studio card image set`);
+    }
+    done.add(p.slug);
+  }
+  must(await db.from("settings").upsert({ key: "config_sync_cards", value: { done: [...done] } }, { onConflict: "key" }));
+  if (log.length) console.log(`[miel] card images: ${log.join(" | ")}`);
   return log;
 }

@@ -3,8 +3,9 @@
 import { useMemo, useRef, useState } from "react";
 import { saveProductImages } from "@/app/admin/(app)/products/actions";
 import { galleryPhotos, isCutout, type PhotoKind, type Product, type ProductPhoto } from "@/config/products";
+import { photoMeta } from "@/config/photos.generated";
+import { CardMedia } from "../CardMedia";
 import { Gallery } from "../product/Gallery";
-import { Packshot } from "../Packshot";
 import { Photo } from "../Photo";
 import { ActionForm, SubmitButton } from "./ActionForm";
 import { PreviewFrame } from "./PreviewFrame";
@@ -12,6 +13,7 @@ import { Card, SectionTitle } from "./ui";
 
 export type InitialImage = { id: string; src: string; alt: string; label: string; kind: string; fx: number; fy: number };
 type Meta = { w: number; h: number; transparent: boolean | null };
+export type InitialCard = { src: string; fit: "cover" | "contain"; fx: number; fy: number };
 type Item = { key: string; id?: string; src: string; alt: string; label: string; kind: string; fx: number; fy: number; meta?: Meta; busy?: number; error?: string };
 
 const MAX = 12;
@@ -99,14 +101,18 @@ const toPhoto = (i: Item): ProductPhoto => ({ kind: i.kind as PhotoKind, src: i.
 /** "rgba(r, g, b, a)" as an opaque colour. */
 const solid = (rgba: string) => rgba.replace(/rgba\(([^)]+),\s*[\d.]+\)/, "rgb($1)");
 
-export function ProductImagesManager({ productId, name, slug, price, glow, initial, sig }: { productId: string; name: string; slug: string; price: number; glow: string; initial: InitialImage[]; sig: string }) {
+export function ProductImagesManager({ productId, name, slug, price, glow, initial, sig, card: savedCard }: { productId: string; name: string; slug: string; price: number; glow: string; initial: InitialImage[]; sig: string; card: InitialCard }) {
   const start = useMemo<Item[]>(() => initial.map((i) => ({ key: i.id, id: i.id, src: i.src, alt: i.alt, label: i.label, kind: i.kind, fx: i.fx, fy: i.fy, meta: sizeOf(i.src) })), [initial]);
   const [items, setItems] = useState<Item[]>(start);
+  const [card, setCard] = useState<InitialCard>(savedCard);
+  const [cardBusy, setCardBusy] = useState<number | null>(null);
+  const [cardError, setCardError] = useState("");
   // after a save the page sends fresh rows and a new signature: the draft starts again from them (the form, and its "saved" message, stay mounted)
   const [syncedSig, setSyncedSig] = useState(sig);
   if (sig !== syncedSig) {
     setSyncedSig(sig);
     setItems(start);
+    setCard(savedCard);
   }
   const [note, setNote] = useState("");
   const [focal, setFocal] = useState<string | null>(null);
@@ -136,6 +142,7 @@ export function ProductImagesManager({ productId, name, slug, price, glow, initi
   const remove = (it: Item) => {
     if (!window.confirm(`Remove this photo from ${name}? It stays until you press Save.`)) return;
     setItems((l) => l.filter((i) => i.key !== it.key));
+    if (card.src && card.src === it.src) setCard({ src: "", fit: "cover", fx: 50, fy: 50 });
   };
 
   async function send(file: File, key: string) {
@@ -143,6 +150,9 @@ export function ProductImagesManager({ productId, name, slug, price, glow, initi
     const meta = await readMeta(file);
     try {
       const r = await upload(file, (pct) => patch(key, { busy: pct }));
+      // replacing the photo that is the card image: the card follows the new file
+      const old = items.find((i) => i.key === key)?.src;
+      if (old) setCard((c) => (c.src === old ? { ...c, src: r.src } : c));
       patch(key, { src: r.src, busy: undefined, meta: meta ?? sizeOf(r.src) });
     } catch (e) {
       patch(key, { busy: undefined, error: e instanceof Error ? e.message : "Upload failed." });
@@ -165,14 +175,37 @@ export function ProductImagesManager({ productId, name, slug, price, glow, initi
     if (file) void send(file, it.key);
   };
 
+  const studio = `/images/products/${slug}/${slug}-card`;
+  const hasStudio = studio in photoMeta;
+  const cardChoices = [
+    ...(hasStudio ? [{ src: studio, name: "Studio card (matched set)", fit: "cover" as const }] : []),
+    ...items.map((i, n) => ({ src: i.src, name: `Photo ${n + 1}`, fit: isCutout(i.kind as PhotoKind) ? ("contain" as const) : ("cover" as const) })).filter((c) => c.src),
+  ];
+  if (card.src && !cardChoices.some((c) => c.src === card.src)) cardChoices.push({ src: card.src, name: "Card upload", fit: card.fit });
+  const pickCard = (src: string, fit: "cover" | "contain") => setCard({ src, fit, fx: 50, fy: 50 });
+  async function uploadCard(file: File) {
+    setCardError("");
+    setCardBusy(0);
+    const meta = await readMeta(file);
+    try {
+      const r = await upload(file, setCardBusy);
+      pickCard(r.src, meta?.transparent ? "contain" : "cover");
+    } catch (e) {
+      setCardError(e instanceof Error ? e.message : "Upload failed.");
+    }
+    setCardBusy(null);
+  }
+  const cardPhoto: ProductPhoto | undefined = card.src ? { kind: "extra", src: card.src, alt: `${name} card image`, label: "CARD", focal: { x: card.fx, y: card.fy } } : undefined;
+
   const photos = items.filter((i) => i.src).map(toPhoto);
   const gallery = galleryPhotos({ images: photos });
-  const previewProduct = { name, glow, images: gallery } as Product;
-  const busy = items.some((i) => i.busy !== undefined);
+  const previewProduct = { name, glow, images: gallery, card: cardPhoto ? { ...cardPhoto, fit: card.fit } : undefined } as Product;
+  const cardPayload = JSON.stringify({ src: card.src, fit: card.fit, focalX: card.fx, focalY: card.fy });
+  const cardDirty = JSON.stringify(card) !== JSON.stringify(savedCard);
+  const busy = cardBusy !== null || items.some((i) => i.busy !== undefined);
   const bad = items.filter((i) => !i.src || i.alt.trim().length < 3);
   const payload = JSON.stringify(items.filter((i) => i.src).map((i) => ({ id: i.id, src: i.src, alt: i.alt, label: i.label, kind: i.kind, focalX: i.fx, focalY: i.fy })));
-  const dirty = payload !== JSON.stringify(start.map((i) => ({ id: i.id, src: i.src, alt: i.alt, label: i.label, kind: i.kind, focalX: i.fx, focalY: i.fy })));
-  const first = items[0];
+  const dirty = cardDirty || payload !== JSON.stringify(start.map((i) => ({ id: i.id, src: i.src, alt: i.alt, label: i.label, kind: i.kind, focalX: i.fx, focalY: i.fy })));
 
   return (
     <Card>
@@ -311,10 +344,43 @@ export function ProductImagesManager({ productId, name, slug, price, glow, initi
         {items.length === 0 && <li className="text-[15px] text-body">No photos yet. Add the first one above; it becomes the primary photo.</li>}
       </ul>
 
+      <section aria-label="Card image" data-card-choice className="mt-6 rounded-2xl border border-white/10 p-4">
+        <SectionTitle>Card image</SectionTitle>
+        <p className="mb-3 text-[14px] text-body">The picture at the top of the card on the home page lineup and the collection page. It is shown straight, in a 4:5 box. Saved with <b>Save photos</b>.</p>
+        <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
+          <div
+            data-card-focal
+            className={`w-[180px] ${card.src && card.fit === "cover" ? "cursor-crosshair" : ""}`}
+            onPointerDown={(e) => {
+              if (!card.src || card.fit !== "cover") return;
+              const r = e.currentTarget.getBoundingClientRect();
+              setCard((c) => ({ ...c, fx: Math.min(100, Math.max(0, Math.round(((e.clientX - r.left) / r.width) * 100))), fy: Math.min(100, Math.max(0, Math.round(((e.clientY - r.top) / r.height) * 100))) }));
+            }}
+          >
+            <span className="block overflow-hidden rounded-xl border border-white/10"><CardMedia p={previewProduct} sizes="180px" /></span>
+          </div>
+          <div className="min-w-0 space-y-3">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Card image choices">
+              {[{ src: "", name: "Primary photo", fit: "cover" as const }, ...cardChoices].map((c) => (
+                <button key={c.src || "primary"} type="button" className={`pill-btn ${card.src === c.src ? "pill-lime" : "pill-glass"}`} aria-pressed={card.src === c.src} onClick={() => pickCard(c.src, c.fit)}>{c.name}</button>
+              ))}
+              <label className="pill-btn pill-glass relative cursor-pointer">
+                Upload for the card
+                <input type="file" accept="image/jpeg,image/png,image/webp" className={OVERLAY} aria-label="Upload a card image" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadCard(f); e.target.value = ""; }} />
+              </label>
+            </div>
+            {cardBusy !== null && <p role="status" className="text-[14px] text-body">Uploading… {cardBusy}%</p>}
+            {cardError && <p role="alert" className="text-[14px] text-[#FF8AA0]">{cardError}</p>}
+            {card.src && card.fit === "cover" && <p className="text-[14px] text-body">Tap the picture to set the focal point: {card.fx}% from the left, {card.fy}% from the top.</p>}
+          </div>
+        </div>
+      </section>
+
       <ActionForm action={saveProductImages} className="mt-5">
         <input type="hidden" name="product_id" value={productId} />
         <input type="hidden" name="sig" value={sig} />
         <input type="hidden" name="payload" value={payload} />
+        <input type="hidden" name="card" value={cardPayload} />
         <div className="flex flex-wrap items-center gap-3">
           <SubmitButton variant="lime">Save photos</SubmitButton>
           <span role="status" className="text-[14px] text-body">
@@ -343,11 +409,7 @@ export function ProductImagesManager({ productId, name, slug, price, glow, initi
                   </div>
                   <div style={{ width: view === "phone" ? "100%" : 300, flex: "none" }} aria-label="Lineup card">
                     <div className="overflow-hidden rounded-[28px] border border-white/15 bg-[#2a2622]">
-                      <div className="relative block overflow-hidden px-6 pb-5 pt-6" style={{ background: solid(glow) }}>
-                        <div className="relative mx-auto aspect-[4/5] w-[68%]">
-                          {first?.src && <Packshot photo={toPhoto(first)} label={name} tilt={-8} sizes="300px" className="h-full w-full" />}
-                        </div>
-                      </div>
+                      <CardMedia p={previewProduct} sizes="300px" />
                       <div className="p-4">
                         <p className="display h-product">{name}</p>
                         <p className="display mt-3 text-[30px] leading-none">${price.toFixed(0)} <span className="mono !text-[13px] !text-body">PER BOX</span></p>

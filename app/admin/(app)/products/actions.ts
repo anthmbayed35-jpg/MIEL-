@@ -7,7 +7,7 @@ import { requirePerm } from "@/lib/auth";
 import { getDb, must, type Row } from "@/lib/db";
 import type { ActionState } from "@/components/admin/ActionForm";
 import { orFail } from "@/lib/version";
-import { cleanItems, removeUnused, saveImages } from "@/lib/product-images";
+import { cleanCard, cleanItems, removeUnused, saveImages } from "@/lib/product-images";
 
 const refresh = (id?: string) => {
   revalidatePath("/", "layout"); // storefront (home, product pages, sitemap) picks up the change
@@ -115,10 +115,18 @@ async function saveProductImagesImpl(fd: FormData): Promise<ActionState> {
     return { error: "Nothing to save." };
   }
   const items = cleanItems(productId, raw);
-  const r = saveImages(productId, items, String(fd.get("sig") ?? ""));
+  let card;
+  if (fd.has("card")) {
+    try {
+      card = cleanCard(JSON.parse(String(fd.get("card"))));
+    } catch (e) {
+      return { error: e instanceof SyntaxError ? "Nothing to save." : (e as Error).message };
+    }
+  }
+  const r = saveImages(productId, items, String(fd.get("sig") ?? ""), card);
   removeUnused(r.unused);
-  await audit(admin, "product_images_save", "product", productId, { photos: items.length, added: r.added, removed: r.removed, changed: r.changed, reordered: r.reordered, primary: items[0]?.src });
+  await audit(admin, "product_images_save", "product", productId, { photos: items.length, added: r.added, removed: r.removed, changed: r.changed, reordered: r.reordered, primary: items[0]?.src, ...(r.card ? { card: card?.src || "primary photo" } : {}) });
   refresh(productId);
-  const bits = [r.added && `${r.added} added`, r.removed && `${r.removed} removed`, r.changed && `${r.changed} edited`, r.reordered && "order changed"].filter(Boolean);
+  const bits = [r.added && `${r.added} added`, r.removed && `${r.removed} removed`, r.changed && `${r.changed} edited`, r.reordered && "order changed", r.card && "card image changed"].filter(Boolean);
   return { ok: bits.length ? `Photos saved (${bits.join(", ")}). Live on the store.` : "Nothing changed." };
 }

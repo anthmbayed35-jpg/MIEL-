@@ -48,7 +48,7 @@ test("the page: breadcrumb, H1, line, facts, the three products in order with pi
   expect(await tiles.evaluateAll((els) => els.map((e) => e.getAttribute("data-product")))).toEqual(["red-burn", "gold", "creatine"]);
   for (const slug of ["red-burn", "gold", "creatine"]) {
     const t = page.locator(`article[data-product='${slug}']`);
-    const row = one<{ name: string; price_cents: number; first: string }>("SELECT p.name, p.price_cents, (SELECT pi.src FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.sort LIMIT 1) AS first FROM products p WHERE p.slug = ?", slug)!;
+    const row = one<{ name: string; price_cents: number; card: string }>("SELECT p.name, p.price_cents, p.card_src AS card FROM products p WHERE p.slug = ?", slug)!;
     await expect(t.locator("h2")).toHaveText(row.name);
     const price = row.price_cents / 100;
     await expect(t).toContainText(`$${price}`);
@@ -56,11 +56,12 @@ test("the page: breadcrumb, H1, line, facts, the three products in order with pi
     await expect(t).toContainText("12 SACHETS");
     await expect(t.getByRole("link", { name: `${row.name} product page` })).toHaveAttribute("href", `/products/${slug}`);
     await expect(t.getByRole("button", { name: new RegExp(`ADD TO CART, ${row.name}`) })).toBeVisible();
-    // the packshot of the product record (its first gallery image), contained, loaded
+    // the card image of the product record, filling the top of the card, loaded
     const img = t.locator("img").first();
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
-    expect(await img.getAttribute("src")).toContain(row.first);
-    expect(await img.evaluate((i) => getComputedStyle(i).objectFit)).toBe("contain");
+    expect(row.card).toBe(`/images/products/${slug}/${slug}-card`);
+    expect(await img.getAttribute("src")).toContain(row.card);
+    expect(await img.evaluate((i) => getComputedStyle(i).objectFit)).toBe("cover");
   }
   // the first picture is eager and high priority (the LCP candidate), the others are lazy (on a desktop they are in view and load at once)
   expect(await tiles.nth(0).locator("img").first().getAttribute("loading")).toBe("eager");

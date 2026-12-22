@@ -413,10 +413,18 @@ html.grain body::after {
 @media (prefers-reduced-motion: reduce) { .tint-card, .tint-card:hover, .tint-card:focus-visible, .tint-card:active { transition: none; transform: none; } }
 
 /* ---------- CODENUTRA-STYLE LOOK ---------- */
+/* Product cards (components/CardMedia.tsx): a straight full-bleed picture; a cut-out stands upright on a dark studio backdrop. Never rotated. */
+.card-studio { background: radial-gradient(80% 55% at 50% 46%, color-mix(in srgb, var(--tint) 46%, transparent), transparent 100%), linear-gradient(#151312 0 80%, #0f0e0d 100%); }
+.card-studio::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 10.5%; height: 3%; border-radius: 50%; background: rgba(0, 0, 0, 0.75); filter: blur(8px); }
+.card-cutout { inset: 17% 14% 12%; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .card-zoom { transition: transform 900ms ease-out; }
+  .product-card:hover .card-zoom { transform: scale(1.03); }
+}
+
 /* Tilted product photo: a rounded 4:5 card rotated about -8 degrees with a soft, deep shadow. Set --tilt (deg). */
 .packshot { transform: rotate(var(--tilt, 0deg)); filter: drop-shadow(0 22px 24px rgba(0, 0, 0, 0.5)); }
 .tilt { transform: rotate(var(--tilt, -8deg)); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45), 0 10px 20px rgba(0, 0, 0, 0.3); border-radius: 22px; overflow: hidden; }
-@media (prefers-reduced-motion: no-preference) { .tilt-live { transition: transform 300ms ease-out; } .tilt-live:hover { transform: rotate(calc(var(--tilt, -8deg) + 2deg)) translateY(-6px); } }
 
 /* Colour blocks: full-bleed, one per flavour. --block (background) and --ink (text) are set inline. */
 /* section.block only: the Tailwind utility class "block" (display: block) is used on spans inside the blocks and must not pick this up */

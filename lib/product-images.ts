@@ -19,9 +19,15 @@ type Row = { id: string; src: string; alt: string; label: string; kind: string; 
 const rows = (productId: string) =>
   getEngine().sqlite.prepare("SELECT id, src, alt, label, kind, sort, focal_x, focal_y, version FROM product_images WHERE product_id = ? ORDER BY sort, created_at").all(productId) as Row[];
 
-/** A short signature of the rows (ids, order, files, text, roles, focal points, versions): the "version" of the whole list. */
+export type CardChoice = { src: string; fit: "cover" | "contain"; focalX: number; focalY: number };
+export const cardOf = (productId: string) => {
+  const r = getEngine().sqlite.prepare("SELECT card_src, card_fit, card_focal_x, card_focal_y FROM products WHERE id = ?").get(productId) as { card_src: string | null; card_fit: string; card_focal_x: number; card_focal_y: number } | undefined;
+  return { src: r?.card_src ?? "", fit: r?.card_fit === "contain" ? ("contain" as const) : ("cover" as const), focalX: r?.card_focal_x ?? 50, focalY: r?.card_focal_y ?? 50 };
+};
+
+/** A short signature of the rows (ids, order, files, text, roles, focal points, versions) and the card image: the "version" of the whole list. */
 export function imagesSig(productId: string): string {
-  return crypto.createHash("sha1").update(JSON.stringify(rows(productId).map((r) => [r.id, r.sort, r.src, r.alt, r.label, r.kind, r.focal_x, r.focal_y, r.version]))).digest("hex").slice(0, 16);
+  return crypto.createHash("sha1").update(JSON.stringify([rows(productId).map((r) => [r.id, r.sort, r.src, r.alt, r.label, r.kind, r.focal_x, r.focal_y, r.version]), cardOf(productId)])).digest("hex").slice(0, 16);
 }
 
 /** Does any record still point at this upload (a product photo, the saved slideshow, the gallery content)? */
@@ -29,6 +35,7 @@ export function isReferenced(src: string): boolean {
   const u = parseUpload(src);
   const sqlite = getEngine().sqlite;
   if (sqlite.prepare("SELECT 1 FROM product_images WHERE src = ? LIMIT 1").get(src)) return true;
+  if (sqlite.prepare("SELECT 1 FROM products WHERE card_src = ? LIMIT 1").get(src)) return true;
   if (!u) return false;
   return !!sqlite.prepare("SELECT 1 FROM pages_content WHERE value LIKE ? LIMIT 1").get(`%${u.id}%`);
 }
@@ -63,8 +70,20 @@ export function cleanItems(productId: string, raw: unknown): ImageItem[] {
   });
 }
 
+/** Validates the card image choice: empty (= the primary photo) or a picture that exists on this site. */
+export function cleanCard(raw: unknown): CardChoice {
+  const o = (raw ?? {}) as Record<string, unknown>;
+  const src = String(o.src ?? "");
+  if (src) {
+    if (!/^\/(uploads|images\/products)\//.test(src)) throw new Error("Card image: choose a picture from this site (upload one).");
+    const broken = whyBroken(src);
+    if (broken) throw new Error(`Card image: ${broken}.`);
+  }
+  return { src, fit: o.fit === "contain" ? "contain" : "cover", focalX: clamp(o.focalX ?? 50), focalY: clamp(o.focalY ?? 50) };
+}
+
 /** Writes the list in one transaction. Returns what changed (for the audit log and the message) and the uploaded files that are now unused. */
-export function saveImages(productId: string, items: ImageItem[], sig: string): { added: number; removed: number; changed: number; reordered: boolean; unused: string[] } {
+export function saveImages(productId: string, items: ImageItem[], sig: string, card?: CardChoice): { added: number; removed: number; changed: number; reordered: boolean; card: boolean; unused: string[] } {
   const engine = getEngine();
   const unused: string[] = [];
   const result = engine.tx(() => {
@@ -72,6 +91,13 @@ export function saveImages(productId: string, items: ImageItem[], sig: string): 
     if (!sqlite.prepare("SELECT 1 FROM products WHERE id = ?").get(productId)) throw new Error("That product no longer exists.");
     if (imagesSig(productId) !== sig) throw new Error(STALE_MESSAGE);
     const before = rows(productId);
+    const was = cardOf(productId);
+    const cardChanged = !!card && JSON.stringify([card.src, card.fit, card.focalX, card.focalY]) !== JSON.stringify([was.src, was.fit, was.focalX, was.focalY]);
+    if (card && cardChanged) {
+      // no version bump: the signature covers it, and the product form open on the same page must not go stale
+      sqlite.prepare("UPDATE products SET card_src = ?, card_fit = ?, card_focal_x = ?, card_focal_y = ? WHERE id = ?").run(card.src || null, card.fit, card.focalX, card.focalY, productId);
+      if (was.src && was.src !== card.src) unused.push(was.src);
+    }
     const keep = new Set(items.filter((i) => i.id).map((i) => i.id!));
     let removed = 0;
     for (const r of before) {
@@ -102,7 +128,7 @@ export function saveImages(productId: string, items: ImageItem[], sig: string): 
     });
     const order = items.filter((i) => i.id).map((i) => i.id!);
     const reordered = order.join() !== before.filter((r) => keep.has(r.id)).map((r) => r.id).join();
-    return { added, removed, changed, reordered };
+    return { added, removed, changed, reordered, card: cardChanged };
   });
   return { ...result, unused: [...new Set(unused)].filter((s) => !isReferenced(s)) };
 }

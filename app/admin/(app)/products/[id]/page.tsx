@@ -40,6 +40,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
             price={Number(product.price)}
             glow={product.glow}
             sig={imagesSig(id)}
+            card={{ src: product.card_src ?? "", fit: product.card_fit === "contain" ? "contain" : "cover", fx: product.card_focal_x ?? 50, fy: product.card_focal_y ?? 50 }}
             initial={images.map((i) => ({ id: i.id, src: i.src, alt: i.alt, label: i.label, kind: i.kind, fx: i.focal_x ?? 50, fy: i.focal_y ?? 50 }))}
           />
           <ArchiveBox productId={id} archived={product.status === "archived"} />

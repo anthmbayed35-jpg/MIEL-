@@ -28,6 +28,8 @@ function usageMap(): Map<string, Usage[]> {
   const names = new Map((sqlite.prepare("SELECT id, name FROM products").all() as { id: string; name: string }[]).map((p) => [p.id, p.name]));
   for (const i of sqlite.prepare("SELECT product_id, src, sort FROM product_images").all() as { product_id: string; src: string; sort: number }[])
     add(i.src, { area: "Product photo", label: `${names.get(i.product_id) ?? "Product"}, photo ${i.sort + 1}`, href: `/admin/products/${i.product_id}` });
+  for (const p of sqlite.prepare("SELECT id, name, card_src FROM products WHERE card_src IS NOT NULL").all() as { id: string; name: string; card_src: string }[])
+    add(p.card_src, { area: "Product photo", label: `${p.name}, card image`, href: `/admin/products/${p.id}` });
   const hero = sqlite.prepare("SELECT value FROM pages_content WHERE key = 'hero_slides'").get() as { value: string } | undefined;
   try {
     for (const s of (hero ? JSON.parse(hero.value).slides : []) as Record<string, string>[]) for (const [k, l] of HERO_FIELDS) add(s[k], { area: "Hero slide", label: `${s.name ?? s.id}, ${l}`, href: "/admin/storefront/hero" });
@@ -98,7 +100,7 @@ export function replaceEverywhere(oldSrc: string, newSrc: string): { products: n
   const engine = getEngine();
   const result = engine.tx(() => {
     const sqlite = engine.sqlite;
-    const products = sqlite.prepare("UPDATE product_images SET src = ?, version = version + 1 WHERE src = ?").run(newSrc, oldSrc).changes;
+    const products = sqlite.prepare("UPDATE product_images SET src = ?, version = version + 1 WHERE src = ?").run(newSrc, oldSrc).changes + sqlite.prepare("UPDATE products SET card_src = ? WHERE card_src = ?").run(newSrc, oldSrc).changes;
     let slides = 0;
     let gallery = 0;
     const swap = (key: string, fix: (v: unknown) => number) => {
