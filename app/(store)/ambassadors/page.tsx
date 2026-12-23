@@ -21,7 +21,7 @@ export default async function AmbassadorsPage() {
       <main>
         <section id="apply" className="relative isolate overflow-x-clip">
           <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "62%", y: "35%", delay: -9 }]} />
-          <div className="mx-auto max-w-3xl px-5 pb-20 pt-[calc(var(--header-h,72px)+32px)] md:px-8 md:pb-28 md:pt-[calc(var(--header-h,88px)+48px)]">
+          <div className="mx-auto max-w-3xl px-5 phone:px-4 pb-20 phone:pb-12 pt-[calc(var(--header-h,72px)+32px)] phone:pt-[calc(var(--header-h,52px)+24px)] md:px-8 md:pb-28 md:pt-[calc(var(--header-h,88px)+48px)]">
             <p className="mono mb-3">AMBASSADORS</p>
             <h1 className="display h-hero">
               Become a <span className="accent">Miel+</span> Ambassador.
@@ -29,7 +29,7 @@ export default async function AmbassadorsPage() {
             <p className="body-lg mt-5 max-w-xl">
               We&apos;re looking for athletes and creators who train and share it. Tell us about you and we&apos;ll contact you on WhatsApp.
             </p>
-            <div className="mt-8">
+            <div className="mt-8 phone:mt-6">
               <ApplyForm />
             </div>
           </div>

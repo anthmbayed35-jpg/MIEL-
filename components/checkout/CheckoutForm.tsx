@@ -191,7 +191,7 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
   if (!ready) return <p className="body-lg" aria-live="polite">Loading your cart…</p>;
   if (!items.length)
     return (
-      <div className="glass p-6 md:p-8">
+      <div className="glass p-6 phone:p-4 md:p-8">
         <p className="display text-[28px]">Your cart is empty.</p>
         <p className="body-lg mt-3">Pick a flavour and come back here to check out.</p>
         <Link href={lineupHref} className="btn mt-6">
@@ -237,25 +237,25 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
         </div>
         <div className="flex items-baseline justify-between pt-1">
           <dt className="mono">TOTAL</dt>
-          <dd className="display accent text-[30px]" data-testid="total">{money(shown?.total ?? subtotal)}</dd>
+          <dd className="display accent price text-[30px]" data-testid="total">{money(shown?.total ?? subtotal)}</dd>
         </div>
       </dl>
     </div>
   );
 
   return (
-    <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_400px] lg:items-start">
-      <div className="space-y-8">
+    <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-8 phone:gap-4 lg:grid-cols-[1fr_400px] lg:items-start">
+      <div className="space-y-8 phone:space-y-4">
         {/* the summary on a phone: collapsed under the title, always showing the total */}
         <details className="glass lg:hidden" open={summaryOpen} onToggle={(e) => setSummaryOpen((e.currentTarget as HTMLDetailsElement).open)}>
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 phone:px-4 py-3 [&::-webkit-details-marker]:hidden">
             <span className="mono">ORDER SUMMARY ({items.reduce((n, i) => n + i.qty, 0)})</span>
             <span className="display accent text-[22px]">{money(shown?.total ?? subtotal)}</span>
           </summary>
-          <div className="px-5 pb-5">{summary}</div>
+          <div className="px-5 phone:px-4 pb-5">{summary}</div>
         </details>
 
-        <section className="glass space-y-5 p-5 md:p-8" aria-labelledby="h-contact">
+        <section className="glass space-y-5 phone:space-y-4 p-5 phone:p-4 md:p-8" aria-labelledby="h-contact">
           <h2 id="h-contact" className="display text-[22px]">Contact</h2>
           <div>
             <label htmlFor="name" className={label}>Full name</label>
@@ -278,7 +278,7 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
           </div>
         </section>
 
-        <section className="glass space-y-5 p-5 md:p-8" aria-labelledby="h-delivery">
+        <section className="glass space-y-5 phone:space-y-4 p-5 phone:p-4 md:p-8" aria-labelledby="h-delivery">
           <h2 id="h-delivery" className="display text-[22px]">Delivery in Lebanon</h2>
           <div>
             <label htmlFor="area-search" className={label}>Find your area</label>
@@ -309,7 +309,7 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
             )}
           </div>
           <p className="mono !text-body">OR CHOOSE FROM THE LISTS</p>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 phone:gap-4 md:grid-cols-3">
             <div>
               <label htmlFor="governorate" className={label}>Governorate</label>
               <SearchSelect
@@ -364,7 +364,7 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
 
         {mapsKey && <PinPicker apiKey={mapsKey} pin={pin} onChange={setPin} />}
 
-        <section className="glass space-y-5 p-5 md:p-8" aria-labelledby="h-pay">
+        <section className="glass space-y-5 phone:space-y-4 p-5 phone:p-4 md:p-8" aria-labelledby="h-pay">
           <h2 id="h-pay" className="display text-[22px]">Payment</h2>
           <div role="radiogroup" aria-label="Payment method" className="space-y-3">
             {methods.map((m) => (
@@ -400,7 +400,7 @@ export function CheckoutForm({ methods, whatsapp, tree, mapsKey = "", indexVersi
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-[calc(var(--top-offset,96px)+8px)]" aria-label="Order summary">
-        <div className="glass hidden p-6 lg:block">
+        <div className="glass hidden p-6 phone:p-4 lg:block">
           <h2 className="display mb-4 text-[22px]">Order summary</h2>
           {summary}
         </div>

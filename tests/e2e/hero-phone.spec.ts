@@ -103,7 +103,7 @@ for (const [w, h] of [[360, 640], [390, 844], [412, 915], [768, 1024], [844, 390
       }
       for (const t of [m.head, ...m.texts, m.button]) if (t) expect(hit(p, t), `${tag}: text or button overlaps the pouch (${JSON.stringify(t)} vs ${JSON.stringify(p)})`).toBe(false);
       const b = m.button!;
-      expect(b.h, `${tag}: button is at least 52px high`).toBeGreaterThanOrEqual(52);
+      expect(b.h, `${tag}: button is at least 48px high`).toBeGreaterThanOrEqual(47.5);
       expect(b.x, `${tag}: button inside the screen`).toBeGreaterThanOrEqual(0);
       expect(b.x + b.w, `${tag}: button inside the screen`).toBeLessThanOrEqual(m.vw);
       if (!landscape) expect(b.y + b.h, `${tag}: button above the browser-bar area (100px inset on 844 high)`).toBeLessThanOrEqual(h === 844 ? h - 100 : h);

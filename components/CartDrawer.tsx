@@ -69,14 +69,14 @@ export function CartDrawer() {
         aria-label="Your cart"
         className={`glass-strong absolute right-0 top-0 flex h-full w-full flex-col !rounded-none sm:max-w-[480px] sm:!rounded-l-[20px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${open ? "translate-x-0" : "translate-x-full"}`}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-white/10 px-5 phone:px-4 py-4">
           <h2 className="display text-[22px]">Cart ({count})</h2>
           <button ref={closeBtn} onClick={close} className="btn btn-ghost btn-sm" aria-label="Close cart">
             CLOSE
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-6">
+        <div className="flex-1 overflow-y-auto px-5 phone:px-4 py-6 phone:py-4">
           {items.length === 0 ? (
             <div>
               <p className="body-lg mb-6">Your cart is empty. Fuel up.</p>
@@ -87,7 +87,7 @@ export function CartDrawer() {
           ) : (
             <ul className="divide-y divide-white/10">
               {items.map(({ p, qty }, n) => (
-                <li key={p.id} className="py-5 first:pt-0" data-cart-item style={{ "--i": Math.min(n, 5) } as React.CSSProperties}>
+                <li key={p.id} className="py-5 phone:py-4 first:pt-0" data-cart-item style={{ "--i": Math.min(n, 5) } as React.CSSProperties}>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex min-w-0 items-start gap-3">
                      <CartThumb src={p.thumb} alt={p.thumbAlt ?? `${p.name} carton`} name={p.name} glow={p.glow} width={64} />
@@ -123,10 +123,10 @@ export function CartDrawer() {
         </div>
 
         {items.length > 0 && (
-          <div className="border-t border-white/10 px-5 py-5">
+          <div className="border-t border-white/10 px-5 phone:px-4 py-5 phone:py-4">
             <div className="mb-1 flex items-baseline justify-between">
               <span className="mono">SUBTOTAL</span>
-              <span className="display accent text-[28px]">{money(total)}</span>
+              <span className="display accent price text-[28px]">{money(total)}</span>
             </div>
             <p className="mb-4 text-[16px] text-body">Delivery {money(deliveryFee)} across Lebanon. Your total is confirmed at checkout.</p>
             {soldOut ? (

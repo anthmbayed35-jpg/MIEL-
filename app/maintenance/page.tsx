@@ -9,7 +9,7 @@ export const metadata = { title: "Under development", robots: { index: false, fo
 export default function MaintenancePage() {
   if (!inMaintenance()) notFound(); // the page does not exist when the site is live
   return (
-    <main className="relative isolate flex min-h-screen items-center overflow-x-clip px-5 py-16 md:px-8">
+    <main data-store className="relative isolate flex min-h-screen items-center overflow-x-clip px-5 py-16 md:px-8">
       <Blobs spots={[{ x: "-10%", y: "5%" }, { x: "60%", y: "35%" }]} />
       <div className="mx-auto w-full max-w-3xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}

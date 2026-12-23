@@ -87,13 +87,13 @@ export default async function ProductPage({ params }: Props) {
       <main className="pb-24 md:pb-0">
         <section className="relative isolate overflow-x-clip">
           <Blobs spots={[{ x: "-12%", y: "0%" }, { x: "60%", y: "50%", delay: -9 }]} />
-          <div className="mx-auto max-w-7xl px-5 pb-14 pt-[calc(var(--header-h,72px)+32px)] md:px-8 md:pt-[calc(var(--header-h,88px)+40px)]">
+          <div className="mx-auto max-w-7xl px-5 phone:px-4 pb-14 phone:pb-10 pt-[calc(var(--header-h,72px)+32px)] phone:pt-[calc(var(--header-h,52px)+24px)] md:px-8 md:pt-[calc(var(--header-h,88px)+40px)]">
             <Breadcrumb product={p} lineup={{ title: primaryOf(cat).title, href: cat.lineupHref }} />
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
+            <div className="grid grid-cols-1 gap-10 phone:gap-4 lg:grid-cols-2 lg:gap-14">
               <div data-pswap="gallery" className="lg:sticky lg:top-[calc(var(--header-h,88px)+var(--preview-h,0px)+28px)] lg:self-start"><Gallery product={gallery} /></div>
               <div>
                 <div data-pswap="title">
-                  <h1 className="display text-[clamp(2.25rem,1.4rem+4vw,4.5rem)]">{p.name}</h1>
+                  <h1 className="display m-h1 text-[clamp(2.25rem,1.4rem+4vw,4.5rem)]">{p.name}</h1>
                   <HeadlineBlock product={p} />
                   <Notice product={p} />
                 </div>

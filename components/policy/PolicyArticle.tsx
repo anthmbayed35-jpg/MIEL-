@@ -18,7 +18,7 @@ export function PolicyArticle({ page, after }: { page: PolicyPage; after?: React
         Last updated {fmtDate(page.updatedAt)}
       </p>
       {toc.length >= 4 && (
-        <nav aria-label="On this page" className="glass mt-8 p-5" data-testid="toc">
+        <nav aria-label="On this page" className="glass mt-8 phone:mt-6 p-5 phone:p-4" data-testid="toc">
           <p className="mono mb-2">ON THIS PAGE</p>
           <ol className="space-y-2">
             {toc.map((t) => (
@@ -31,7 +31,7 @@ export function PolicyArticle({ page, after }: { page: PolicyPage; after?: React
           </ol>
         </nav>
       )}
-      <div className="policy-prose mt-8" data-testid="policy-body" dangerouslySetInnerHTML={{ __html: html }} />
+      <div className="policy-prose mt-8 phone:mt-6" data-testid="policy-body" dangerouslySetInnerHTML={{ __html: html }} />
       {after}
       <div className="mt-12 flex flex-col gap-3 sm:flex-row">
         {wa ? (

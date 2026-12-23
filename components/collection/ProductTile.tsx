@@ -20,7 +20,7 @@ export function ProductTile({ p, priority, whatsapp }: { p: Product; priority: b
       <Link href={href} aria-label={`${p.name} product page`} className="block">
         <CardMedia p={p} sizes="(min-width: 1024px) 400px, (min-width: 768px) 46vw, 92vw" priority={priority} />
       </Link>
-      <div className="flex flex-1 flex-col p-5 md:p-6">
+      <div className="flex flex-1 flex-col p-5 phone:p-4 md:p-6">
         <h2 className="display h-product">
           <Link href={href} className="link">{p.name}</Link>
         </h2>
@@ -29,7 +29,7 @@ export function ProductTile({ p, priority, whatsapp }: { p: Product; priority: b
         <p className="mono mt-0.5 !text-body">{c.lineup.twelve}</p>
         <div className="mt-3 border-t border-white/10 pt-3">
           <p className="flex items-baseline gap-2">
-            <span className="display text-[30px] leading-none">{money(p.price)}</span>
+            <span className="display price text-[30px] leading-none">{money(p.price)}</span>
             <span className="mono !text-body !text-[13px]">{c.lineup.perPouch}</span>
           </p>
           <p className="mono mt-1 !text-[13px]">

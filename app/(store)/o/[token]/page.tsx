@@ -63,9 +63,9 @@ export default async function QrOrderPage({ params }: { params: Promise<{ token:
   return (
     <main className="relative isolate overflow-x-clip">
       <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "62%", y: "35%", delay: -9 }]} />
-      <div className="mx-auto max-w-2xl px-5 pb-24 pt-10 md:px-8 md:pt-14">
+      <div className="mx-auto max-w-2xl px-5 phone:px-4 pb-24 phone:pb-12 pt-10 md:px-8 md:pt-14">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/miel-full.png" alt="MIEL+" width={1051} height={228} className="mb-8 h-10 w-auto" />
+        <img src="/brand/miel-full.png" alt="MIEL+" width={1051} height={228} className="mb-8 phone:mb-6 h-10 w-auto" />
         {o.isTest && (
           <p className="mono mb-4 inline-block rounded-full border border-[#fcd34d]/60 px-4 py-2 !text-[#fcd34d]" data-testid="test-label">
             {t.testLabel}
@@ -88,7 +88,7 @@ export default async function QrOrderPage({ params }: { params: Promise<{ token:
           </p>
         )}
 
-        <section className="glass mt-8 p-5 md:p-8" aria-label="Your order">
+        <section className="glass mt-8 phone:mt-6 p-5 phone:p-4 md:p-8" aria-label="Your order">
           <ul className="divide-y divide-white/10">
             {o.items.map((i) => {
               const prod = cat.products.find((p) => p.name === i.name);
@@ -124,7 +124,7 @@ export default async function QrOrderPage({ params }: { params: Promise<{ token:
             </div>
             <div className="flex items-baseline justify-between pt-1">
               <dt className="mono">TOTAL</dt>
-              <dd className="display accent text-[30px]">{money(o.total)}</dd>
+              <dd className="display accent price text-[30px]">{money(o.total)}</dd>
             </div>
             <div className="flex justify-between pt-1">
               <dt>Payment</dt>
@@ -133,7 +133,7 @@ export default async function QrOrderPage({ params }: { params: Promise<{ token:
           </dl>
         </section>
 
-        <div className="mt-8 space-y-3">
+        <div className="mt-8 phone:mt-6 space-y-3">
           {canOrder && !o.isTest && (
             <ReorderButtons
               token={token}

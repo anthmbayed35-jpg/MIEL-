@@ -5,7 +5,7 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", "node_modules/**", "next-env.d.ts", "backups/**", "playwright-report/**", "test-results/**", "assets-src/**", "public/**", "config/photos.generated.ts"]),
+  globalIgnores([".next/**", "node_modules/**", "next-env.d.ts", "backups/**", "playwright-report/**", "test-results/**", "assets-src/**", "public/**", "config/photos.generated.ts", ".scratch/**"]),
   {
     // The data layer, aggregations, scripts and tests handle rows from an UNTYPED query client (a small SQL builder without generated
     // types). `any` is confined to these files; correctness there is covered by the integration tests.

@@ -42,7 +42,7 @@ export function BuyBox({ product }: { product: Product }) {
 
   if (product.soldOut)
     return (
-      <div role="status" className="glass p-5">
+      <div role="status" className="glass p-5 phone:p-4">
         <p className="display text-[22px]">SOLD OUT</p>
         <p className="mt-1 text-[16px]">This one is out of stock right now. Message us on WhatsApp and we&apos;ll tell you when it&apos;s back.</p>
         <button disabled className="btn btn-block mt-4 !w-full opacity-50" aria-disabled="true">SOLD OUT</button>
@@ -54,7 +54,7 @@ export function BuyBox({ product }: { product: Product }) {
       <div className="flex items-center gap-3">
         <div className="glass-flat flex items-center" role="group" aria-label="Quantity">
           <button
-            className="flex h-14 w-14 items-center justify-center text-[28px] text-fg disabled:opacity-40"
+            className="flex h-14 w-14 items-center justify-center text-[28px] text-fg disabled:opacity-40 phone:h-12 phone:w-12"
             onClick={() => { setTicked(true); setQty((q) => Math.max(1, q - 1)); }}
             disabled={qty <= 1}
             aria-label="Decrease quantity"
@@ -65,7 +65,7 @@ export function BuyBox({ product }: { product: Product }) {
             <span key={qty} className={`block ${ticked ? "tick" : ""}`}>{qty}</span>
           </span>
           <button
-            className="flex h-14 w-14 items-center justify-center text-[28px] text-fg disabled:opacity-40"
+            className="flex h-14 w-14 items-center justify-center text-[28px] text-fg disabled:opacity-40 phone:h-12 phone:w-12"
             onClick={() => { setTicked(true); setQty((q) => Math.min(99, q + 1)); }}
             aria-label="Increase quantity"
           >

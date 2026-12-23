@@ -21,7 +21,7 @@ export function ApplyForm() {
   const [state, action, pending] = useActionState<ApplyResult | null, FormData>(applyAction, null);
   if (state?.ok) {
     return (
-      <div className="glass p-6 md:p-8" role="status">
+      <div className="glass p-6 phone:p-4 md:p-8" role="status">
         <p className="mono mb-2">APPLICATION RECEIVED</p>
         <p className="display text-[28px] leading-tight">Thanks, we received your application.</p>
         <p className="body-lg mt-3">We&apos;ll contact you on WhatsApp soon.</p>
@@ -36,7 +36,7 @@ export function ApplyForm() {
         const fd = new FormData(e.currentTarget);
         startTransition(() => action(fd));
       }}
-      className="glass space-y-5 p-5 md:p-8"
+      className="glass space-y-5 phone:space-y-4 p-5 phone:p-4 md:p-8"
     >
       <input type="hidden" name="started" value={started} />
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -47,7 +47,7 @@ export function ApplyForm() {
         <label htmlFor="ap-name" className={label}>Your name</label>
         <input id="ap-name" name="name" required minLength={2} maxLength={80} autoComplete="name" className={field} />
       </div>
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 phone:gap-4 md:grid-cols-2">
         <div>
           <label htmlFor="ap-ph" className={label}>WhatsApp number (with country code)</label>
           <input id="ap-ph" name="phone" required inputMode="tel" maxLength={30} autoComplete="tel" placeholder="+961 70 123 456" className={field} />

@@ -11,7 +11,7 @@ import { Photo } from "../Photo";
 import { Reveal } from "../Reveal";
 import { Mask, HoneyLine } from "../motion/Decor";
 
-const wrap = "mx-auto max-w-7xl px-5 md:px-8";
+const wrap = "mx-auto max-w-7xl px-5 phone:px-4 md:px-8";
 
 /** Clean placeholder for values not filled in yet. */
 export function Tbc() {
@@ -60,7 +60,7 @@ export function Notice({ product }: { product: Product }) {
 export function PriceBlock({ product, deliveryFee }: { product: Product; deliveryFee: number }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-      <span className="display text-[40px] leading-none md:text-[48px]">{money(product.price)}</span>
+      <span className="display price text-[40px] leading-none md:text-[48px]">{money(product.price)}</span>
       <span className="text-[16px] font-medium text-fg">
         <span className="accent">{money(perSachet(product.price), 2)}</span> / sachet
       </span>
@@ -88,12 +88,12 @@ export function Inside({ product }: { product: Product }) {
     <section className="relative isolate overflow-x-clip">
       <HoneyLine />
       <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "65%", y: "40%", delay: -9 }]} />
-      <div className={`${wrap} py-14 md:py-20`}>
+      <div className={`${wrap} py-14 phone:py-11 md:py-20`}>
         <Reveal>
           <p className="eyebrow mb-3">{copy().product.insideKicker}</p>
-          <h2 className="display h-section mb-8"><Mask>{copy().product.insideTitle}</Mask></h2>
+          <h2 className="display h-section mb-8 phone:mb-6"><Mask>{copy().product.insideTitle}</Mask></h2>
         </Reveal>
-        <Reveal className="glass p-5 md:p-8">
+        <Reveal className="glass p-5 phone:p-4 md:p-8">
           <dl className="divide-y divide-white/10">
             {product.facts.map((f) => (
               <div key={f.label} className="flex min-h-12 items-center justify-between gap-4 py-3">
@@ -132,7 +132,7 @@ export function WhatYouGet({ product }: { product: Product }) {
         <Chips product={product} />
       </div>
       <p className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <span className="display text-[32px] leading-none">{money(product.price)}</span>
+        <span className="display price text-[32px] leading-none">{money(product.price)}</span>
         <span className="text-[16px] font-medium text-body">per box · {money(perSachet(product.price), 2)} / sachet</span>
       </p>
     </Reveal>
@@ -140,9 +140,9 @@ export function WhatYouGet({ product }: { product: Product }) {
   return (
     <section className="relative isolate overflow-x-clip">
       <Blobs spots={[{ x: "55%", y: "10%", color: product.glow }, { x: "-10%", y: "50%", delay: -9 }]} />
-      <div className={`${wrap} py-12 md:py-20`}>
+      <div className={`${wrap} py-12 phone:py-11 md:py-20`}>
         {photo ? (
-          <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+          <div className="grid items-center gap-8 phone:gap-4 lg:grid-cols-2 lg:gap-14">
             {text}
             <Reveal delay={80} className="glass mx-auto w-full max-w-[560px] p-2 sm:p-3">
               <div className="relative aspect-square w-full overflow-hidden rounded-[12px]" style={{ background: product.glow.replace(/rgba\(([^)]+),\s*[\d.]+\)/, "rgb($1)") }}>
@@ -153,7 +153,7 @@ export function WhatYouGet({ product }: { product: Product }) {
             </Reveal>
           </div>
         ) : (
-          <div className="glass max-w-2xl p-5 md:p-8">{text}</div>
+          <div className="glass max-w-2xl p-5 phone:p-4 md:p-8">{text}</div>
         )}
       </div>
     </section>
@@ -165,15 +165,15 @@ export function ProductHowTo({ product }: { product: Product }) {
   const photo = all.find((s) => /-gallery-3$/.test(s.src)) ?? all[all.length - 1];
   const steps = product.howTo;
   return (
-    <section className={`${wrap} py-14 md:py-20`}>
+    <section className={`${wrap} py-14 phone:py-11 md:py-20`}>
       <Reveal>
         <p className="eyebrow mb-3">{copy().howTo.kicker}</p>
-        <h2 className="display h-section mb-8"><Mask>{copy().howTo.title}</Mask></h2>
-        <p className="-mt-5 mb-8 text-[16px] text-body">{copy().howTo.timingNote}</p>
+        <h2 className="display h-section mb-8 phone:mb-6"><Mask>{copy().howTo.title}</Mask></h2>
+        <p className="-mt-5 mb-8 phone:mb-6 text-[16px] text-body">{copy().howTo.timingNote}</p>
       </Reveal>
       {photo ? (
         // Image beside the steps on desktop, stacked on mobile. Photo stays 4:5 so the sachet and its label are never cropped.
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-stretch lg:gap-10">
+        <div className="grid grid-cols-1 gap-6 phone:gap-4 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-stretch lg:gap-10">
           <Reveal className="glass mx-auto w-full max-w-[420px] self-start p-2 lg:mx-0">
             <Photo
               src={photo.src}
@@ -186,7 +186,7 @@ export function ProductHowTo({ product }: { product: Product }) {
           </Reveal>
           <ol className="flex flex-col gap-4">
             {steps.map((st, n) => (
-              <Reveal as="li" key={st.title} delay={n * 80} className="glass flex flex-1 items-center gap-5 p-5 md:gap-8 md:p-8">
+              <Reveal as="li" key={st.title} delay={n * 80} className="glass flex flex-1 items-center gap-5 phone:gap-4 p-5 phone:p-4 md:gap-8 md:p-8">
                 <span aria-hidden className="display accent w-[104px] shrink-0 text-[64px] leading-none md:w-[160px] md:text-[96px]">
                   {String(n + 1).padStart(2, "0")}
                 </span>
@@ -204,7 +204,7 @@ export function ProductHowTo({ product }: { product: Product }) {
       ) : (
         <ol className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {steps.map((st, n) => (
-            <Reveal as="li" key={st.title} delay={n * 80} className="glass p-5 md:p-8">
+            <Reveal as="li" key={st.title} delay={n * 80} className="glass p-5 phone:p-4 md:p-8">
               <span aria-hidden className="display accent block text-[88px] leading-none md:text-[120px]">
                 {String(n + 1).padStart(2, "0")}
               </span>
@@ -248,7 +248,7 @@ export function TakeWhen({ product }: { product: Product }) {
       <p className="eyebrow mb-3">{copy().product.takeWhenLabel}</p>
       <ul className="flex flex-wrap gap-2">
         {tags.map((t) => (
-          <li key={t} className="glass-flat flex min-h-12 items-center px-5 text-[17px] text-fg">{t}</li>
+          <li key={t} className="glass-flat flex min-h-12 items-center px-5 phone:px-4 text-[17px] text-fg">{t}</li>
         ))}
       </ul>
     </section>
@@ -261,15 +261,15 @@ export function BenefitBlocks({ product }: { product: Product }) {
   return (
     <section className="relative isolate overflow-x-clip">
       <Blobs spots={[{ x: "60%", y: "-10%", color: product.glow }]} />
-      <div className={`${wrap} py-12 md:py-20`}>
+      <div className={`${wrap} py-12 phone:py-11 md:py-20`}>
         <Reveal>
           <p className="eyebrow mb-3">{t.benefitsKicker}</p>
-          <h2 className="display h-section mb-8"><Mask>{t.benefitsTitle}</Mask></h2>
+          <h2 className="display h-section mb-8 phone:mb-6"><Mask>{t.benefitsTitle}</Mask></h2>
         </Reveal>
         <ul className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {product.why.map((b, i) => (
-            <Reveal as="li" key={b.title} delay={i * 80} className="glass p-5 md:p-8">
-              <span aria-hidden className="display accent block text-[40px] leading-none">{String(i + 1).padStart(2, "0")}</span>
+            <Reveal as="li" key={b.title} delay={i * 80} className="glass p-5 phone:p-4 md:p-8">
+              <span aria-hidden className="display accent m-stat block text-[40px] leading-none">{String(i + 1).padStart(2, "0")}</span>
               <h3 className="display mt-4 text-[20px] leading-tight md:text-[22px]">{b.title}</h3>
               <p className="body-lg mt-3">{b.text}</p>
             </Reveal>
@@ -293,8 +293,8 @@ export function IngredientBanner({ product }: { product: Product }) {
       </div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-bg/50" />
       <Blobs spots={[{ x: "62%", y: "10%", color: product.glow }]} />
-      <div className={`${wrap} py-20 md:py-32`}>
-        <Reveal className="glass max-w-xl p-6 md:p-10">
+      <div className={`${wrap} py-20 phone:py-11 md:py-32`}>
+        <Reveal className="glass max-w-xl p-6 phone:p-4 md:p-10">
           <p className="eyebrow mb-3">{t.bannerKicker}</p>
           <h2 className="display h-section"><Mask>{product.flavor}</Mask></h2>
           <p className="body-lg mt-4 !text-fg">{product.ingredients ?? t.bannerTbc}</p>
@@ -310,17 +310,17 @@ export function OldVsSachet({ product }: { product: Product }) {
   if (!c) return null;
   const t = copy().product;
   return (
-    <section className={`${wrap} py-12 md:py-20`}>
+    <section className={`${wrap} py-12 phone:py-11 md:py-20`}>
       <Reveal>
         <p className="eyebrow mb-3">{t.compareKicker}</p>
-        <h2 className="display h-section mb-8"><Mask>{t.compareTitle}</Mask></h2>
+        <h2 className="display h-section mb-8 phone:mb-6"><Mask>{t.compareTitle}</Mask></h2>
       </Reveal>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Reveal className="glass-flat p-5 md:p-8">
+        <Reveal className="glass-flat p-5 phone:p-4 md:p-8">
           <p className="text-[16px] font-medium text-body">{t.compareOld}</p>
           <p className="display mt-3 text-[22px] leading-tight text-body md:text-[28px]">{c.old}</p>
         </Reveal>
-        <Reveal delay={80} className="glass glass-accent p-5 md:p-8">
+        <Reveal delay={80} className="glass glass-accent p-5 phone:p-4 md:p-8">
           <p className="text-[16px] font-medium text-fg">{t.compareNew}</p>
           <p className="display mt-3 text-[22px] leading-tight md:text-[28px]">{c.now}</p>
         </Reveal>
@@ -336,12 +336,12 @@ export function ProductFaq({ product }: { product: Product }) {
       <div className={`${wrap} pb-14 pt-6 md:pb-20`}>
         <Reveal>
           <p className="eyebrow mb-3">{copy().product.faqKicker}</p>
-          <h2 className="display h-section mb-8"><Mask>{copy().product.faqTitle}</Mask></h2>
+          <h2 className="display h-section mb-8 phone:mb-6"><Mask>{copy().product.faqTitle}</Mask></h2>
         </Reveal>
         <Reveal className="space-y-3">
           {product.faqs.map((f) => (
-            <details key={f.q} className="glass group px-5">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+            <details key={f.q} className="glass group px-5 phone:px-4">
+              <summary className="flex min-h-16 phone:min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
                 <span className="display text-[18px] md:text-[22px]">{f.q}</span>
                 <span aria-hidden className="display accent text-[32px] leading-none transition-transform duration-150 group-open:rotate-45 motion-reduce:transition-none">+</span>
               </summary>

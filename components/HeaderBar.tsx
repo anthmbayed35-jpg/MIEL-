@@ -8,7 +8,7 @@ type Nav = { menu: string; close: string; panelTitle: string; panelAll: string }
 type MenuLink = { id: string; label: string; href: string };
 
 /**
- * The floating pill header: a rounded, translucent, blurred bar 12px from the screen edges with the menu button on the left, the logo in
+ * The floating pill header: a rounded, blurred, almost opaque bar (page content behind it is never readable) 12px from the screen edges with the menu button on the left, the logo in
  * the middle and the cart (with its count) on the right. The menu opens a panel under the pill: SHOP, MOMENTS, FAQ and the "Shop by moment"
  * cards (server-rendered, passed in as `panel`). Escape and a click outside close it. The pill stays in view while scrolling.
  */
@@ -23,23 +23,8 @@ export function HeaderBar({ panel, nav, links, preload = [], allHref, policies =
     before.current = count;
   }, [count, ready]);
   const [menu, setMenu] = useState(false);
-  const [solid, setSolid] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const menuBtn = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => setSolid(window.scrollY > 8));
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
 
   // The menu's product pictures are fetched at the first idle moment after the page has hydrated (after the first paint), at low priority so the
   // hero image keeps the bandwidth. They are in the cache, or already on their way, when the menu opens.
@@ -92,7 +77,7 @@ export function HeaderBar({ panel, nav, links, preload = [], allHref, policies =
 
   return (
     <div ref={root} className="site-header sticky z-40">
-      <header className={`relative h-14 rounded-full border border-white/15 backdrop-blur-md transition-colors ${solid || menu ? "bg-bg/85" : "bg-bg/45"}`}>
+      <header className="relative h-14 rounded-full border border-white/15 bg-bg/[0.97] shadow-[0_8px_24px_rgba(0,0,0,0.35)] backdrop-blur-xl phone:h-[52px]">
         <div className="grid h-full grid-cols-[48px_1fr_48px] items-center gap-2 px-1.5">
           <button ref={menuBtn} type="button" aria-expanded={menu} aria-controls="site-menu" aria-label={menu ? nav.close : nav.menu} className="icon-btn" onClick={() => setMenu((v) => !v)}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
@@ -102,7 +87,7 @@ export function HeaderBar({ panel, nav, links, preload = [], allHref, policies =
           {/* logo 32px tall + 12px above and below = half its height of clear space on each side, in 56px */}
           <Link href="/" aria-label="MIEL+ home" className="mx-auto block py-3" onClick={close}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/miel-m-plus.png" alt="MIEL+" width={358} height={228} className="h-8 w-auto" />
+            <img src="/brand/miel-m-plus.png" alt="MIEL+" width={358} height={228} className="h-8 w-auto phone:h-7" />
           </Link>
           <button type="button" onClick={() => { setOpen(true); close(); }} className="icon-btn" aria-label={`Open cart, ${count} items`} data-cart-button data-cart-bump={bump ? "" : undefined}>
             <svg key={bump} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>

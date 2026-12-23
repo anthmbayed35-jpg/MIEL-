@@ -20,7 +20,7 @@ export function BuildBox({ products }: { products: Product[] }) {
   if (!list.length) return null;
   const set = (id: string, v: number) => setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(20, v)) }));
   return (
-    <div className="glass mt-10 p-5 md:p-8" id="build-box">
+    <div className="glass mt-10 phone:mt-6 p-5 phone:p-4 md:p-8" id="build-box">
       <h3 className="display text-[24px]">{b.title}</h3>
       <p className="body-lg mt-1">{b.line}</p>
       <ul className="mt-5 divide-y divide-white/10">
@@ -41,7 +41,7 @@ export function BuildBox({ products }: { products: Product[] }) {
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
         <p className="flex items-baseline gap-3">
           <span className="mono !text-body">{b.total}</span>
-          <span className="display text-[32px] leading-none" data-testid="box-total">{money(total)}</span>
+          <span className="display price text-[32px] leading-none" data-testid="box-total">{money(total)}</span>
           <span className="mono !text-[13px] !text-body">{count} {b.pouches}</span>
         </p>
         <button type="button" className="btn" disabled={count === 0} onClick={() => { for (const p of list) if ((qty[p.id] ?? 0) > 0) add(p.id, qty[p.id]); setQty({}); }}>

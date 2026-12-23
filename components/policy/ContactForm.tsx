@@ -9,13 +9,13 @@ export function ContactForm() {
   const field = "min-h-14 w-full rounded-2xl border border-white/20 bg-white/5 px-4 text-[18px] text-fg";
   if (state?.ok) {
     return (
-      <p role="status" className="glass mt-8 p-5 text-[18px] text-fg" data-testid="contact-ok">
+      <p role="status" className="glass mt-8 phone:mt-6 p-5 phone:p-4 text-[18px] text-fg" data-testid="contact-ok">
         {state.ok}
       </p>
     );
   }
   return (
-    <form action={action} className="glass mt-8 space-y-5 p-5 md:p-8" noValidate data-testid="contact-form">
+    <form action={action} className="glass mt-8 phone:mt-6 space-y-5 phone:space-y-4 p-5 phone:p-4 md:p-8" noValidate data-testid="contact-form">
       <h2 className="display text-[22px]">Send us a message</h2>
       <label className="block">
         <span className="mono mb-2 block">NAME</span>

@@ -9,6 +9,7 @@ Storefront and admin, audited in a real browser on a production build with seede
 | Horizontal overflow | the document, any element past the screen edge, and any element sticking out of a box that clips it (cards, the admin root). Only real scrollers (overflow auto or scroll: carousels, the order status tabs, wide tables) may hold wider content. |
 | Viewport meta | present, `width=device-width`, zoom never blocked (`user-scalable=no` and `maximum-scale=1` fail) |
 | Form fields | 16px or larger (iOS zooms the page into smaller ones) |
+| Compact storefront (up to 480px) | labels may be 12px and tap targets 44px (see Phone scale below); everywhere else 13px and 48px |
 | Running text | 16px or larger with line-height 1.4 or more (paragraph-length text, not headings); any text 13px or larger; mono labels 13px or larger |
 | Tap targets (below 1024px) | 48x48px, and 8px between neighbours; inline links inside a sentence are exempt (WCAG) |
 | Fixed bars | never cover the last content of a page |
@@ -19,6 +20,28 @@ Storefront and admin, audited in a real browser on a production build with seede
 | axe-core | no critical or serious violation (WCAG 2 A and AA, includes colour contrast) |
 
 States audited besides the plain page: header menu open, cart drawer empty and with an item, sticky buy bar, checkout empty submit (validation errors) and with very long names, ambassadors form validation, 404, order confirmation, maintenance page (503), admin sign-in pages, admin More sheet, notifications and search open, admin forms with validation errors, long customer names.
+
+## Phone scale (storefront, screens up to 480px)
+
+This replaces the earlier, larger mobile sizes. Real sizes are reduced: no CSS zoom, no transform scale, no fixed viewport width, pinch zoom is never blocked (`width=device-width, initial-scale=1`). Desktop, tablet and admin are unchanged. The rules are the PHONE SCALE block at the end of `app/globals.css` (scoped to `[data-store]`) and the `phone:` Tailwind variant in the components. Guarded by `tests/e2e/phone-scale.spec.ts`.
+
+| What | Size |
+|---|---|
+| Page headlines | 32 to 38px |
+| Section titles | 26 to 30px (words never break or touch the edge) |
+| Card titles | 22 to 24px |
+| Prices | 22px |
+| Body | 16px |
+| Mono labels | 12px or more |
+| Section padding | 40 to 44px |
+| Card padding, side margins | 16px |
+| Gaps | 12 to 16px |
+| Header / announcement strip | 52px / 34px |
+| Buttons | 48px tall; no tap target under 44px |
+| Homepage product card | 78% of the screen width, the next one peeks |
+| Product page photo | at most 55% of the screen height |
+
+The hero picture is not cropped or resized by these rules.
 
 ## Page inventory
 

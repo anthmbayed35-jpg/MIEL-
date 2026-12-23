@@ -18,9 +18,9 @@ export default async function CheckoutPage() {
       <Header products={cat.products} links={cat.navLinks} lineupHref={cat.lineupHref} />
       <main className="relative isolate overflow-x-clip">
         <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "65%", y: "35%", delay: -9 }]} />
-        <div className="mx-auto max-w-6xl px-5 pb-24 pt-[calc(var(--header-h,72px)+32px)] md:px-8 md:pt-[calc(var(--header-h,88px)+40px)]">
+        <div className="mx-auto max-w-6xl px-5 phone:px-4 pb-24 phone:pb-12 pt-[calc(var(--header-h,72px)+32px)] phone:pt-[calc(var(--header-h,52px)+24px)] md:px-8 md:pt-[calc(var(--header-h,88px)+40px)]">
           <p className="mono mb-3">CHECKOUT</p>
-          <h1 className="display h-section mb-8">
+          <h1 className="display h-section mb-8 phone:mb-6">
             Almost there<span className="accent">.</span>
           </h1>
           <CheckoutForm methods={methods} whatsapp={cat.store.whatsapp} tree={checkoutTree()} indexVersion={searchIndexVersion()} mapsKey={process.env.GOOGLE_MAPS_API_KEY ?? ""} legal={["terms", "shipping", "returns"].map((s) => policyLinks().find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p)} />

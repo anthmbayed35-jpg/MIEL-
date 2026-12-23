@@ -52,15 +52,15 @@ test("sections render in the agreed order; the social proof sections are NOT on 
   await ctx.close();
 });
 
-test("announcement strip (40px, no offer) and the floating pill header with menu, logo and cart", async ({ browser }) => {
+test("announcement strip (34px on a phone, no offer) and the floating pill header with menu, logo and cart", async ({ browser }) => {
   const { ctx, page } = await open(browser, 390, 844);
   await page.goto("/");
   const strip = page.locator("[data-announcement-strip]");
   await expect(strip).toHaveText("FUEL THE GRIND · DELIVERY ACROSS LEBANON · HALAL CERTIFIED");
-  expect(Math.round((await strip.boundingBox())!.height)).toBe(40);
+  expect(Math.round((await strip.boundingBox())!.height)).toBe(34);
   const header = page.locator(".site-header > header");
   const hb = (await header.boundingBox())!;
-  expect(Math.round(hb.height)).toBe(56);
+  expect(Math.round(hb.height)).toBe(52);
   expect(hb.x, "margin from the screen edge").toBeGreaterThanOrEqual(8);
   expect(390 - (hb.x + hb.width), "margin from the right edge").toBeGreaterThanOrEqual(8);
   expect(Number.parseFloat(await header.evaluate((e) => getComputedStyle(e).borderTopLeftRadius)), "pill-shaped").toBeGreaterThanOrEqual(28);
@@ -116,7 +116,7 @@ test("hero slideshow: giant headline, one pill button, tilted carton, arrows, do
   await expect(btn).toHaveCount(1);
   await expect(btn).toHaveText("SHOP RED BURN");
   const bb = (await btn.boundingBox())!;
-  expect(bb.height).toBeGreaterThanOrEqual(55.5);
+  expect(bb.height).toBeGreaterThanOrEqual(47.5);
   expect(Number.parseFloat(await btn.evaluate((e) => getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThanOrEqual(28); // pill
   const tilt = await hero.locator(".hs-slide[data-active] .hs-main").first().evaluate((e) => getComputedStyle(e).transform);
   expect(tilt).not.toBe("none");
@@ -202,9 +202,9 @@ test("lineup on desktop: three equal columns; badges and accordions with approve
   await expect(badges).toHaveCount(4);
   for (const [i, t] of ["12 SACHETS", "NO MIXING", "HALAL CERTIFIED", "POCKET-SIZE"].entries()) {
     await expect(badges.nth(i)).toHaveText(t);
-    const b = (await badges.nth(i).boundingBox())!;
+    const b = (await badges.nth(i).locator(".fact-circle").boundingBox())!;
     expect(Math.abs(b.width - b.height)).toBeLessThan(2);
-    expect(await badges.nth(i).evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).toMatch(/^(999|46)/);
+    expect(await badges.nth(i).locator(".fact-circle").evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).toMatch(/^(999|46)/);
   }
   // accordions
   const inside = page.locator("#shop details", { hasText: "WHAT'S IN IT?" });
@@ -234,7 +234,7 @@ test("colour blocks: RED BURN, GOLD, CREATINE in their colours with a huge descr
     await expect(b).toHaveAttribute("id", `block-${e.slug}`);
     await expect(b).toHaveCSS("background-color", e.bg);
     await expect(b.locator("h2")).toHaveText(e.head);
-    expect(await b.locator("h2").evaluate((el) => parseFloat(getComputedStyle(el).fontSize)), "a huge headline").toBeGreaterThanOrEqual(36);
+    expect(await b.locator("h2").evaluate((el) => parseFloat(getComputedStyle(el).fontSize)), "a section title (26 to 30px on a phone)").toBeGreaterThanOrEqual(26);
     await expect(b.locator(".packshot")).toHaveCount(2); // the carton and the sachets
     const stats = b.locator("ul.grid > li");
     await expect(stats).toHaveCount(4);

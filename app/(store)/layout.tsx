@@ -41,7 +41,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <TopOffsets />
       <RefCapture />
       {/* No announcement bar: the storefront shows no offers, countdowns or scarcity (the admin keeps its discount and inventory tools). */}
-      <div data-preview={preview ? "1" : undefined}>{children}</div>
+      <div data-store data-preview={preview ? "1" : undefined}>{children}</div>
       <CartDrawer />
       {!preview && <Tracker />}
       {tracking.ga4_id && (

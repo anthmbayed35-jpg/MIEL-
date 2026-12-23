@@ -11,17 +11,17 @@ import { StoryPlayer } from "./StoryPlayer";
  * (config/social-proof.ts, approved reviews and photos from the admin). Each returns null when it has nothing real, so a section is never
  * rendered empty and never holds a placeholder. Nothing here invents a rating, a count, a name or a photo.
  */
-const wrap = "mx-auto max-w-[1280px] px-5 md:px-8";
+const wrap = "mx-auto max-w-[1280px] px-5 phone:px-4 md:px-8";
 
 function Shell({ id, kicker, title1, title2, children, panel = false }: { id: string; kicker: string; title1?: string; title2?: string; children: React.ReactNode; panel?: boolean }) {
   return (
     <section id={id} className={`${panel ? "panel panel-edge " : ""}relative isolate scroll-mt-4 overflow-x-clip`}>
       <Blobs spots={[{ x: "60%", y: "-10%" }]} />
-      <div className={`${wrap} py-14 md:py-24`}>
+      <div className={`${wrap} py-14 phone:py-11 md:py-24`}>
         <Reveal>
           <p className="eyebrow mb-3">{kicker}</p>
           {title1 && (
-            <h2 className="display h-section mb-8 md:mb-12">
+            <h2 className="display h-section mb-8 phone:mb-6 md:mb-12">
               {title1} <span className="accent">{title2}</span>
             </h2>
           )}
@@ -51,9 +51,9 @@ export function ReviewsSection({ reviews }: { reviews: Testimonial[] }) {
   const p = copy().proof.reviews;
   return (
     <Shell id="reviews" kicker={p.kicker} title1={p.title1} title2={p.title2}>
-      <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0 lg:grid lg:grid-cols-3 lg:overflow-visible">
+      <ul className="no-scrollbar -mx-5 phone:-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 phone:px-4 pb-2 md:mx-0 md:px-0 lg:grid lg:grid-cols-3 lg:overflow-visible">
         {reviews.slice(0, 9).map((t) => (
-          <li key={t.id} className="glass w-[84%] shrink-0 snap-center p-5 md:w-[46%] md:p-8 lg:w-auto">
+          <li key={t.id} className="glass w-[84%] shrink-0 snap-center p-5 phone:p-4 md:w-[46%] md:p-8 lg:w-auto">
             {t.rating > 0 && <p aria-label={`${t.rating} out of 5 stars`} className="accent text-[18px] tracking-widest">{"★".repeat(t.rating)}{"☆".repeat(5 - t.rating)}</p>}
             <p className="body-lg mt-3 !text-fg">&ldquo;{t.text}&rdquo;</p>
             <p className="mono mt-4 !text-body">{t.name}</p>
@@ -107,7 +107,7 @@ export function TrustedSection({ items }: { items: TrustedBy[] }) {
   const p = copy().proof.trusted;
   return (
     <Shell id="trusted" kicker={p.kicker} panel>
-      <ul className="no-scrollbar -mx-5 flex snap-x gap-4 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:justify-center md:px-0" aria-label={`${p.title1} ${p.title2}`}>
+      <ul className="no-scrollbar -mx-5 phone:-mx-4 flex snap-x gap-4 overflow-x-auto px-5 phone:px-4 md:mx-0 md:flex-wrap md:justify-center md:px-0" aria-label={`${p.title1} ${p.title2}`}>
         {items.map((t) => (
           <li key={t.id} className="glass-flat flex h-24 min-w-[160px] shrink-0 snap-center items-center justify-center px-6">
             {t.logo ? (
@@ -129,7 +129,7 @@ export function FounderSection({ founder }: { founder: Founder | null }) {
   const p = copy().proof.founder;
   return (
     <Shell id="founder" kicker={p.kicker}>
-      <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+      <div className="grid items-center gap-8 phone:gap-4 lg:grid-cols-2 lg:gap-14">
         <div>
           <h2 className="display h-section">
             {p.hi} <span className="accent">{founder.name}</span>

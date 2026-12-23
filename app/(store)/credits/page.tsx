@@ -20,15 +20,15 @@ export default async function CreditsPage() {
       <Header products={cat.products} links={cat.navLinks} lineupHref={cat.lineupHref} />
       <main className="relative isolate overflow-x-clip">
         <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "65%", y: "30%", delay: -9 }]} />
-        <div className="mx-auto max-w-3xl px-5 pb-24 pt-[calc(var(--header-h,72px)+32px)] md:px-8 md:pt-[calc(var(--header-h,88px)+40px)]">
+        <div className="mx-auto max-w-3xl px-5 phone:px-4 pb-24 phone:pb-12 pt-[calc(var(--header-h,72px)+32px)] phone:pt-[calc(var(--header-h,52px)+24px)] md:px-8 md:pt-[calc(var(--header-h,88px)+40px)]">
           <p className="mono mb-3">CREDITS</p>
           <h1 className="display h-section">Map data.</h1>
           <p className="body-lg mt-4">
             The list of areas you can choose at checkout combines official Lebanese data with open map data. Thank you to everyone who maintains it.
           </p>
-          <ul className="mt-8 space-y-4">
+          <ul className="mt-8 phone:mt-6 space-y-4">
             {SOURCES.map((s) => (
-              <li key={s.name} className="glass p-5">
+              <li key={s.name} className="glass p-5 phone:p-4">
                 <h2 className="display text-[20px]">{s.name}</h2>
                 <p className="body-lg mt-2">{s.text}</p>
                 <p className="mt-2 text-[16px] text-body">

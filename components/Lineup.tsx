@@ -10,6 +10,7 @@ import { BuildBox } from "./BuildBox";
 import { AddButton } from "./motion/AddButton";
 import { Mask } from "./motion/Decor";
 import { CardMedia } from "./CardMedia";
+import { FactBadges } from "./FactBadges";
 import { Reveal } from "./Reveal";
 
 /** One product card: a straight full-bleed picture, then the name, descriptor, spec, price and a black ADD TO CART pill. */
@@ -29,7 +30,7 @@ function Card({ p }: { p: Product }) {
         <p className="mono mt-0.5 !text-body">{c.twelve}</p>
         <div className="mt-3 border-t border-white/10 pt-3">
           <p className="flex items-baseline gap-2">
-            <span className="display text-[30px] leading-none">{money(p.price)}</span>
+            <span className="display price text-[30px] leading-none">{money(p.price)}</span>
             <span className="mono !text-body !text-[13px]">{c.perPouch}</span>
           </p>
           <p className="mono mt-1 !text-[13px]">
@@ -56,9 +57,9 @@ function Accordions({ products }: { products: Product[] }) {
   const steps = copy().howTo.steps;
   const inside = c.inside.items.filter((i) => products.some((p) => p.name === i.name));
   return (
-    <div className="mt-8 grid gap-2 md:mt-10 md:gap-3 lg:grid-cols-2">
+    <div className="mt-8 phone:mt-6 grid gap-2 md:mt-10 md:gap-3 lg:grid-cols-2">
       {inside.length > 0 && (
-        <details className="glass group px-5">
+        <details className="glass group px-5 phone:px-4">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
             <span className="display text-[18px]">{c.inside.title}</span>
             <span aria-hidden className="display accent text-[32px] leading-none transition-transform group-open:rotate-45 motion-reduce:transition-none">+</span>
@@ -70,7 +71,7 @@ function Accordions({ products }: { products: Product[] }) {
           </ul>
         </details>
       )}
-      <details className="glass group px-5">
+      <details className="glass group px-5 phone:px-4">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
           <span className="display text-[18px]">{c.use.title}</span>
           <span aria-hidden className="display accent text-[32px] leading-none transition-transform group-open:rotate-45 motion-reduce:transition-none">+</span>
@@ -87,7 +88,7 @@ function Accordions({ products }: { products: Product[] }) {
 
 /**
  * JOB: three ways to fuel, side by side, with the price and ADD TO CART in reach. A snap carousel on phones (the next card peeks; arrow keys
- * and two buttons move it), three columns on desktop. Under the cards: four round fact badges, the two accordions and, only if a bundle product
+ * and two buttons move it), three columns on desktop. Under the cards: four fact badges, the two accordions and, only if a bundle product
  * exists in the store, a BUILD YOUR BOX picker with a live total (no discount). Used on the home page (#shop) and on /products.
  */
 export function Lineup({ products, allHref, title = true, heading, children, id = "shop", extras = true }: { products: Product[]; allHref?: string; title?: boolean; heading?: React.ReactNode; children?: React.ReactNode; id?: string; extras?: boolean }) {
@@ -102,7 +103,7 @@ export function Lineup({ products, allHref, title = true, heading, children, id 
   return (
     <section id={id} className="panel panel-edge relative isolate scroll-mt-4 overflow-x-clip">
       <Blobs spots={[{ x: "70%", y: "-4%" }, { x: "-15%", y: "50%", delay: -10 }]} />
-      <div className="mx-auto max-w-[1280px] px-5 py-12 md:px-8 md:py-24">
+      <div className="mx-auto max-w-[1280px] px-5 phone:px-4 py-12 phone:py-11 md:px-8 md:py-24">
         {heading}
         {title && (
           <Reveal>
@@ -121,10 +122,10 @@ export function Lineup({ products, allHref, title = true, heading, children, id 
             if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
             else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
           }}
-          className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-6 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0"
+          className="no-scrollbar -mx-5 phone:-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto phone:gap-3 scroll-px-5 phone:scroll-px-4 px-5 phone:px-4 pb-6 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0"
         >
           {single.map((p, i) => (
-            <Reveal as="li" key={p.id} delay={i * 70} className="w-[78%] shrink-0 snap-center md:w-auto">
+            <Reveal as="li" key={p.id} delay={i * 70} className="w-[78%] shrink-0 snap-center phone:w-[78vw] md:w-auto">
               <div className="card-lift">
                 <Card p={p} />
               </div>
@@ -133,18 +134,14 @@ export function Lineup({ products, allHref, title = true, heading, children, id 
         </ul>
         {extras && (
           <>
-            <ul className="mt-8 flex flex-nowrap justify-center gap-2 md:mt-10 md:gap-4" aria-label="Facts">
-              {c.badges.map((b) => (
-                <li key={b} className="badge-round mono !text-[13px] !leading-tight !tracking-[0.08em] !text-fg">{b}</li>
-              ))}
-            </ul>
+            <FactBadges labels={c.badges} />
             <Accordions products={single} />
             {hasBundle && <BuildBox products={single} />}
           </>
         )}
 
         {allHref && (
-          <div className="mt-10 text-center">
+          <div className="mt-10 phone:mt-6 text-center">
             <Link href={allHref} className="btn" data-see-all>SEE ALL PRODUCTS</Link>
           </div>
         )}

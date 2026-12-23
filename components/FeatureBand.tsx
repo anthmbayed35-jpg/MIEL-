@@ -22,8 +22,8 @@ export function FeatureBand({ product: p }: { product: Product }) {
       </div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-bg/45" />
       <Blobs spots={[{ x: "62%", y: "10%", color: p.glow }]} />
-      <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-32">
-        <Reveal className="glass max-w-xl p-6 md:p-10">
+      <div className="mx-auto max-w-7xl px-5 phone:px-4 py-20 phone:py-11 md:px-8 md:py-32">
+        <Reveal className="glass max-w-xl p-6 phone:p-4 md:p-10">
           <p className="mono mb-3">{p.slug === FEATURED_SLUG ? "FEATURED" : "FLAVOUR"}</p>
           <h2 className="display h-section">{p.name}</h2>
           <p className="mono mt-3 !text-[15px]">{p.descriptor}</p>

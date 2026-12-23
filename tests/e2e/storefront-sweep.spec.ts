@@ -98,8 +98,9 @@ for (const size of SIZES) {
       const header = await boxOf(page, ".site-header > header");
       expect(strip, "announcement strip is rendered").not.toBeNull();
       expect(header, "header is rendered").not.toBeNull();
-      expect(Math.round(strip!.height), "strip is 40px").toBe(40);
-      expect(Math.round(header!.height), "header is 56px").toBe(56);
+      const phone = size.w <= 480;
+      expect(Math.round(strip!.height), "strip height").toBe(phone ? 34 : 40);
+      expect(Math.round(header!.height), "header height").toBe(phone ? 52 : 56);
       expect(strip!.top).toBeGreaterThanOrEqual(-0.5);
       expect(strip!.bottom, "the strip ends above the header").toBeLessThanOrEqual(header!.top + 0.5);
       const topEl = await page.evaluate(() => {
@@ -149,19 +150,19 @@ for (const size of [{ w: 360, h: 640 }, { w: 360, h: 740 }, { w: 375, h: 667 }, 
   });
 }
 
-test("announcement strip: 40px, not dismissible, no offer or countdown; the floating pill header: 56px, rounded, in view while scrolling", async ({ browser }) => {
+test("announcement strip: 34px on a phone, not dismissible, no offer or countdown; the floating pill header: 52px, rounded, in view while scrolling", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 667 } });
   const page = await ctx.newPage();
   await page.goto("/");
   const strip = page.locator("[data-announcement-strip]");
   await expect(strip).toBeVisible();
   await expect(strip).toContainText("FUEL THE GRIND · DELIVERY ACROSS LEBANON · HALAL CERTIFIED");
-  expect(Math.round((await strip.boundingBox())!.height)).toBe(40);
+  expect(Math.round((await strip.boundingBox())!.height)).toBe(34);
   await expect(strip.getByRole("button")).toHaveCount(0); // nothing to dismiss
   expect(await strip.innerText()).not.toMatch(/off|sale|offer|limited|left|countdown|\d+:\d+/i);
   const header = page.locator(".site-header > header");
   const b = (await header.boundingBox())!;
-  expect(Math.round(b.height)).toBe(56);
+  expect(Math.round(b.height)).toBe(52);
   expect(b.x).toBeGreaterThanOrEqual(8); // floats 12px from the screen edge
   await page.mouse.wheel(0, 1500);
   await page.waitForTimeout(300);
@@ -193,7 +194,7 @@ test("preview mode: bar, strip, header stack in that order without overlap at ev
     expect(bar && strip && header, `all three bars at ${size.w}`).toBeTruthy();
     expect(bar!.bottom, "preview bar above the strip").toBeLessThanOrEqual(strip!.top + 0.5);
     expect(strip!.bottom, "strip above the header").toBeLessThanOrEqual(header!.top + 0.5);
-    expect(Math.round(strip!.height)).toBe(40);
+    expect(Math.round(strip!.height)).toBe(size.w <= 480 ? 34 : 40);
     // scroll down then up a little: the preview bar stays on top and the header (back in view) sits directly below it
     await page.mouse.wheel(0, 1200);
     await page.waitForTimeout(300);

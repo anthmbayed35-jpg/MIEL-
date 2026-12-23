@@ -52,7 +52,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
       <Header products={cat.products} links={cat.navLinks} lineupHref={cat.lineupHref} />
       <main className="relative isolate overflow-x-clip">
         <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "62%", y: "35%", delay: -9 }]} />
-        <div className="mx-auto max-w-3xl px-5 pb-24 pt-[calc(var(--header-h,72px)+32px)] md:px-8 md:pt-[calc(var(--header-h,88px)+40px)]">
+        <div className="mx-auto max-w-3xl px-5 phone:px-4 pb-24 phone:pb-12 pt-[calc(var(--header-h,72px)+32px)] phone:pt-[calc(var(--header-h,52px)+24px)] md:px-8 md:pt-[calc(var(--header-h,88px)+40px)]">
           <script dangerouslySetInnerHTML={{ __html: flagScript }} />
           <div className="cele-disc-wrap mx-auto mb-5 h-24 w-24" aria-hidden="true">
             <span className="cele-ring" />
@@ -79,14 +79,14 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
           </p>
 
           {cod && !o.isTest && (
-            <div className="glass mt-6 p-5">
+            <div className="glass mt-6 p-5 phone:p-4">
               <p className="mono">PAYMENT</p>
               <p className="display mt-1 text-[22px]">Pay cash on delivery</p>
               <p className="mt-1 text-[17px]">Please have {money(o.total)} ready when your order arrives.</p>
             </div>
           )}
 
-          <section className="glass cele-card mt-8 p-5 md:p-8" aria-label="Your order" style={{ ["--i" as string]: 0 }}>
+          <section className="glass cele-card mt-8 phone:mt-6 p-5 phone:p-4 md:p-8" aria-label="Your order" style={{ ["--i" as string]: 0 }}>
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="display text-[22px]">Your order</h2>
               <span className="mono">{STATUS_LABEL[o.status as OrderStatus] ?? o.status}</span>
@@ -123,19 +123,19 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
               </div>
               <div className="flex items-baseline justify-between pt-1">
                 <dt className="mono">TOTAL</dt>
-                <dd className="display accent text-[30px]">{money(o.total)}</dd>
+                <dd className="display accent price text-[30px]">{money(o.total)}</dd>
               </div>
             </dl>
           </section>
 
-          <section className="glass cele-card mt-6 p-5 md:p-8" aria-label="Delivery address" style={{ ["--i" as string]: 1 }}>
+          <section className="glass cele-card mt-6 p-5 phone:p-4 md:p-8" aria-label="Delivery address" style={{ ["--i" as string]: 1 }}>
             <h2 className="display text-[22px]">Delivery address</h2>
             <p className="body-lg mt-3 !text-fg">{o.name}</p>
             <p className="body-lg">{o.address}</p>
             {o.notes && <p className="body-lg mt-2">Notes: {o.notes}</p>}
           </section>
 
-          <div className="cele-actions mt-8 space-y-3">
+          <div className="cele-actions mt-8 phone:mt-6 space-y-3">
             <Link href={`/t/${o.trackingToken}`} className="btn btn-block" data-testid="track-order">
               {track.confirmBtn}
             </Link>

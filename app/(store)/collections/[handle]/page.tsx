@@ -65,9 +65,9 @@ export default async function CollectionPage({ params }: Props) {
   return (
     <>
       <Header products={cat.products} links={cat.navLinks} lineupHref={cat.lineupHref} />
-      <main className="relative isolate overflow-x-clip pb-16 pt-[104px] md:pb-24 md:pt-[120px]">
+      <main className="relative isolate overflow-x-clip pb-16 phone:pb-12 pt-[104px] md:pb-24 md:pt-[120px]">
         <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "65%", y: "30%" }]} />
-        <div className="mx-auto max-w-[1280px] px-5 md:px-8">
+        <div className="mx-auto max-w-[1280px] px-5 phone:px-4 md:px-8">
           <nav aria-label="Breadcrumb" className="mono !text-body mb-3 flex flex-wrap items-center gap-x-2">
             <Link href="/" className="link !text-body">{c.home}</Link>
             <span aria-hidden>/</span>
@@ -96,7 +96,7 @@ export default async function CollectionPage({ params }: Props) {
               />
             </div>
           )}
-          <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-3" aria-label={col.title}>
+          <ul className="mt-8 phone:mt-6 grid grid-cols-1 gap-5 phone:gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3" aria-label={col.title}>
             {col.products.map((p, i) => (
               <li key={p.id} className="flex">
                 <ProductTile p={p} priority={i === 0} whatsapp={cat.store.whatsapp} />

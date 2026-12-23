@@ -78,6 +78,10 @@ export async function auditDom(page: Page, fonts = true): Promise<Raw[]> {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const touch = vw < 1024; // phones and tablets: tap targets and running-text size rules
+    // phones on the storefront use the compact scale (app/globals.css PHONE SCALE): mono labels from 12px, tap targets from 44px
+    const compact = vw <= 480 && !!document.querySelector("[data-store]");
+    const minLabel = compact ? 12 : 13;
+    const minTap = compact ? 44 : 48;
     const sel = (el: Element) => {
       const e = el as HTMLElement;
       const id = e.id ? `#${e.id}` : "";
@@ -158,8 +162,8 @@ export async function auditDom(page: Page, fonts = true): Promise<Raw[]> {
       const fs = parseFloat(cs.fontSize);
       const mono = /space mono/i.test(cs.fontFamily);
       const key = `${el.tagName}${Math.round(fs)}${mono}`;
-      if (mono && fs < 13) {
-        if (!seen.has(key)) add("mono-font", `${sel(el)} is ${fs}px (mono labels need 13px)`);
+      if (mono && fs < minLabel) {
+        if (!seen.has(key)) add("mono-font", `${sel(el)} is ${fs}px (mono labels need ${minLabel}px)`);
         seen.add(key);
       } else if (!mono && own.length >= 60 && touch && fonts) {
         const heading = /^H[1-6]$/.test(el.tagName);
@@ -168,8 +172,8 @@ export async function auditDom(page: Page, fonts = true): Promise<Raw[]> {
         else if (lh < 1.4 && !heading && !seen.has("lh" + key)) add("line-height", `${sel(el)} line-height ${lh.toFixed(2)} (needs 1.4)`);
         seen.add(key);
         seen.add("lh" + key);
-      } else if (!mono && fs < 13 && !seen.has(key)) {
-        add("small-text", `${sel(el)} is ${fs}px (nothing under 13px)`);
+      } else if (!mono && fs < minLabel && !seen.has(key)) {
+        add("small-text", `${sel(el)} is ${fs}px (nothing under ${minLabel}px)`);
         seen.add(key);
       }
     }
@@ -182,7 +186,7 @@ export async function auditDom(page: Page, fonts = true): Promise<Raw[]> {
       const r = el.getBoundingClientRect();
       if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio" || el.type === "file")) {
         const lr = el.closest("label")?.getBoundingClientRect();
-        if (lr && lr.width >= 47.5 && lr.height >= 47.5) continue;
+        if (lr && lr.width >= minTap - 0.5 && lr.height >= minTap - 0.5) continue;
         if (el.type === "file") continue;
       }
       if (!r.width || !r.height || cs.visibility === "hidden" || cs.display === "none") continue;
@@ -201,7 +205,7 @@ export async function auditDom(page: Page, fonts = true): Promise<Raw[]> {
       }
       if (el.classList.contains("skip-link")) continue;
       targets.push({ el, r });
-      if (touch && (r.height < 47.5 || r.width < 47.5)) add("tap-size", `${sel(el)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      if (touch && (r.height < minTap - 0.5 || r.width < minTap - 0.5)) add("tap-size", `${sel(el)} ${Math.round(r.width)}x${Math.round(r.height)}`);
     }
     const pinned = (el: Element) => {
       for (let p: Element | null = el; p; p = p.parentElement) {

@@ -50,7 +50,7 @@ export function MiniCartBar() {
       inert={!visible}
       className={`glass-strong !bg-[rgba(35,32,28,0.92)] fixed inset-x-2 bottom-2 z-30 flex h-[52px] items-center gap-2 rounded-2xl p-0.5 pb-[env(safe-area-inset-bottom)] transition-[transform,opacity] duration-300 motion-reduce:transition-none md:hidden ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[140%] opacity-0"}`}
     >
-      <select aria-label={m.choose} value={cur.id} onChange={(e) => setPick(e.target.value)} className="display h-12 min-w-0 flex-1 rounded-xl bg-transparent px-3 text-[15px] text-fg">
+      <select aria-label={m.choose} value={cur.id} onChange={(e) => setPick(e.target.value)} className="display h-12 min-w-0 flex-1 rounded-xl bg-transparent px-3 text-[16px] text-fg">
         {list.map((p) => (
           <option key={p.id} value={p.id} className="bg-bg text-fg">{p.name} · {money(p.price)}</option>
         ))}

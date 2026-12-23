@@ -15,7 +15,7 @@ import { Reveal } from "./Reveal";
 import { Mask } from "./motion/Decor";
 import { CountUp } from "./motion/CountUp";
 
-const wrap = "mx-auto max-w-[1280px] px-5 md:px-8";
+const wrap = "mx-auto max-w-[1280px] px-5 phone:px-4 md:px-8";
 /**
  * JOB (colour blocks): one full-bleed block per product in its flavour colour, alternating with the dark sections: a huge three-word
  * headline, the angled carton with the sachets leaning on it (overlapping the block edge a little on desktop), four confirmed callouts in
@@ -40,7 +40,7 @@ export function ColourBlocks({ products }: { products: Product[] }) {
             <div className={`${wrap} grid gap-4 py-7 md:gap-8 md:py-24 lg:grid-cols-12 lg:gap-x-14 lg:gap-y-6`}>
               <Reveal className={`lg:row-start-1 lg:col-span-6 ${flip ? "lg:col-start-7" : "lg:col-start-1"}`}>
                 <p className="eyebrow mb-3">{c.moment.label}</p>
-                <h2 className="display text-[clamp(2.1rem,0.8rem+6.5vw,8rem)] leading-[0.95] lg:text-[clamp(3rem,4.2vw,5rem)]" style={{ color: ink }}><Mask>{c.descriptor3}</Mask></h2>
+                <h2 className="display m-h2 text-[clamp(2.1rem,0.8rem+6.5vw,8rem)] leading-[0.95] lg:text-[clamp(3rem,4.2vw,5rem)]" style={{ color: ink }}><Mask>{c.descriptor3}</Mask></h2>
                 <p className="mono mt-3 !tracking-[0.14em]">{p.name}</p>
               </Reveal>
 
@@ -65,7 +65,7 @@ export function ColourBlocks({ products }: { products: Product[] }) {
                 <ul className="grid grid-cols-2 gap-x-5 gap-y-4" aria-label={t.statsLabel}>
                   {c.stats.map((s, n) => (
                     <li key={`${s.caption}-${n}`} className="border-t-2 pt-3" style={{ borderColor: ink }}>
-                      <p className="display text-[clamp(1.75rem,1.2rem+4vw,4.25rem)] leading-none" style={{ color: ink }}>
+                      <p className="display m-stat text-[clamp(1.75rem,1.2rem+4vw,4.25rem)] leading-none" style={{ color: ink }}>
                         <CountUp value={s.value} />
                         {s.unit && <span className="ml-1 text-[0.4em]">{s.unit}</span>}
                       </p>
@@ -127,7 +127,7 @@ export function Ingredients({ products }: { products: Product[] }) {
   return (
     <section id="ingredients" className="relative isolate overflow-x-clip">
       <Blobs spots={[{ x: "65%", y: "-10%" }, { x: "-15%", y: "60%", delay: -11 }]} />
-      <div className={`${wrap} py-10 md:py-24`}>
+      <div className={`${wrap} py-10 phone:py-10 md:py-24`}>
         <Reveal>
           <p className="eyebrow mb-3">{t.kicker}</p>
           <h2 className="display h-section mb-6 md:mb-12">
@@ -174,10 +174,10 @@ export function WhenToUse({ products }: { products: Product[] }) {
           <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#1c1916] via-transparent to-transparent" />
         </div>
       )}
-      <div className={`${wrap} py-10 md:py-20`}>
+      <div className={`${wrap} py-10 phone:py-10 md:py-20`}>
         <Reveal>
           <p className="eyebrow mb-3">{t.kicker}</p>
-          <h2 className="display h-section mb-8 md:mb-12">
+          <h2 className="display h-section mb-8 phone:mb-6 md:mb-12">
             <Mask>{t.title1} <span className="accent">{t.title2}</span></Mask>
           </h2>
         </Reveal>
@@ -214,10 +214,10 @@ export function HoneyBand() {
   if (!lines.length) return null;
   return (
     <section id="honey" aria-label={`${h.title1} ${h.title2}`} className="relative isolate overflow-x-clip bg-fg" style={{ color: INK_DARK }}>
-      <div className={`${wrap} py-10 md:py-28`}>
+      <div className={`${wrap} py-10 phone:py-10 md:py-28`}>
         <Reveal className="mx-auto max-w-4xl text-center">
           <p className="eyebrow justify-center !text-[#23201C] before:!bg-[#23201C]">{h.kicker}</p>
-          <h2 className="display mt-4 text-[clamp(3rem,1.5rem+9vw,9rem)] leading-[0.95]" style={{ color: INK_DARK }}>
+          <h2 className="display m-h2 mt-4 text-[clamp(3rem,1.5rem+9vw,9rem)] leading-[0.95]" style={{ color: INK_DARK }}>
             <Mask>{h.title1} {h.title2}</Mask>
           </h2>
           <div className="mt-6 space-y-2">
@@ -240,7 +240,7 @@ export function CompareMatrix() {
   const m = copy().compare;
   return (
     <section id="compare" className="relative isolate overflow-x-clip">
-      <div className={`${wrap} py-10 md:py-20`}>
+      <div className={`${wrap} py-10 phone:py-10 md:py-20`}>
         <Reveal>
           <p className="eyebrow mb-3">{m.kicker}</p>
           <h2 className="display h-section mb-6 md:mb-8">
@@ -319,15 +319,15 @@ export function ClosingCta({ media, action, home = false, products = [] }: { med
       {home && media && <PicView pic={media.wide} sizes="100vw" className="absolute inset-0 -z-20 h-full w-full opacity-35" position="50% 50%" />}
       <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#000_6%,rgba(0,0,0,0.35)_60%,rgba(0,0,0,0.6)_100%)]" />
       <Blobs spots={[{ x: "50%", y: "-30%" }, { x: "-10%", y: "30%", delay: -8 }]} />
-      <div className={`${wrap} ${home ? "grid items-center gap-5 py-9 md:py-28 lg:grid-cols-12 lg:gap-12" : "py-20 md:py-36"}`}>
+      <div className={`${wrap} ${home ? "grid items-center gap-5 phone:gap-4 py-9 md:py-28 lg:grid-cols-12 lg:gap-12" : "py-20 phone:py-11 md:py-36"}`}>
         <Reveal className={home ? "text-center lg:col-span-6 lg:text-left" : ""}>
           {home && <p className="mono inline-flex min-h-10 items-center rounded-full border border-acid/60 px-3 !text-[13px] !tracking-[0.03em] sm:px-4 sm:!tracking-[0.12em]">{cp.heroPill}</p>}
-          <h2 className={`display leading-[1.02] ${home ? "mt-4 text-[clamp(2.25rem,1rem+6vw,6rem)]" : "text-[clamp(2.25rem,1rem+6vw,6rem)]"}`}>
+          <h2 className={`display m-h2 leading-[1.02] ${home ? "mt-4 text-[clamp(2.25rem,1rem+6vw,6rem)]" : "text-[clamp(2.25rem,1rem+6vw,6rem)]"}`}>
             {f.title1}
             <br />
             <span className="accent">{f.title2}</span>
           </h2>
-          <div className="mt-8">
+          <div className="mt-8 phone:mt-6">
             {action ?? (
               <Link href={LINEUP_PATH} className="btn">
                 {f.cta}

@@ -12,7 +12,7 @@ export async function PolicyShell({ children, back = { href: "/policies", label:
       <Header products={cat.products} links={cat.navLinks} lineupHref={cat.lineupHref} />
       <main className="relative isolate overflow-x-clip">
         <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "65%", y: "30%", delay: -9 }]} />
-        <div className="mx-auto max-w-3xl px-5 pb-24 pt-[130px] md:px-8 md:pt-[150px]">
+        <div className="mx-auto max-w-3xl px-5 phone:px-4 pb-24 phone:pb-12 pt-[130px] md:px-8 md:pt-[150px]">
           {back && (
             <Link href={back.href} className="mono inline-flex min-h-12 min-w-12 items-center !text-body">
               {back.label}

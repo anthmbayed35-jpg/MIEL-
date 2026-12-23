@@ -33,6 +33,9 @@ export function generateMetadata(): Metadata {
 }
 
 export const viewport: Viewport = {
+  // pinch zoom stays on: never add maximumScale or userScalable
+  width: "device-width",
+  initialScale: 1,
   themeColor: "#23201C",
   colorScheme: "dark",
 };

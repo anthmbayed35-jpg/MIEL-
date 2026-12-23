@@ -44,9 +44,9 @@ export default async function TrackingPage({ params }: { params: Promise<{ token
   return (
     <main className="relative isolate overflow-x-clip">
       <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "62%", y: "35%", delay: -9 }]} />
-      <div className="mx-auto max-w-2xl px-5 pb-24 pt-10 md:px-8 md:pt-14">
+      <div className="mx-auto max-w-2xl px-5 phone:px-4 pb-24 phone:pb-12 pt-10 md:px-8 md:pt-14">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/miel-full.png" alt="MIEL+" width={1051} height={228} className="mb-8 h-10 w-auto" />
+        <img src="/brand/miel-full.png" alt="MIEL+" width={1051} height={228} className="mb-8 phone:mb-6 h-10 w-auto" />
         {o.isTest && (
           <p className="mono mb-4 inline-block rounded-full border border-[#fcd34d]/60 px-4 py-2 !text-[#fcd34d]" data-testid="test-label">
             {c.testLabel}
@@ -60,7 +60,7 @@ export default async function TrackingPage({ params }: { params: Promise<{ token
         <p className="mono mt-3 !text-body">{new Date(o.createdAt).toLocaleDateString("en-GB", { timeZone: "Asia/Beirut", day: "numeric", month: "long", year: "numeric" })}</p>
         {o.isTest && <p className="body-lg mt-3">{c.testNote}</p>}
 
-        <section className="glass mt-8 p-5 md:p-8" aria-label="Order status" data-testid="tracker">
+        <section className="glass mt-8 phone:mt-6 p-5 phone:p-4 md:p-8" aria-label="Order status" data-testid="tracker">
           <ol className="space-y-4">
             {o.steps.map((s) => (
               <li key={s.key} className="flex items-center gap-4" data-step={s.key} data-done={s.done ? "true" : "false"} data-current={s.current ? "true" : "false"}>
@@ -93,7 +93,7 @@ export default async function TrackingPage({ params }: { params: Promise<{ token
           )}
         </section>
 
-        <section className="glass mt-6 p-5 md:p-8" aria-label="Your items">
+        <section className="glass mt-6 p-5 phone:p-4 md:p-8" aria-label="Your items">
           <p className="mono mb-2">{t.items}</p>
           <ul className="divide-y divide-white/10">
             {o.items.map((i) => {
@@ -127,7 +127,7 @@ export default async function TrackingPage({ params }: { params: Promise<{ token
         </section>
 
         {!o.isTest && (
-          <div className="mt-8">
+          <div className="mt-8 phone:mt-6">
             <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-block">
               {c.whatsapp}
             </a>

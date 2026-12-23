@@ -9,7 +9,7 @@ import { Reveal } from "./Reveal";
 import { Mask } from "./motion/Decor";
 import { defaultNavLinks, footerCompanyLinks, type NavLink } from "@/config/nav-links";
 
-const wrap = "mx-auto max-w-[1280px] px-5 md:px-8";
+const wrap = "mx-auto max-w-[1280px] px-5 phone:px-4 md:px-8";
 
 /**
  * JOB (FAQ): remove the last doubts. An accordion of short factual answers. An answer that is still TBC is hidden (never shown as a gap),
@@ -21,15 +21,15 @@ export function Faq({ items, whatsapp }: { items: FaqItem[]; whatsapp?: string }
   return (
     <section id="faq" className="relative isolate scroll-mt-14 overflow-x-clip">
       <Blobs spots={[{ x: "-12%", y: "20%" }, { x: "70%", y: "60%", delay: -9 }]} />
-      <div className={`${wrap} py-10 md:py-24`}>
+      <div className={`${wrap} py-10 phone:py-10 md:py-24`}>
         <Reveal>
           <p className="eyebrow mb-3">FAQ</p>
           <h2 className="display h-section mb-6 md:mb-12"><Mask>Questions.</Mask></h2>
         </Reveal>
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
+        <div className="grid grid-cols-1 gap-8 phone:gap-4 lg:grid-cols-12 lg:gap-14">
           <Reveal className="space-y-2 md:space-y-3 lg:col-span-8">
             {faqs.map((f) => (
-              <details key={f.q} className="glass group px-5">
+              <details key={f.q} className="glass group px-5 phone:px-4">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
                   <span className="display text-[18px] md:text-[22px]">{f.q}</span>
                   <span aria-hidden className="display accent text-[32px] leading-none transition-transform duration-150 group-open:rotate-45 motion-reduce:transition-none">
@@ -88,7 +88,7 @@ export function Footer({ store, policies, products, navLinks, lineupHref }: { st
     <footer className="panel relative isolate overflow-x-clip border-t border-white/10">
       <Blobs spots={[{ x: "65%", y: "-40%" }]} />
       <div className={`${wrap} py-8 md:py-16`}>
-        <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4 md:gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 phone:gap-y-4 md:grid-cols-4 md:gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="col-span-2 md:col-span-4 lg:col-span-4">
             {/* 220px wide logo is ~48px tall, so 24px padding keeps the half-height clear zone. */}
             <div className="w-[180px] py-5 md:w-[220px] md:py-6">
@@ -145,7 +145,7 @@ export function Footer({ store, policies, products, navLinks, lineupHref }: { st
           </div>
         </div>
         {policyGroup.length > 0 && (
-          <nav aria-label="Policies" className="mt-8 border-t border-white/10 pt-5" data-testid="footer-policies">
+          <nav aria-label="Policies" className="mt-8 phone:mt-6 border-t border-white/10 pt-5" data-testid="footer-policies">
             <p className={col}>Policies</p>
             <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
               {policyGroup.map((p) => (

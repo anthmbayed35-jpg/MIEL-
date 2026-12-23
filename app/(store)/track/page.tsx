@@ -11,9 +11,9 @@ export default function TrackPage() {
   return (
     <main className="relative isolate min-h-screen overflow-x-clip">
       <Blobs spots={[{ x: "-10%", y: "0%" }, { x: "62%", y: "35%", delay: -9 }]} />
-      <div className="mx-auto max-w-xl px-5 pb-24 pt-10 md:px-8 md:pt-14">
+      <div className="mx-auto max-w-xl px-5 phone:px-4 pb-24 phone:pb-12 pt-10 md:px-8 md:pt-14">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/miel-full.png" alt="MIEL+" width={1051} height={228} className="mb-8 h-10 w-auto" />
+        <img src="/brand/miel-full.png" alt="MIEL+" width={1051} height={228} className="mb-8 phone:mb-6 h-10 w-auto" />
         <h1 className="display h-section">
           {t.lookupTitle}
           <span className="accent">.</span>

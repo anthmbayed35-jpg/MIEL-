@@ -70,7 +70,7 @@ export function Gallery({ product, preview = false }: { product: Product; /** th
       {/* Blurred glow blob in the flavour colour behind the carton */}
       <Blobs spots={[{ x: "5%", y: "0%", color: product.glow }, { x: "30%", y: "35%", color: product.glow, delay: -10 }]} />
       <span aria-hidden className="honey-glow" />
-      <div className="glass relative overflow-hidden p-2 sm:p-3" data-gallery-moved={moved ? "" : undefined}>
+      <div className="glass relative overflow-hidden p-2 phone:mx-auto phone:max-w-[calc(44svh+18px)] sm:p-3" data-gallery-moved={moved ? "" : undefined}>
         <ul
           ref={track}
           onScroll={onScroll}
